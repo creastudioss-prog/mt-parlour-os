@@ -171,10 +171,7 @@ http.createServer(async (req, res) => {
       if (op !== 'delete' && !isObj(data)) return send(res, 400, { error: 'bad_request' });
       store.data[c] = store.data[c] || {};
       if (op === 'set') store.data[c][id] = data;
-      const before = c === 'bookings' && store.data[c][id] ? { ...store.data[c][id] } : null;
       if (op === 'update') store.data[c][id] = merge(store.data[c][id], data);
-      if (before && store.data[c][id] && store.data[c][id].depositRefunded && !before.depositRefunded && store.data[c][id].stripePaymentIntent && !store.data[c][id].stripeRefundId)
-        publicApi.refundDeposit(id).catch(e => console.error('Reembolso', e.message));
       if (op === 'delete') delete store.data[c][id];
       store.rev++; save();
       return send(res, 200, { rev: store.rev });

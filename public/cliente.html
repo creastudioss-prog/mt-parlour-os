@@ -89,6 +89,14 @@ ul.care li span{font-family:var(--serif);font-style:italic;color:var(--copper);m
 .card{background:var(--oat)!important;border:0!important;border-radius:4px!important}
 .install{border-radius:4px!important}
 ul.care li span{font-family:var(--sans)!important;font-style:normal!important;color:var(--gris,#5A6359)!important;font-size:13px;padding-top:2px}
+.zpend{background:#D4A5A0;color:#1A1A1A;padding:18px 18px 16px;margin:14px 0 0;border-radius:3px;text-align:center}
+.zpend b{display:block;font-size:13px;font-weight:500;color:rgba(26,26,26,.72)}
+.zpend__n{font-family:var(--serif,Georgia),serif;font-weight:400;font-size:31px;line-height:1.1;margin:8px 0 3px!important}
+.zpend__s{font-size:13px;color:rgba(26,26,26,.66);margin:0 0 12px!important}
+.zpend p{margin:0 0 12px;font-size:14px;line-height:1.5}
+.zpend .acts{margin:0;justify-content:center}
+.zpend .btn{background:#1F2D24;color:#F4EFE6;border-color:#1F2D24}
+.zpend .btn--line{background:transparent;color:#1A1A1A;border:1px solid rgba(26,26,26,.32)}
 </style>
 <style id="grano">body::after{content:"";position:fixed;left:0;right:0;top:-25vh;height:calc(100vh + 50vh);height:calc(100lvh + 50vh);z-index:9999;pointer-events:none;background:url(/pub/grano.png) repeat;background-size:180px;opacity:.06;transform:translateZ(0)}</style>
 </head>
@@ -125,11 +133,25 @@ function installBox(){
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
   return `<div class="install"><img src="/pub/app-icon-180.png" alt=""><p style="flex:1"><b>Guárdala en tu pantalla de inicio</b>${deferred?'Así la abres como una app.':ios?'En Safari toca <b style="display:inline">Compartir</b> y luego <b style="display:inline">“Agregar a inicio”</b>.':'Abre el menú del navegador y toca “Instalar app” o “Agregar a pantalla principal”.'}</p>${deferred?'<button class="btn" data-act="install">Instalar</button>':''}<button class="x" data-act="installx" aria-label="Cerrar">×</button></div>`;
 }
+/* estado del depósito por Zelle */
+function depBox(b){
+  if(!b.deposit)return '';
+  const z=(P.policy&&P.policy.zelle)||{};
+  if(b.depositStatus==='recibido')return `<div><span class="tag">Depósito de $${b.deposit} recibido</span></div>`;
+  if(b.depositStatus==='enviado')return `<div><span class="tag tag--todo">María está confirmando tu depósito</span></div>`;
+  return `<div class="zpend"><b>Falta tu depósito de $${b.deposit}</b>
+    <p class="zpend__n">${esc(z.phone||'(347) 479-5229')}</p>
+    <p class="zpend__s">por Zelle a ${esc(z.name||'María Teresa')}</p>
+    <p>Escribe tu nombre en la nota. Tu hora no queda guardada hasta que el depósito llegue.</p>
+    <div class="acts"><button class="btn" data-act="zelle" data-id="${b.id}" data-k="${esc(b.releaseKey||'')}">Ya lo envié</button>
+    <button class="btn btn--line" data-copy="${esc(String(z.phone||'').replace(/\D/g,''))}">Copiar número</button></div></div>`;
+}
 function render(){
   $('#hello').innerHTML=`Hola, <em>${esc(P.client.first)}</em>`;
   const up=P.upcoming,secs=[];
   secs.push(installBox());
   secs.push(`<section><p class="eb">Próximas citas</p>${up.length?up.map(b=>`<div class="card appt"><b>${esc(b.serviceName)}</b><p class="when">${longDate(b.date)} · ${h12(b.start)}</p><span class="meta">${b.dur} min · con María Teresa</span><span class="meta" style="display:block;margin-top:4px">Phenix Salon Suites · Suite 107 · 171 W 230th St, Bronx · <a href="https://maps.google.com/?q=171+W+230th+St+Suite+107+Bronx+NY+10463" target="_blank" rel="noopener" style="color:inherit">Cómo llegar</a></span>
+    ${depBox(b)}
     ${b.needsConsent?(b.consentSigned?'<div><span class="tag">Consentimiento firmado</span></div>':'<div><span class="tag tag--todo">Falta firmar tu consentimiento</span></div>'):''}
     <div class="acts">${b.needsConsent&&!b.consentSigned?`<button class="btn btn--copper" data-act="consent" data-id="${b.id}">Firmar</button>`:''}
     ${b.canChange?`<button class="btn btn--ghost" data-act="move" data-id="${b.id}">Cambiar</button><button class="btn btn--ghost" data-act="cancel" data-id="${b.id}">Cancelar</button>`:`<a class="btn btn--ghost" href="${wa('Hola María Teresa, necesito hablar de mi cita del '+longDate(b.date)+'.')}">Escribir a María</a>`}
@@ -180,6 +202,16 @@ document.addEventListener('click',async e=>{
   if(b.dataset.pday){pick.date=b.dataset.pday;pick.time=null;pick.err='';try{pick.slots=(await api('/slots',{bookingId:pick.mode==='move'?pick.id:undefined,serviceId:pick.serviceId,date:pick.date})).slots}catch(err){pick.slots=[]}drawPicker();return}
   if(b.dataset.ptime){pick.time=b.dataset.ptime;drawPicker();return}
   if(a==='close'){closeSheet();return}
+  if(b.dataset.copy!==undefined){const n=b.dataset.copy;
+    try{await navigator.clipboard.writeText(n);b.textContent='Número copiado';setTimeout(()=>{if(b.isConnected)b.textContent='Copiar número'},2200)}
+    catch(e){prompt('Copia el número de Zelle:',n)}return}
+  if(a==='zelle'){const id=b.dataset.id,k=b.dataset.k;
+    if(!k){toast('Escríbele a María por WhatsApp con tu comprobante.');return}
+    b.disabled=true;b.textContent='Avisando…';
+    try{await fetch('/api/public/zelle',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({b:id,k})}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'No se pudo avisar.');return j});
+      P=await api('');render();toast('Listo, María lo está confirmando')}
+    catch(err){b.disabled=false;b.textContent='Ya lo envié';toast(err.message)}
+    return}
   if(a==='install'&&deferred){deferred.prompt();deferred=null;return}
   if(a==='installx'){try{localStorage.setItem('mt-install-x','1')}catch(e){}render();return}
   if(a==='move'){const x=P.upcoming.find(u=>u.id===b.dataset.id);openPicker('move',x.id,x.serviceId,'Cambiar '+x.serviceName);return}

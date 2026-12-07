@@ -1,7 +1,8 @@
 // MT Aesthetics · API pública: reserva abierta y app de la clienta (enlace personal).
 // El catálogo, el horario y las reglas de salud se leen de public/app.html para que el programa
 // de María y la reserva pública usen exactamente las mismas reglas.
-// Puntos de enganche para después: STRIPE_SECRET_KEY (depósito), RESEND_API_KEY (correo), TWILIO_* (SMS).
+// El depósito se cobra por Zelle y María lo verifica en su banco.
+// Puntos de enganche para después: RESEND_API_KEY (correo), TWILIO_* (SMS).
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -48,70 +49,43 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
 
   // ---- integraciones (apagadas hasta que se configuren) ----
   const integrations = {
-    payments: !!process.env.STRIPE_SECRET_KEY,
     email: !!process.env.RESEND_API_KEY,
     sms: !!(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_FROM)
   };
-  // ---- depósito con Stripe Checkout (sin librerías: API REST) ----
-  const STRIPE = process.env.STRIPE_SECRET_KEY;
-  const HOLD_MIN = 32;   // el turno queda apartado mientras paga; la página de pago vence a los 31 min
-  function form(obj, pre = '', out = []) {
-    for (const [k, v] of Object.entries(obj)) {
-      if (v === undefined || v === null) continue;
-      const key = pre ? `${pre}[${k}]` : k;
-      if (typeof v === 'object') form(v, key, out); else out.push([key, String(v)]);
-    }
-    return out;
-  }
-  async function stripe(p, params, method = 'POST') {
-    const r = await fetch((process.env.STRIPE_API_BASE || 'https://api.stripe.com/v1') + p, {
-      method, headers: { authorization: 'Bearer ' + STRIPE, 'content-type': 'application/x-www-form-urlencoded', 'stripe-version': '2024-06-20' },
-      body: params ? new URLSearchParams(form(params)).toString() : undefined
-    });
-    const j = await r.json();
-    if (!r.ok) { const e = new Error(j.error?.message || 'stripe'); e.stripe = j.error; throw e; }
-    return j;
-  }
-  const baseUrl = req => process.env.PUBLIC_URL || `${(req.headers['x-forwarded-proto'] || 'https').split(',')[0]}://${req.headers['x-forwarded-host'] || req.headers.host}`;
+  // ---- depósito por Zelle (lo verifica María en su banco) ----
+  // Flujo: la clienta reserva -> su hora queda apartada -> manda el Zelle y avisa ->
+  // María lo ve en su banco y toca "Depósito recibido" -> la cita queda confirmada.
+  const HOLD_MIN = 45;        // minutos para mandar el Zelle y avisar
+  const VERIFY_HOURS = 24;    // horas que tiene María para verificarlo antes de que la hora se suelte
+  const zelle = () => { const S = settings(); return { name: S.zelleName || 'María Teresa', phone: S.zellePhone || '(347) 479-5229' }; };
+  const depositOn = () => settings().depositOn !== false && +settings().deposit > 0;
   const POLICY = S => `Tu depósito de $${S.deposit} aparta tu hora, se descuenta del total de tu servicio y no es reembolsable. Si cambias tu cita con más de ${S.refundHours} horas de anticipación desde tu app, el depósito pasa a la nueva fecha. Si cancelas, cambias con menos de ${S.refundHours} horas o no llegas, el depósito no se devuelve.`;
-  async function startDeposit(booking, req) {
-    if (!STRIPE) return null;
-    const S = settings(), base = baseUrl(req);
-    const bk = col('bookings')[booking.id];
-    bk.releaseKey = token();
-    const ses = await stripe('/checkout/sessions', {
-      mode: 'payment', locale: 'es', client_reference_id: booking.id,
-      customer_email: booking.client.email || undefined,
-      line_items: { 0: { quantity: 1, price_data: { currency: 'usd', unit_amount: Math.round(S.deposit * 100),
-        product_data: { name: `Depósito · ${booking.serviceName}`, description: `Se descuenta del total de tu servicio. Cita: ${booking.date} a las ${booking.start}.` } } } },
-      payment_intent_data: { description: `MT Aesthetics · depósito ${booking.serviceName} ${booking.date} ${booking.start}`, metadata: { bookingId: booking.id } },
-      metadata: { bookingId: booking.id },
-      custom_text: { submit: { message: POLICY(S) } },
-      expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
-      success_url: `${base}/reservar?pago=ok&b=${booking.id}&s={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${base}/reservar?pago=cancelado&b=${booking.id}&k=${bk.releaseKey}`
-    });
-    bk.stripeSession = ses.id; commit();
-    return ses.url;
+
+  // Hasta cuándo se aparta la hora una vez que la clienta avisa que ya mandó el Zelle:
+  // 24 horas para que María lo verifique, o la hora de la cita si falta menos.
+  function verifyUntil(b) {
+    const h = hoursUntil(b);
+    return new Date(Date.now() + Math.max(0, Math.min(VERIFY_HOURS, h)) * 3600e3).toISOString();
   }
-  function markPaid(bid, pi, via) {
-    const bk = col('bookings')[bid]; if (!bk || bk.depositPaid) return bk;
-    bk.depositPaid = true; bk.depositMethod = 'tarjeta (Stripe)'; bk.depositPaidAt = new Date().toISOString(); bk.stripePaymentIntent = pi;
-    if (['hold', 'expired'].includes(bk.status)) bk.status = 'confirmed';
-    bk.holdUntil = null;
-    bk.log = [...(bk.log || []), { at: new Date().toISOString(), by: 'web', text: `Depósito de $${bk.deposit} pagado en línea (${via})` }];
-    commit(); notify('confirmed', col('clients')[bk.clientId], bk);
+  function depositPublic(bk) {
+    const S = settings();
+    return { amount: bk.deposit ?? S.deposit, status: bk.depositPaid ? 'recibido' : (bk.depositStatus || 'esperando'),
+      zelle: zelle(), policy: POLICY(S), minutes: HOLD_MIN, holdUntil: bk.holdUntil || null };
+  }
+  // la clienta avisa que ya mandó el Zelle
+  function markSent(bid) {
+    const bk = col('bookings')[bid];
+    if (!bk || bk.depositPaid || bk.depositStatus === 'enviado') return bk;
+    bk.depositStatus = 'enviado'; bk.depositSentAt = new Date().toISOString(); bk.depositMethod = 'Zelle';
+    if (['hold', 'expired'].includes(bk.status)) bk.status = 'hold';
+    bk.holdUntil = verifyUntil(bk);
+    bk.log = [...(bk.log || []), { at: new Date().toISOString(), by: 'web', text: `La clienta avisó que mandó el depósito de $${bk.deposit} por Zelle · falta verificarlo` }];
+    commit(); notify('deposito-enviado', col('clients')[bk.clientId], bk);
     return bk;
   }
-  async function refundDeposit(bid) {
-    const bk = col('bookings')[bid];
-    if (!STRIPE || !bk || !bk.stripePaymentIntent || bk.stripeRefundId) return;
-    try {
-      const r = await stripe('/refunds', { payment_intent: bk.stripePaymentIntent, metadata: { bookingId: bid } });
-      bk.stripeRefundId = r.id; bk.depositRefunded = true; bk.depositRefundedAt = new Date().toISOString(); bk.refundPending = false;
-    } catch (e) { bk.refundPending = true; console.error('No se pudo devolver el depósito', bid, e.message); }
-    commit();
-  }
+  // llave corta para que la página pueda avisar o soltar la hora sin exponer nada más
+  const keyOk = (bk, k) => !!bk && !!bk.releaseKey && typeof k === 'string' && k.length === bk.releaseKey.length && crypto.timingSafeEqual(Buffer.from(k), Buffer.from(bk.releaseKey));
+
   async function notify(kind, client, booking) { /* Correo (Resend) y SMS (Twilio). Pendiente de conectar; hoy solo queda registrado. */
     console.log('[aviso]', kind, client?.name, booking?.date, booking?.start, integrations);
   }
@@ -178,6 +152,7 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
     const upcoming = all.filter(b => b.date >= t0 && ['confirmed', 'hold'].includes(eff(b))).map(b => ({
       id: b.bid, serviceName: label(cat.SVC[b.serviceId]) || b.serviceName, serviceId: b.serviceId, category: b.category, date: b.date, start: b.start, dur: b.dur, status: eff(b),
       canChange: hoursUntil(b) >= (S.refundHours || 24), depositPaid: !!b.depositPaid && !b.depositRefunded, deposit: b.deposit,
+      depositStatus: b.deposit ? (b.depositPaid ? 'recibido' : (b.depositStatus || 'esperando')) : null, releaseKey: b.releaseKey || '',
       needsConsent: cat.needsConsent(b.serviceId), consentSigned: !!b.consentId || consents.some(x => x.bookingId === b.bid)
     }));
     const visits = all.filter(b => ['done', 'paid'].includes(b.status));
@@ -195,7 +170,7 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
       membership: mb ? { name: 'Membresía Parlour', perks: '1 Facial Regular al mes + 10% en productos', usedThisMonth: mb.lastUsedMonth === t0.slice(0, 7) } : null,
       note: c.sharedNote || '',
       aftercare: careCat && AFTERCARE[careCat] ? { service: label(cat.SVC[last.serviceId]) || last.serviceName, date: last.date, items: AFTERCARE[careCat] } : null,
-      policy: { refundHours: S.refundHours || 24 },
+      policy: { refundHours: S.refundHours || 24, deposit: depositOn() ? +S.deposit : 0, zelle: zelle() },
       whatsapp: '13474795229'
     };
   }
@@ -217,44 +192,43 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
     if (m) return send(res, 200, { name: 'MT Aesthetics', short_name: 'MT Parlour', start_url: `/c/${m[1]}`, scope: `/c/${m[1]}`, display: 'standalone', background_color: '#F4EFE6', theme_color: '#1F2D24', icons: [{ src: '/pub/app-icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/pub/app-icon-512.png', sizes: '512x512', type: 'image/png' }] }, 'application/manifest+json');
 
     if (p === '/api/public/catalog') {
-      return send(res, 200, { cats: cat.CATS, services: cat.SERVICES.filter(s => s.id !== 'consulta').map(svcPublic).concat([svcPublic(cat.SVC['consulta'])]), health: cat.HEALTH, hours: cat.HOURS, policy: { deposit: settings().deposit, refundHours: settings().refundHours, daysAhead: BOOK_DAYS_AHEAD }, payments: integrations.payments, open: settings().onlineBooking !== false, today: ymdNY() });
+      return send(res, 200, { cats: cat.CATS, services: cat.SERVICES.filter(s => s.id !== 'consulta').map(svcPublic).concat([svcPublic(cat.SVC['consulta'])]), health: cat.HEALTH, hours: cat.HOURS, policy: { deposit: settings().deposit, refundHours: settings().refundHours, daysAhead: BOOK_DAYS_AHEAD }, deposit: depositOn() ? { amount: +settings().deposit, zelle: zelle(), policy: POLICY(settings()), minutes: HOLD_MIN } : null, open: settings().onlineBooking !== false, today: ymdNY() });
     }
     if (p === '/api/public/slots') {
       const s = cat.SVC[url.searchParams.get('service')], date = url.searchParams.get('date') || '';
       if (!s || !isDate(date)) return send(res, 400, { error: 'bad_request' });
       return send(res, 200, { date, slots: slots(date, s.dur) });
     }
-    if (p === '/api/public/pago' && req.method === 'GET') {   // vuelta desde Stripe
-      if (limited(req, 'pago', 30, 10)) return send(res, 429, { error: 'Demasiadas solicitudes.' });
-      const bid = url.searchParams.get('b') || '', sid = url.searchParams.get('s') || '';
-      const bk = col('bookings')[bid];
-      if (!bk || !STRIPE || !/^cs_/.test(sid) || bk.stripeSession !== sid) return send(res, 404, { error: 'No encontramos ese pago.' });
-      if (!bk.depositPaid) {
-        let ses; try { ses = await stripe('/checkout/sessions/' + sid, null, 'GET'); } catch (e) { return send(res, 502, { error: 'No pudimos confirmar el pago. Escríbenos por WhatsApp.' }); }
-        if (ses.payment_status !== 'paid' || ses.metadata?.bookingId !== bid) return send(res, 409, { error: 'El pago no se completó.' });
-        markPaid(bid, ses.payment_intent, 'vuelta del pago');
-      }
-      const tk = ensureToken(bk.clientId); commit();
-      return send(res, 200, { ok: true, bookingId: bid, status: bk.status, portal: `/c/${tk}`, needsConsent: cat.needsConsent(bk.serviceId), warn: [],
-        booking: { serviceName: bk.serviceName, dur: bk.dur, date: bk.date, start: bk.start, deposit: bk.deposit } });
-    }
-    if (p === '/api/public/liberar' && req.method === 'POST') {   // volvió sin pagar: suelta el turno
+    if (p === '/api/public/zelle' && req.method === 'POST') {   // la clienta avisa que ya mandó el depósito
+      if (limited(req, 'zelle', 30, 10)) return send(res, 429, { error: 'Demasiadas solicitudes.' });
       let b; try { b = JSON.parse(await readBody(req, 2000)); } catch { return send(res, 400, { error: 'bad_request' }); }
       const bk = col('bookings')[b.b];
-      if (bk && bk.status === 'hold' && !bk.depositPaid && bk.releaseKey && typeof b.k === 'string' && b.k.length === bk.releaseKey.length && crypto.timingSafeEqual(Buffer.from(b.k), Buffer.from(bk.releaseKey))) {
-        bk.status = 'expired'; bk.holdUntil = new Date().toISOString(); skipReminders(b.b); commit();
+      if (!keyOk(bk, b.k)) return send(res, 404, { error: 'No encontramos esa reserva.' });
+      if (!['hold', 'expired', 'confirmed'].includes(bk.status)) return send(res, 409, { error: 'Esa cita ya no está activa. Escríbenos por WhatsApp.' });
+      // si se le pasó el tiempo, la hora pudo quedar libre y tomarla otra clienta
+      if (eff(bk) === 'expired' && !slots(bk.date, bk.dur, b.b).includes(bk.start))
+        return send(res, 409, { error: 'Se pasó el tiempo y esa hora ya se ocupó. Escríbele a María por WhatsApp con tu comprobante del Zelle y te busca otra hora enseguida.' });
+      markSent(b.b);
+      const tk = ensureToken(bk.clientId); commit();
+      return send(res, 200, { ok: true, status: bk.status, portal: `/c/${tk}`, deposit: depositPublic(bk) });
+    }
+    if (p === '/api/public/estado' && req.method === 'GET') {   // por si la clienta recarga la página
+      if (limited(req, 'estado', 60, 10)) return send(res, 429, { error: 'Demasiadas solicitudes.' });
+      const bk = col('bookings')[url.searchParams.get('b') || ''];
+      if (!keyOk(bk, url.searchParams.get('k') || '')) return send(res, 404, { error: 'No encontramos esa reserva.' });
+      const tk = ensureToken(bk.clientId); commit();
+      return send(res, 200, { ok: true, status: eff(bk), portal: `/c/${tk}`, deposit: depositPublic(bk),
+        booking: { serviceName: bk.serviceName, dur: bk.dur, date: bk.date, start: bk.start } });
+    }
+    if (p === '/api/public/liberar' && req.method === 'POST') {   // se arrepintió: suelta la hora
+      let b; try { b = JSON.parse(await readBody(req, 2000)); } catch { return send(res, 400, { error: 'bad_request' }); }
+      const bk = col('bookings')[b.b];
+      if (bk && bk.status === 'hold' && !bk.depositPaid && keyOk(bk, b.k)) {
+        bk.status = 'expired'; bk.holdUntil = new Date().toISOString();
+        bk.log = [...(bk.log || []), { at: new Date().toISOString(), by: 'web', text: 'La clienta soltó la hora sin mandar el depósito' }];
+        skipReminders(b.b); commit();
       }
       return send(res, 200, { ok: true });
-    }
-    if (p === '/api/stripe/webhook' && req.method === 'POST') {
-      const raw = await readBody(req, 200000), secret = process.env.STRIPE_WEBHOOK_SECRET;
-      if (!secret) return send(res, 400, { error: 'sin secreto' });
-      const sig = Object.fromEntries(String(req.headers['stripe-signature'] || '').split(',').map(x => x.split('=')));
-      const exp = crypto.createHmac('sha256', secret).update(`${sig.t}.${raw}`).digest('hex');
-      if (!sig.v1 || sig.v1.length !== exp.length || !crypto.timingSafeEqual(Buffer.from(sig.v1), Buffer.from(exp)) || Math.abs(Date.now() / 1000 - +sig.t) > 600) return send(res, 400, { error: 'firma' });
-      const ev = JSON.parse(raw), o = ev.data?.object || {};
-      if (ev.type === 'checkout.session.completed' && o.payment_status === 'paid' && o.metadata?.bookingId && col('bookings')[o.metadata.bookingId]?.stripeSession === o.id) markPaid(o.metadata.bookingId, o.payment_intent, 'aviso de Stripe');
-      return send(res, 200, { received: true });
     }
     if (p === '/api/public/days') {   // qué días tienen horario libre (para pintar el calendario)
       const s = cat.SVC[url.searchParams.get('service')]; if (!s) return send(res, 400, { error: 'bad_request' });
@@ -280,13 +254,12 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
       if (cid) { const c = col('clients')[cid]; if (email && !c.email) c.email = email; if (flags.length) c.flags = [...new Set([...(c.flags || []), ...flags])]; }
       else { cid = 'c-' + uid(); col('clients')[cid] = { name, phone, email, ig: '', birthday: '', skinType: '', flags, notes: '', tags: [], source: 'web', referredBy: '', credit: 0, marketingOk: false, createdAt: new Date().toISOString() }; }
       const tk = ensureToken(cid), S = settings(), bid = 'b-' + uid();
-      const booking = { serviceId: s.id, serviceName: s.name, category: s.cat, dur: s.dur, priceFrom: s.price, date: b.date, start: b.start, clientId: cid, client: { name: col('clients')[cid].name, phone, email }, flags, note: str(b.note, 500), status: integrations.payments ? 'hold' : 'confirmed', holdUntil: integrations.payments ? new Date(Date.now() + HOLD_MIN * 60e3).toISOString() : null, deposit: S.deposit, depositPaid: false, source: 'web', staffId: 'mt', createdAt: new Date().toISOString() };
+      const dep = depositOn();
+      const booking = { serviceId: s.id, serviceName: s.name, category: s.cat, dur: s.dur, priceFrom: s.price, date: b.date, start: b.start, clientId: cid, client: { name: col('clients')[cid].name, phone, email }, flags, note: str(b.note, 500), status: dep ? 'hold' : 'confirmed', holdUntil: dep ? new Date(Date.now() + HOLD_MIN * 60e3).toISOString() : null, deposit: dep ? +S.deposit : 0, depositPaid: false, depositStatus: dep ? 'esperando' : null, depositMethod: dep ? 'Zelle' : '', releaseKey: token(), source: 'web', staffId: 'mt', createdAt: new Date().toISOString(), log: [{ at: new Date().toISOString(), by: 'web', text: dep ? `Reserva web apartada ${HOLD_MIN} min · esperando el depósito por Zelle` : 'Reserva web confirmada' }] };
       col('bookings')[bid] = booking; addReminders(bid, booking); commit();
-      let pay = null;
-      try { pay = await startDeposit({ id: bid, ...booking }, req); }
-      catch (e) { console.error('Stripe', e.message); booking.status = 'expired'; skipReminders(bid); commit(); return send(res, 502, { error: 'No pudimos abrir el pago en este momento. Intenta de nuevo en un minuto o escríbenos por WhatsApp.' }); }
-      if (!pay) notify('booked', col('clients')[cid], booking);
-      return send(res, 200, { ok: true, bookingId: bid, status: booking.status, portal: `/c/${tk}`, payUrl: pay, needsConsent: cat.needsConsent(s.id), warn: cf.warn.map(w => w.why) });
+      notify(dep ? 'apartada' : 'booked', col('clients')[cid], booking);
+      return send(res, 200, { ok: true, bookingId: bid, status: booking.status, portal: `/c/${tk}`, needsConsent: cat.needsConsent(s.id), warn: cf.warn.map(w => w.why),
+        deposit: dep ? { ...depositPublic(booking), key: booking.releaseKey } : null });
     }
 
     m = p.match(/^\/api\/c\/([A-Za-z0-9_-]{20,})(\/[a-z]+)?$/);
@@ -337,18 +310,15 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
         if (cf.block.length) return send(res, 409, { error: `Este servicio no se puede reservar en línea: ${cf.block[0].why}. Escríbele a María.` });
         if (!slots(body.date, s.dur).includes(body.start)) return send(res, 409, { error: 'Ese horario se acaba de ocupar.' });
         const bid = 'b-' + uid(), S = settings();
-        const booking = { serviceId: s.id, serviceName: s.name, category: s.cat, dur: s.dur, priceFrom: s.price, date: body.date, start: body.start, clientId: id, client: { name: c.name, phone: c.phone, email: c.email }, flags: c.flags || [], note: '', status: integrations.payments ? 'hold' : 'confirmed', holdUntil: integrations.payments ? new Date(Date.now() + HOLD_MIN * 60e3).toISOString() : null, deposit: S.deposit, depositPaid: false, source: 'app', staffId: 'mt', createdAt: new Date().toISOString() };
+        const dep = depositOn();
+        const booking = { serviceId: s.id, serviceName: s.name, category: s.cat, dur: s.dur, priceFrom: s.price, date: body.date, start: body.start, clientId: id, client: { name: c.name, phone: c.phone, email: c.email }, flags: c.flags || [], note: '', status: dep ? 'hold' : 'confirmed', holdUntil: dep ? new Date(Date.now() + HOLD_MIN * 60e3).toISOString() : null, deposit: dep ? +S.deposit : 0, depositPaid: false, depositStatus: dep ? 'esperando' : null, depositMethod: dep ? 'Zelle' : '', releaseKey: token(), source: 'app', staffId: 'mt', createdAt: new Date().toISOString(), log: [{ at: new Date().toISOString(), by: 'app', text: dep ? `Reserva desde su app apartada ${HOLD_MIN} min · esperando el depósito por Zelle` : 'Reserva desde su app confirmada' }] };
         col('bookings')[bid] = booking; addReminders(bid, booking); commit();
-        let pay = null;
-        try { pay = await startDeposit({ id: bid, ...booking }, req); }
-        catch (e) { console.error('Stripe', e.message); booking.status = 'expired'; skipReminders(bid); commit(); return send(res, 502, { error: 'No pudimos abrir el pago. Intenta de nuevo en un minuto.' }); }
-        if (!pay) notify('booked', c, booking);
-        return send(res, 200, { ...profile(id, c), payUrl: pay });
+        notify(dep ? 'apartada' : 'booked', c, booking);
+        return send(res, 200, { ...profile(id, c), deposit: dep ? { ...depositPublic(booking), key: booking.releaseKey, bookingId: bid } : null });
       }
       return send(res, 404, { error: 'not_found' });
     }
     return null;   // no es una ruta pública
   };
-  handler.refundDeposit = refundDeposit;
   return handler;
 };

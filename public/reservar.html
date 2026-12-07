@@ -86,6 +86,22 @@ textarea.inp{min-height:70px;resize:vertical}
 .wa{color:var(--euc)}
 .foot{text-align:center;font-size:13px;color:var(--gris);margin-top:34px}
 .foot a{color:var(--euc);text-underline-offset:3px}
+.zl{background:var(--paper);border:1px solid var(--line);padding:30px 22px 26px;margin:18px 0 14px;text-align:center}
+.zl__amt{font-family:var(--serif);font-weight:300;font-variation-settings:"SOFT" 100;font-size:clamp(46px,12vw,60px);line-height:1;margin:0}
+.zl__cap{font-size:14px;color:var(--gris);margin:10px 0 22px}
+.zl__num{font-family:var(--serif);font-weight:400;font-variation-settings:"SOFT" 100;font-size:clamp(28px,7.4vw,35px);line-height:1.15;margin:0;letter-spacing:.01em}
+.zl__name{font-size:14px;color:var(--gris);margin:5px 0 0}
+.zl__cp{margin:18px auto 0;border:1px solid var(--line);background:transparent;border-radius:2px;padding:10px 20px;font-size:13px;letter-spacing:.04em;cursor:pointer;transition:background .2s}
+.zl__cp:hover{background:rgba(31,45,36,.04)}
+.reloj{text-align:center;font-size:13px;color:var(--gris);margin:0 0 18px}
+.reloj b{color:var(--euc);font-variant-numeric:tabular-nums}
+.reloj--out b{color:#7A2E1F}
+.pasos{display:grid;gap:13px;margin:0;padding:0;list-style:none;text-align:left;counter-reset:p}
+.pasos li{counter-increment:p;position:relative;padding-left:26px;font-size:15px;line-height:1.5}
+.pasos li::before{content:counter(p) ".";position:absolute;left:0;top:0;color:var(--gris);font-size:14px}
+.pasos b{font-weight:500}
+.soltar{display:block;width:100%;background:none;border:0;padding:16px 0 0;font-size:14px;color:var(--gris);cursor:pointer;text-align:center;text-decoration:underline;text-underline-offset:3px}
+.soltar:hover{color:var(--euc)}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .empty{text-align:center;color:var(--gris);padding:18px 0}
 .cal{background:var(--paper);border:1px solid var(--line);padding:18px 18px 14px;margin:20px 0 6px}
@@ -123,7 +139,8 @@ const monKey=m=>m[0]*12+m[1];
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const longDate=s=>{const d=pd(s);return ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][d.getDay()]+' '+d.getDate()+' de '+MONL[d.getMonth()]};
 const h12=hm=>{let[h,m]=hm.split(':').map(Number);return ((h+11)%12+1)+':'+String(m).padStart(2,'0')+(h>=12?' pm':' am')};
-const S={step:1,cat:null,svc:null,date:null,time:null,days:{},slots:[],f:{name:'',phone:'',email:'',note:'',flags:[],agree:false},err:'',busy:false,res:null};
+const S={step:1,cat:null,svc:null,date:null,time:null,days:{},slots:[],f:{name:'',phone:'',email:'',note:'',flags:[],agree:false},err:'',busy:false,res:null,dep:null};
+let TICK=null;
 let CAT=null;
 const api=async(u,o)=>{const r=await fetch(u,o);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'No se pudo completar. Intenta de nuevo.');return j};
 
@@ -131,22 +148,23 @@ async function init(){
   try{CAT=await api('/api/public/catalog')}catch(e){$('#app').innerHTML='<p class="empty">No pudimos cargar los servicios. Escríbenos por <a class="wa" href="https://wa.me/13474795229">WhatsApp</a>.</p>';return}
   if(CAT.open===false){$('#app').innerHTML='<h1>Volvemos pronto.</h1><p class="lede">Las reservas en línea están en pausa por ahora. Escríbele a María y te agenda.</p><p style="text-align:center"><a class="btn" style="display:inline-block;max-width:320px" href="https://wa.me/13474795229" target="_top">Escribir por WhatsApp</a></p>';return}
   S.cat=CAT.cats[0];
-  if(Q.get('pago')==='ok'&&Q.get('b')&&Q.get('s')){
-    $('#app').innerHTML='<p class="empty">Confirmando tu pago…</p>';
-    try{const r=await api('/api/public/pago?b='+encodeURIComponent(Q.get('b'))+'&s='+encodeURIComponent(Q.get('s')));
-      r.paid=true;S.res=r;S.svc={name:r.booking.serviceName,dur:r.booking.dur};S.date=r.booking.date;S.time=r.booking.start;S.step=4;
-      try{localStorage.setItem('mt-portal',r.portal)}catch(e){}history.replaceState(null,'','/reservar');render();return}
-    catch(e){$('#app').innerHTML='<h1>No pudimos confirmar tu pago.</h1><p class="lede">'+esc(e.message)+' Si se te cobró, escríbele a María y lo resuelve enseguida.</p><p style="text-align:center"><a class="btn" style="display:inline-block;max-width:320px" href="https://wa.me/13474795229">Escribir por WhatsApp</a></p>';return}
-  }
-  if(Q.get('pago')==='cancelado'&&Q.get('b')){
-    try{await api('/api/public/liberar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({b:Q.get('b'),k:Q.get('k')||''})})}catch(e){}
-    S.notice='No se completó el pago, así que tu hora no quedó apartada. Puedes intentarlo de nuevo.';history.replaceState(null,'','/reservar');
+  // si se recargó la página con una reserva a medias, se retoma donde iba
+  const guard=(()=>{try{return JSON.parse(sessionStorage.getItem('mt-dep')||'null')}catch(e){return null}})();
+  if(guard&&guard.b&&guard.k){
+    try{const r=await api('/api/public/estado?b='+encodeURIComponent(guard.b)+'&k='+encodeURIComponent(guard.k));
+      if(['hold','confirmed'].includes(r.status)){
+        S.res={bookingId:guard.b,portal:r.portal,needsConsent:guard.needsConsent,warn:[]};
+        S.dep={...r.deposit,key:guard.k};S.svc={id:guard.svcId,name:r.booking.serviceName,dur:r.booking.dur};
+        S.date=r.booking.date;S.time=r.booking.start;
+        S.step=(r.deposit.status==='esperando')?4:5;render();return}
+      sessionStorage.removeItem('mt-dep')}
+    catch(e){sessionStorage.removeItem('mt-dep')}
   }
   const q=Q.get('servicio');if(q&&CAT.services.find(s=>s.id===q)){S.svc=CAT.services.find(s=>s.id===q);S.cat=S.svc.cat}else if(q&&CATQ[q]&&CAT.cats.includes(CATQ[q])){S.cat=CATQ[q]}
   render();
 }
 function bar(html){const b=$('#bar');if(!html){b.hidden=true;return}b.hidden=false;$('#barin').innerHTML=html}
-function steps(){const n=['Servicio','Día y hora','Tus datos'];return `<div class="steps">${n.map((x,i)=>`<span ${S.step===i+1?'aria-current="step"':''}>${x}</span>`).join('')}</div>`}
+function steps(){const n=CAT.deposit?['Servicio','Día y hora','Tus datos','Depósito']:['Servicio','Día y hora','Tus datos'];return `<div class="steps">${n.map((x,i)=>`<span ${S.step===i+1?'aria-current="step"':''}>${x}</span>`).join('')}</div>`}
 function render(){
   const a=$('#app');
   if(S.step===1){
@@ -162,7 +180,7 @@ function render(){
     const t0=pd(CAT.today);const ds=[];for(let i=0;i<=CAT.policy.daysAhead;i++){const d=new Date(t0);d.setDate(t0.getDate()+i);ds.push(d)}
     const MIN=[t0.getFullYear(),t0.getMonth()],MX=new Date(t0);MX.setDate(t0.getDate()+CAT.policy.daysAhead);const MAX=[MX.getFullYear(),MX.getMonth()];if(!S.mon){const sd=S.date?pd(S.date):(()=>{const k=Object.keys(S.days).sort()[0];return k?pd(k):t0})();S.mon=[sd.getFullYear(),sd.getMonth()]}
     const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-    a.innerHTML=steps()+`<div class="sum"><b>${esc(S.svc.name)}</b><p>${S.svc.dur} min · ${S.svc.priceFrom?'desde $'+S.svc.priceFrom:'sin costo'}</p></div>
+    a.innerHTML=steps()+`${S.notice?`<div class="warn" role="status" style="margin:0 0 18px">${esc(S.notice)}</div>`:''}<div class="sum"><b>${esc(S.svc.name)}</b><p>${S.svc.dur} min · ${S.svc.priceFrom?'desde $'+S.svc.priceFrom:'sin costo'}</p></div>
     <div class="cal"><div class="cal__h"><b>${MONL[S.mon[1]][0].toUpperCase()+MONL[S.mon[1]].slice(1)} ${S.mon[0]}</b><span><button class="cal__nav" data-mon="-1" aria-label="Mes anterior" ${monKey(S.mon)<=monKey(MIN)?'disabled':''}>‹</button><button class="cal__nav" data-mon="1" aria-label="Mes siguiente" ${monKey(S.mon)>=monKey(MAX)?'disabled':''}>›</button></span></div>
     <div class="cal__w">${['lu','ma','mi','ju','vi','sá','do'].map(x=>`<span>${x}</span>`).join('')}</div>
     <div class="cal__g">${(()=>{const f=new Date(S.mon[0],S.mon[1],1),off=(f.getDay()+6)%7,n=new Date(S.mon[0],S.mon[1]+1,0).getDate();let h='';for(let j=0;j<off;j++)h+='<span></span>';for(let d=1;d<=n;d++){const k=ymd(new Date(S.mon[0],S.mon[1],d)),ok=S.days[k];h+=`<button class="cd${k===CAT.today?' cd--today':''}" data-day="${k}" ${ok?'':'disabled'} aria-pressed="${S.date===k}" aria-label="${longDate(k)}${ok?'':', sin horario'}">${d}</button>`}return h})()}</div></div>
@@ -183,9 +201,9 @@ function render(){
       <label class="lbl" for="f-note">¿Algo que María deba saber? (opcional)</label><textarea class="inp" id="f-note">${esc(f.note)}</textarea>
       <div class="hp" aria-hidden="true"><label>Sitio web <input id="f-web" tabindex="-1" autocomplete="off"></label></div>
       <span class="lbl">Política de citas</span>
-      ${CAT.payments?`<div class="pol"><b>Depósito de $${CAT.policy.deposit} no reembolsable</b><ul>
+      ${CAT.deposit?`<div class="pol"><b>Depósito de $${CAT.deposit.amount} por Zelle, no reembolsable</b><ul>
         <li>Aparta tu hora y se descuenta del total de tu servicio el día de tu cita.</li>
-        <li>No es reembolsable.</li>
+        <li>Se manda por Zelle en el siguiente paso. Tu hora queda apartada ${CAT.deposit.minutes} minutos mientras lo haces.</li>
         <li>Si cambias tu cita con más de ${CAT.policy.refundHours} horas de anticipación desde tu app, el depósito pasa a la nueva fecha.</li>
         <li>Si cancelas, cambias con menos de ${CAT.policy.refundHours} horas o no llegas, el depósito no se devuelve.</li>
         <li>Si llegas tarde, tu servicio puede acortarse para no retrasar a la siguiente clienta.</li></ul></div>
@@ -193,22 +211,61 @@ function render(){
       :`<label class="chk"><input type="checkbox" id="f-agree" ${f.agree?'checked':''}> Entiendo que puedo cambiar o cancelar mi cita hasta ${CAT.policy.refundHours} horas antes desde mi app.</label>`}
       ${S.err?`<div class="err" role="alert">${esc(S.err)}</div>`:''}
     </form>`;
-    bar(`<button class="btn btn--ghost" id="back">Atrás</button><button class="btn" id="send" ${S.busy?'disabled':''}>${S.busy?(CAT.payments?'Abriendo el pago…':'Reservando…'):(CAT.payments?`Pagar depósito · $${CAT.policy.deposit}`:'Reservar')}</button>`);
+    bar(`<button class="btn btn--ghost" id="back">Atrás</button><button class="btn" id="send" ${S.busy?'disabled':''}>${S.busy?'Apartando tu hora…':(CAT.deposit?'Apartar mi hora':'Reservar')}</button>`);
   }
-  if(S.step===4){
+  if(S.step===4){   // depósito por Zelle
+    const d=S.dep,z=d.zelle;
+    a.innerHTML=steps()+`<h1>Tu hora está <em>apartada.</em></h1><p class="lede">Manda el depósito y María confirma tu cita.</p>
+    <div class="sum"><b>${esc(S.svc.name)}</b><p>${longDate(S.date)} · ${h12(S.time)} · ${S.svc.dur} min</p></div>
+    <p class="reloj" id="reloj"></p>
+    <div class="zl">
+      <p class="zl__amt">$${d.amount}</p>
+      <p class="zl__cap">por Zelle a</p>
+      <p class="zl__num">${esc(z.phone)}</p>
+      <p class="zl__name">${esc(z.name)}</p>
+      <button class="zl__cp" id="zl-copy" data-num="${esc(z.phone.replace(/\D/g,''))}">Copiar el número</button>
+    </div>
+    <ol class="pasos">
+      <li>Abre Zelle desde la app de tu banco.</li>
+      <li>Manda <b>$${d.amount}</b> al número de arriba.</li>
+      <li>En la nota escribe <b>tu nombre</b>, para que María sepa que es tu cita.</li>
+      <li>Vuelve aquí y toca <b>Ya envié el Zelle</b>.</li>
+    </ol>
+    ${S.err?`<div class="err" role="alert">${esc(S.err)}</div>`:''}
+    <button class="soltar" id="soltar">Mejor lo hago después · soltar mi hora</button>
+    <p class="foot">¿Algún problema con el Zelle? Escríbele a María por <a class="wa" href="https://wa.me/13474795229?text=${encodeURIComponent('Hola María Teresa, tengo una duda con el depósito de mi cita.')}">WhatsApp</a>.</p>`;
+    bar(`<button class="btn" id="enviado" ${S.busy?'disabled':''}>${S.busy?'Avisando a María…':'Ya envié el Zelle'}</button>`);
+    if(Q.get('embed')==='1')a.querySelectorAll('a[href^="https://wa.me"]').forEach(x=>x.target='_top');
+    reloj();
+  }
+  if(S.step===5){
     const r=S.res,abs=location.origin+r.portal;
-    a.innerHTML=`<div class="done"><img src="/pub/silueta-verde.svg" alt=""><h1>Tu cita está <em>reservada.</em></h1>
-    <div class="sum" style="text-align:left"><b>${esc(S.svc.name)}</b><p>${longDate(S.date)} · ${h12(S.time)} · ${S.svc.dur} min</p>${r.paid?`<p>Depósito de $${r.booking.deposit} pagado · se descuenta de tu servicio</p>`:''}</div>
+    const dep=S.dep,espera=dep&&dep.status==='enviado';
+    a.innerHTML=`<div class="done"><img src="/pub/silueta-verde.svg" alt=""><h1>${espera?'Tu hora está <em>guardada.</em>':'Tu cita está <em>reservada.</em>'}</h1>
+    ${espera?`<p class="lede">María revisa el depósito en su banco y tu cita queda confirmada. Si hace falta algo, te escribe por WhatsApp.</p>`:''}
+    <div class="sum" style="text-align:left"><b>${esc(S.svc.name)}</b><p>${longDate(S.date)} · ${h12(S.time)} · ${S.svc.dur} min</p>${dep?`<p>${espera?`Depósito de $${dep.amount} por Zelle · por confirmar`:`Depósito de $${dep.amount} recibido · se descuenta de tu servicio`}</p>`:''}</div>
     ${r.warn&&r.warn.length?`<div class="warn">María lo revisará contigo antes de empezar: ${esc(r.warn[0])}.</div>`:''}
     <div class="card"><h2>Tu app del parlour</h2><p>Ahí ves tu cita, la cambias si lo necesitas${r.needsConsent?', firmas tu consentimiento antes de llegar':''} y recibes los cuidados para después. Guárdala en tu pantalla de inicio.</p>
     <div class="stack"><a class="btn" href="${esc(r.portal)}">Abrir mi app</a><button class="btn btn--ghost" id="copy" style="flex:auto">Copiar mi enlace</button></div></div>
     <div class="stack"><a class="btn btn--ghost" style="flex:auto" href="data:text/calendar;charset=utf-8,${encodeURIComponent(ics())}" download="cita-mt-aesthetics.ics">Agregar a mi calendario</a>
-    <a class="btn btn--ghost" style="flex:auto" href="https://wa.me/13474795229?text=${encodeURIComponent('Hola María Teresa, acabo de reservar '+S.svc.name+' para el '+longDate(S.date)+' a las '+h12(S.time)+'.')}">Avisar a María por WhatsApp</a></div>
+    <a class="btn btn--ghost" style="flex:auto" href="https://wa.me/13474795229?text=${encodeURIComponent(espera?'Hola María Teresa, acabo de mandar el depósito de $'+dep.amount+' por Zelle para mi '+S.svc.name+' del '+longDate(S.date)+' a las '+h12(S.time)+'. Te mando el comprobante.':'Hola María Teresa, acabo de reservar '+S.svc.name+' para el '+longDate(S.date)+' a las '+h12(S.time)+'.')}">${espera?'Mandar mi comprobante por WhatsApp':'Avisar a María por WhatsApp'}</a></div>
     <div class="sum" style="text-align:left;margin-top:12px"><b>Dónde</b><p>Phenix Salon Suites · Suite 107<br>171 W 230th St, Bronx, NY 10463</p><p><a href="https://maps.google.com/?q=171+W+230th+St+Suite+107+Bronx+NY+10463" target="_blank" rel="noopener" style="color:inherit">Cómo llegar</a> · tren 1, parada 231 St</p></div></div>`;
     bar('');
     if(Q.get('embed')==='1')a.querySelectorAll('a[href^="/c/"],a[href^="https://wa.me"]').forEach(x=>x.target='_top');
     $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(abs);$('#copy').textContent='Enlace copiado'}catch{prompt('Copia tu enlace:',abs)}};
   }
+}
+function reloj(){
+  clearInterval(TICK);const el=$('#reloj');if(!el)return;
+  if(!S.dep||!S.dep.holdUntil){el.hidden=true;return}
+  const paint=()=>{
+    const ms=Date.parse(S.dep.holdUntil)-Date.now();
+    if(ms<=0){clearInterval(TICK);el.className='reloj reloj--out';
+      el.innerHTML='<b>Se pasó el tiempo.</b> Si ya mandaste el Zelle, toca el botón igual y lo revisamos.';return}
+    const m=Math.floor(ms/6e4),sg=Math.floor(ms%6e4/1000);
+    el.className='reloj';el.innerHTML='Tu hora queda apartada <b>'+m+':'+String(sg).padStart(2,'0')+'</b>';
+  };
+  paint();TICK=setInterval(paint,1000);
 }
 function ics(){const[y,m,d]=S.date.split('-');const[h,mi]=S.time.split(':');const st=new Date(+y,m-1,+d,+h,+mi),en=new Date(st.getTime()+S.svc.dur*6e4);
   const f=x=>x.getFullYear()+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0')+'T'+String(x.getHours()).padStart(2,'0')+String(x.getMinutes()).padStart(2,'0')+'00';
@@ -231,10 +288,33 @@ document.addEventListener('click',async e=>{
     S.busy=true;render();
     try{S.res=await api('/api/public/book',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({serviceId:S.svc.id,date:S.date,start:S.time,name:f.name,phone:f.phone,email:f.email,note:f.note,flags:f.flags,agree:f.agree,website:$('#f-web').value})});
       try{localStorage.setItem('mt-portal',S.res.portal)}catch(e){}
-      if(S.res.payUrl){try{(Q.get('embed')==='1'?window.top:window).location.href=S.res.payUrl}catch(e){location.href=S.res.payUrl}return}
-      S.step=4}
+      S.dep=S.res.deposit||null;
+      if(S.dep){
+        try{sessionStorage.setItem('mt-dep',JSON.stringify({b:S.res.bookingId,k:S.dep.key,svcId:S.svc.id,needsConsent:S.res.needsConsent}))}catch(e){}
+        S.step=4;
+      }else S.step=5;}
     catch(err){S.err=err.message;if(/ocupar|libre/.test(err.message)){await loadSlots()}}
     S.busy=false;render();scrollTo(0,0);return}
+  if(t.id==='zl-copy'){const n=t.dataset.num;
+    try{await navigator.clipboard.writeText(n);t.textContent='Número copiado';setTimeout(()=>{if(t.isConnected)t.textContent='Copiar el número'},2200)}
+    catch(e){prompt('Copia el número de Zelle:',n)}return}
+  if(t.id==='enviado'){S.err='';S.busy=true;render();
+    try{const r=await api('/api/public/zelle',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({b:S.res.bookingId,k:S.dep.key})});
+      S.dep={...S.dep,...r.deposit};S.res.portal=r.portal;
+      try{localStorage.setItem('mt-portal',r.portal)}catch(e){}
+      try{sessionStorage.removeItem('mt-dep')}catch(e){}
+      clearInterval(TICK);S.step=5}
+    catch(err){S.err=err.message}
+    S.busy=false;render();scrollTo(0,0);return}
+  if(t.id==='soltar'){
+    if(!confirm('¿Soltamos tu hora? Quedará libre para otra clienta.'))return;
+    S.busy=true;render();
+    try{await api('/api/public/liberar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({b:S.res.bookingId,k:S.dep.key})})}catch(e){}
+    try{sessionStorage.removeItem('mt-dep')}catch(e){}
+    clearInterval(TICK);
+    S.busy=false;S.err='';S.res=null;S.dep=null;S.time=null;S.step=2;
+    S.notice='Tu hora quedó libre. Puedes escoger otra cuando quieras.';
+    await loadDays();await loadSlots();render();scrollTo(0,0);return}
 });
 init();
 </script>

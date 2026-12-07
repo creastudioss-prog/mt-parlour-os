@@ -1,7 +1,24 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1F2D24"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icons/icon-192.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MT Parlour"><meta name="apple-mobile-web-app-status-bar-style" content="default">
-<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.h-dep{background:var(--rosa,#D4A5A0);color:#1A1A1A;border-radius:4px;padding:24px 24px 20px;margin-bottom:16px}
+.h-dep .h-lbl{color:rgba(26,26,26,.6);margin:0 0 8px}
+.h-dep h2{font-family:var(--serif,Georgia),serif;font-weight:300;font-size:clamp(23px,3.4vw,28px);line-height:1.12;margin:0 0 4px;color:#1A1A1A}
+.h-dep__z{margin:0 0 18px;font-size:14px;color:rgba(26,26,26,.66)}
+.h-dep__l{display:grid;gap:14px}
+.h-dep__r{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.h-dep__r b{display:block;font-size:16px;font-weight:500}
+.h-dep__r small{display:block;font-size:13px;color:rgba(26,26,26,.64);margin-top:2px}
+.h-dep__b{display:flex;gap:7px;flex:none}
+.h-dep .btn--light{background:var(--euca,#1F2D24)!important;color:#F4EFE6!important;border-color:var(--euca,#1F2D24)!important}
+.h-dep .btn--line{background:transparent!important;color:#1A1A1A!important;border:1px solid rgba(26,26,26,.32)!important}
+.paym{display:grid;gap:7px;margin:4px 0 14px}
+.paym__b{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line-2,rgba(31,45,36,.16));background:transparent;border-radius:3px;padding:13px 15px;cursor:pointer;transition:all .18s}
+.paym__b b{font-size:15px;font-weight:500}
+.paym__b small{color:var(--copper-ink,#5A6359);font-size:12px}
+.paym__b[aria-pressed=true]{background:var(--euc,#1F2D24);border-color:var(--euc,#1F2D24);color:#F4EFE6}
+.paym__b[aria-pressed=true] small{color:rgba(244,239,230,.7)}
+</style>
 <style id="grano">body::after{content:"";position:fixed;left:0;right:0;top:-25vh;height:calc(100vh + 50vh);height:calc(100lvh + 50vh);z-index:9999;pointer-events:none;background:url(/pub/grano.png) repeat;background-size:180px;opacity:.06;transform:translateZ(0)}</style>
 </head><body><title>mt aesthetics · Parlour OS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -257,29 +274,22 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}
 /* ============ PAGO SIMULADO ============ */
 .sheet{position:fixed;inset:0;z-index:60;display:grid;place-items:end center;background:rgba(10,14,11,.5)}
 @media (min-width:640px){.sheet{place-items:center}}
-.sheet__p{width:min(440px,100%);background:#fff;color:#1a1f36;border-radius:16px 16px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:14px;font-family:-apple-system,'Segoe UI',system-ui,sans-serif;max-height:92vh;overflow:auto}
+.sheet__p{width:min(440px,100%);background:var(--paper,#FAF7F1);color:var(--ink,#1A1A1A);border-radius:6px 6px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom,0px));display:grid;gap:14px;max-height:92vh;overflow:auto}
 .sheet__p>*{min-width:0}
 @media (min-width:640px){.sheet__p{border-radius:16px}}
-.sheet__top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#697386}
-.sheet__top b{color:#635bff;font-weight:700;font-size:15px}
-.sheet__amt{font-size:30px;font-weight:600;letter-spacing:-.02em}
-.sheet__desc{font-size:13px;color:#697386}
-.pay-apple{background:#000;color:#fff;border:0;border-radius:8px;padding:13px;font-weight:600;font-size:15px}
-.pay-google{background:#fff;color:#3c4043;border:1px solid #dadce0;border-radius:8px;padding:12px;font-weight:600;font-size:15px}
-.or{display:flex;align-items:center;gap:10px;color:#8792a2;font-size:12px}
-.or::before,.or::after{content:"";flex:1;height:1px;background:#e3e8ee}
-.card{border:1px solid #e3e8ee;border-radius:8px;display:grid}
-.card input{width:100%;min-width:0;border:0;border-bottom:1px solid #e3e8ee;padding:11px 12px;font-size:15px;color:#1a1f36;background:#fff}
-.card .r2{display:grid;grid-template-columns:1fr 1fr}
-.card .r2 input:first-child{border-right:1px solid #e3e8ee}
+.sheet__top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--copper-ink,#5A6359)}
+.sheet__top b{color:var(--euca,#1F2D24);font-weight:600;font-size:15px}
+.sheet__amt{font-family:var(--serif,Georgia),serif;font-size:40px;font-weight:300;line-height:1.05;letter-spacing:-.01em}
+.sheet__desc{font-size:13px;color:var(--copper-ink,#5A6359)}
 .card .r2 input{border-bottom:0}
-.pay-card{background:#635bff;color:#fff;border:0;border-radius:8px;padding:13px;font-weight:600;font-size:15px}
-.sheet__foot{font-size:11px;color:#8792a2;text-align:center}
-.sheet__x{border:0;background:transparent;font-size:22px;line-height:1;color:#697386}
-.spin{width:28px;height:28px;border:3px solid #e3e8ee;border-top-color:#635bff;border-radius:50%;animation:sp .8s linear infinite;justify-self:center}
+.pay-card{background:var(--euca,#1F2D24);color:#F4EFE6;border:0;border-radius:3px;padding:15px;font-weight:500;font-size:15px;letter-spacing:.02em;cursor:pointer}
+.pay-card[disabled]{opacity:.32;cursor:default}
+.sheet__foot{font-size:12px;color:var(--copper-ink,#5A6359);text-align:center}
+.sheet__x{border:0;background:transparent;font-size:22px;line-height:1;color:var(--copper-ink,#5A6359);cursor:pointer}
+.spin{width:28px;height:28px;border:3px solid rgba(31,45,36,.14);border-top-color:var(--euca,#1F2D24);border-radius:50%;animation:sp .8s linear infinite;justify-self:center}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
-.hold{font-size:12px;color:#9a6a1e;background:#fbf1de;border-radius:6px;padding:6px 10px}
+.hold{font-size:12px;color:var(--ink,#1A1A1A);background:var(--avena,#EFE4D2);border-radius:3px;padding:7px 11px}
 
 /* Diálogos y toast */
 .dlg{position:fixed;inset:0;z-index:50;background:rgba(10,14,11,.45);display:grid;place-items:center;padding:16px}
@@ -322,8 +332,8 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}
 .stars button{border:1px solid var(--line-2);background:transparent;border-radius:8px;width:40px;height:40px;font-size:18px}
 .stars button[aria-pressed="true"]{background:var(--copper);color:#fff;border-color:var(--copper)}
 .tiprow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.tiprow button{border:1px solid #e3e8ee;background:#fff;border-radius:8px;padding:9px 0;font-weight:600;color:#1a1f36}
-.tiprow button[aria-pressed="true"]{border-color:#635bff;color:#635bff;background:#f5f4ff}
+.tiprow button{border:1px solid rgba(31,45,36,.16);background:transparent;border-radius:3px;padding:10px 0;font-weight:500;color:var(--ink,#1A1A1A);cursor:pointer}
+.tiprow button[aria-pressed="true"]{border-color:var(--euca,#1F2D24);color:#F4EFE6;background:var(--euca,#1F2D24)}
 .ln{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}
 .ln.tot{border-top:1px solid var(--line);padding-top:8px;font-weight:600}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:14px 16px}
@@ -736,7 +746,7 @@ a.btn{text-decoration:none!important;color:var(--euca)}
 /* =====================================================================
    CATÁLOGO Y REGLAS (simulado; María Teresa lo ajusta)
    ===================================================================== */
-const OPEN=10*60, CLOSE=18*60, STEP=30, HOLD_MIN=30;
+const OPEN=10*60, CLOSE=18*60, STEP=30, HOLD_MIN=45;
 /* Horario por día (0=domingo). Lo usa también el servidor para la reserva pública. */
 const HOURS={0:[10*60,14*60],1:[10*60,18*60],2:[10*60,18*60],3:[10*60,18*60],4:[10*60,18*60],5:[10*60,18*60],6:[10*60,18*60]};
 const CATS=['Faciales','Masajes','Wax · Mujeres','Wax · Hombres','HIFU'];
@@ -810,9 +820,9 @@ const MEMB={id:'parlour',name:'Membresía Parlour',price:79,serviceId:'facial-re
 const FU_TYPES={reminder24:'Recordatorio 24 horas',reminder2:'Recordatorio 2 horas',postcare:'Cuidados post-tratamiento',survey:'Encuesta de satisfacción',review:'Pedir reseña en Google',rebook:'Recordatorio para volver',lead:'Contactar clienta potencial',winback:'Te extrañamos',waitlist:'Horario liberado (lista de espera)',recovery:'Llamar: clienta insatisfecha',birthday:'Cumpleaños'};
 const EXP_CATS=['Productos','Renta','Servicios','Marketing','Equipos','Comisiones','Impuestos','Otros'];
 const SOURCES=['web','Instagram','Facebook','Google','Referida','WhatsApp','Pana (llamada)','Caminando','Teléfono','En persona','TikTok'];
-const DEFAULT_SETTINGS={deposit:25,monthlyGoal:6000,taxRate:0.08875,fullPayAfterNoShows:2,refundHours:24,
+const DEFAULT_SETTINGS={deposit:25,depositOn:true,zelleName:'María Teresa',zellePhone:'(347) 479-5229',monthlyGoal:6000,taxRate:0.08875,fullPayAfterNoShows:2,refundHours:24,
   referral:{giver:15,receiver:10},staff:[{id:'mt',name:'María Teresa',commission:0,role:'Dueña'}],
-  channels:{email:'simulado',sms:'pendiente A2P',whatsapp:'en espera',pana:'simulado',meta:'simulado',google:'simulado',stripe:'simulado',quickbooks:'pendiente'},
+  channels:{email:'simulado',sms:'pendiente A2P',whatsapp:'en espera',pana:'simulado',meta:'simulado',google:'simulado',zelle:'activo',quickbooks:'pendiente'},
   templates:[{t:'Precios',m:'¡Hola! Nuestros precios van desde $85 el facial. Cada servicio se confirma en tu consulta de piel. Reserva aquí: mtaesthetics.org/reservas'},
     {t:'Horario',m:'Atendemos de lunes a sábado de 10am a 6pm y domingos de 10am a 2pm, solo con cita. Una clienta a la vez. Reserva en mtaesthetics.org/reservas'},
     {t:'Ubicación',m:'Estamos en New York. Te enviamos la dirección exacta al confirmar tu cita.'},
@@ -884,6 +894,15 @@ async function saveSettings(patch){const cur=byId('settings','main');if(cur)awai
 
 /* ----- Agenda ----- */
 function effStatus(b){ if(b.status==='hold'&&b.holdUntil&&Date.parse(b.holdUntil)<Date.now()) return 'expired'; return b.status }
+/* ----- depósito por Zelle ----- */
+const depOn=()=>SET().depositOn!==false&&+SET().deposit>0;
+const depSent=b=>!b.depositPaid&&b.depositStatus==='enviado';                 // la clienta dice que ya lo mandó
+const toVerify=()=>D.bookings.filter(b=>depSent(b)&&!['cancelled','noshow'].includes(b.status)&&b.date>=today())
+  .sort((a,b)=>(a.depositSentAt||'').localeCompare(b.depositSentAt||''));
+const depChip=b=>!b.deposit?'':b.depositPaid&&!b.depositRefunded?`<span class="chip c-paid">Depósito ${money(b.deposit)} ✓</span>`
+  :depSent(b)?'<span class="chip c-warn">Zelle por verificar</span>':effStatus(b)==='hold'?'<span class="chip c-hold">Sin depósito</span>':'';
+const sinceTxt=iso=>{if(!iso)return '';const m=Math.floor((Date.now()-Date.parse(iso))/6e4);
+  return m<1?'hace un momento':m<60?`hace ${m} min`:m<1440?`hace ${Math.floor(m/60)} h`:`hace ${Math.floor(m/1440)} d`};
 const ACTIVE=new Set(['hold','confirmed','done','paid']);
 function busyOn(date){const out=[];
   D.bookings.forEach(b=>{if(b.date===date&&ACTIVE.has(effStatus(b)))out.push([toMin(b.start),toMin(b.start)+b.dur])});
@@ -1071,26 +1090,28 @@ $('web').addEventListener('submit',async e=>{e.preventDefault();
   }catch(err){setErr('No pudimos apartar el horario. Intenta de nuevo.')}
 });
 
-/* ----- Checkout simulado (con propina opcional) ----- */
-function openPay({amount,title,desc,hold,tip,onPaid}){const sh=$('sheet');let tipPct=0;
+/* ----- Cobrar (Zelle, efectivo o tarjeta en el local) ----- */
+const PAYM=[['Zelle','Al (347) 479-5229'],['Efectivo','En el local'],['Tarjeta','Con el lector']];
+function openPay({amount,title,desc,hold,tip,onPaid}){const sh=$('sheet');let tipPct=0,met=null;
   const draw=()=>{const tipAmt=r2(amount*tipPct/100),tot=r2(amount+tipAmt);
-  sh.innerHTML=`<div class="sheet__p" role="dialog" aria-modal="true" aria-label="Pago">
-    <div class="sheet__top"><span><b>stripe</b> · checkout simulado</span><button class="sheet__x" data-x aria-label="Cerrar">×</button></div>
-    <div><div class="sheet__desc">mt aesthetics</div><div class="sheet__amt num">${money(tot)}</div><div class="sheet__desc">${esc(title)}<br>${esc(desc)}</div></div>
-    ${hold?`<div class="hold">Tu horario queda apartado ${HOLD_MIN} minutos mientras pagas.</div>`:''}
-    ${tip?`<div><div class="sheet__desc" style="margin-bottom:6px">¿Agregar propina?</div><div class="tiprow">${[0,15,18,20].map(p=>`<button data-tip="${p}" aria-pressed="${p===tipPct}">${p?p+'%':'No'}</button>`).join('')}</div>${tipPct?`<div class="sheet__desc" style="margin-top:4px">Propina ${money(tipAmt)}</div>`:''}</div>`:''}
-    <button class="pay-apple" data-m="Apple Pay"> Pagar con Apple Pay</button><button class="pay-google" data-m="Google Pay">Pagar con Google Pay</button>
-    <div class="or">o con tarjeta</div>
-    <div class="card"><input id="p-card" value="4242 4242 4242 4242" aria-label="Número de tarjeta" inputmode="numeric"><div class="r2"><input id="p-exp" value="12 / 28" aria-label="Vencimiento"><input id="p-cvc" value="123" aria-label="CVC"></div></div>
-    <button class="pay-card" data-m="tarjeta">Pagar ${money(tot)}</button><div class="sheet__foot">Simulación: no se procesa ningún pago real.</div></div>`};
+  sh.innerHTML=`<div class="sheet__p" role="dialog" aria-modal="true" aria-label="Cobrar">
+    <div class="sheet__top"><span>Cobrar · mt aesthetics</span><button class="sheet__x" data-x aria-label="Cerrar">×</button></div>
+    <div><div class="sheet__amt num">${money(tot)}</div><div class="sheet__desc">${esc(title)}<br>${esc(desc)}</div></div>
+    ${hold?`<div class="hold">La hora queda apartada ${HOLD_MIN} minutos.</div>`:''}
+    ${tip?`<div><div class="sheet__desc" style="margin-bottom:6px">¿Agregó propina?</div><div class="tiprow">${[0,15,18,20].map(p=>`<button type="button" data-tip="${p}" aria-pressed="${p===tipPct}">${p?p+'%':'No'}</button>`).join('')}</div>${tipPct?`<div class="sheet__desc" style="margin-top:4px">Propina ${money(tipAmt)}</div>`:''}</div>`:''}
+    <div class="paym">${PAYM.map(([m,h])=>`<button type="button" class="paym__b" data-m="${m}" aria-pressed="${met===m}"><b>${m}</b><small>${h}</small></button>`).join('')}</div>
+    <button class="pay-card" data-go ${met?'':'disabled'}>${met?`Registrar ${money(tot)} por ${met}`:'Escoge cómo pagó'}</button>
+    <div class="sheet__foot">Se guarda en finanzas y en el cierre de caja.</div></div>`};
   draw();sh.hidden=false;
-  sh.onclick=async e=>{const b=e.target.closest('button');
-    if(e.target===sh||(b&&b.hasAttribute('data-x'))){sh.hidden=true;if(hold)toast('Tu horario queda apartado 30 minutos.');return}
-    if(b&&b.dataset.tip!==undefined){tipPct=+b.dataset.tip;draw();return}
-    if(!b||!b.dataset.m)return;const tipAmt=r2(amount*tipPct/100);
-    sh.querySelector('.sheet__p').innerHTML=`<div class="spin" aria-label="Procesando"></div><p style="text-align:center;color:#697386">Procesando pago…</p>`;
-    await new Promise(r=>setTimeout(r,900));sh.hidden=true;sh.onclick=null;
-    try{await onPaid(b.dataset.m,tipAmt);toast(`Pago de ${money(amount+tipAmt)} recibido`)}catch(err){toast('No se pudo registrar el pago.')}};
+  sh.onclick=async e=>{const t=e.target.closest('button');
+    if(e.target===sh||(t&&t.hasAttribute('data-x'))){sh.hidden=true;if(hold)toast(`La hora queda apartada ${HOLD_MIN} minutos.`);return}
+    if(t&&t.dataset.tip!==undefined){tipPct=+t.dataset.tip;draw();return}
+    if(t&&t.dataset.m){met=t.dataset.m;draw();return}
+    if(!t||!t.hasAttribute('data-go')||!met)return;
+    const tipAmt=r2(amount*tipPct/100);
+    sh.querySelector('.sheet__p').innerHTML=`<div class="spin" aria-label="Guardando"></div><p style="text-align:center;color:var(--copper-ink,#5A6359)">Guardando…</p>`;
+    await new Promise(r=>setTimeout(r,320));sh.hidden=true;sh.onclick=null;
+    try{await onPaid(met,tipAmt);toast(`${money(amount+tipAmt)} por ${met} registrado`)}catch(err){toast('No se pudo registrar el cobro.')}};
 }
 /* =====================================================================
    PARLOUR OS · shell
@@ -1123,7 +1144,7 @@ function renderNav(){const bd=badges();
   const groups=[['',['inicio','agenda','clientas','cobrar','reservas']],['Más',['seguimiento','ventas','redes','contenido','inventario','finanzas','asistente','ajustes']]];
   const vis=new Set([...visibleMods().map(([k])=>k),'cobrar']),lab={...Object.fromEntries(MODS),cobrar:'Cobrar'};
   $('nav').innerHTML=`<img class="nav__logo" src="/pub/nombre-crema.svg" alt="mt aesthetics">`+groups.map(([g,ks])=>(g?`<div class="nav__grp">${g}</div>`:'')+ks.filter(k=>vis.has(k)).map(k=>`<button data-mod="${k}" ${OS.mod===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${NAVI[k]||''}</svg><span class="l">${lab[k]}</span>${bd[k]?`<span class="badge">${bd[k]}</span>`:''}</button>`).join('')).join('')+
-    `<div class="nav__foot">${OS.offline?'Modo local: los cambios no se guardan.':'Sincronizado en vivo'} · <b>${esc(OS.role)}</b><br>Simulación · datos de ejemplo</div>`;
+    `<div class="nav__foot">${OS.offline?'Modo local: los cambios no se guardan.':'Sincronizado en vivo'} · <b>${esc(OS.role)}</b></div>`;
   const tb=[['inicio','Hoy'],['agenda','Agenda'],['plus','Nuevo'],['reservas','Reservas'],['mas','Más']];
   const moreKeys=['clientas','seguimiento','ventas','redes','contenido','inventario','finanzas','asistente','ajustes'];
   const moreBadge=moreKeys.reduce((a,k)=>a+(bd[k]||0),0);
@@ -1160,6 +1181,18 @@ document.addEventListener('focusout',()=>{if(OS._dirty){OS._dirty=false;setTimeo
 const kpi=(label,val,sub,go,cls)=>`<${go?`button class="kpi" data-goto="${go}"`:'div class="kpi"'}><span>${label}</span><b ${cls?`style="color:var(--${cls})"`:''}>${val}</b>${sub!==undefined?`<em>${sub}</em>`:''}</${go?'button':'div'}>`;
 
 /* ---------- INICIO ---------- */
+/* Depósitos por Zelle que esperan que María los verifique */
+function depBox(){
+  const L=toVerify();if(!L.length)return '';
+  const z=SET().zellePhone||'(347) 479-5229';
+  return `<div class="h-dep">
+    <p class="h-lbl">${L.length===1?'Un depósito por verificar':L.length+' depósitos por verificar'}</p>
+    <h2>Busca ${L.length===1?'este Zelle':'estos Zelle'} en tu banco</h2>
+    <p class="h-dep__z">Entran al ${esc(z)}</p>
+    <div class="h-dep__l">${L.map(b=>`<div class="h-dep__r">
+      <span><b>${esc(b.client?.name)}</b><small>${money(b.deposit)} · ${esc(b.serviceName)} · ${shortD(b.date)} ${hm12(toMin(b.start))} · avisó ${esc(sinceTxt(b.depositSentAt))}</small></span>
+      <span class="h-dep__b"><button class="btn btn--light btn--sm" data-act="depok" data-id="${b.id}">Recibido</button><button class="btn btn--line btn--sm" data-act="depno" data-id="${b.id}">No llegó</button></span></div>`).join('')}</div></div>`;
+}
 RENDER.inicio=()=>{
   const t=today(),[w0,w1]=weekRange(),[p0,p1]=weekRange(-1),pay=payments(),st=SET();
   const todays=D.bookings.filter(b=>b.date===t&&ACTIVE.has(effStatus(b))).sort((a,b)=>a.start.localeCompare(b.start));
@@ -1214,7 +1247,7 @@ function feed(n){const ev=[];
   return `<div class="rows">${ev.slice(0,n).map(e=>{const d=new Date(e.t);return `<div class="small" style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px"><time class="muted num">${isNaN(d)?'':shortD(ymd(d))+' '+pad(d.getHours())+':'+pad(d.getMinutes())}</time><span>${esc(e.text)}</span></div>`}).join('')}</div>`}
 
 /* ---------- AGENDA ---------- */
-const STATUS={hold:['Esperando pago','c-hold'],confirmed:['Confirmada','c-conf'],done:['Por cobrar','c-done'],paid:['Pagada','c-paid'],cancelled:['Cancelada','c-cancel'],noshow:['No llegó','c-noshow'],expired:['Liberada','c-cancel']};
+const STATUS={hold:['Esperando depósito','c-hold'],confirmed:['Confirmada','c-conf'],done:['Por cobrar','c-done'],paid:['Pagada','c-paid'],cancelled:['Cancelada','c-cancel'],noshow:['No llegó','c-noshow'],expired:['Liberada','c-cancel']};
 RENDER.agenda=()=>{
   const days=upcomingDays(21,addDays(today(),-3));
   const items=[...D.bookings.filter(b=>b.date===OS.day).map(b=>({k:'b',t:toMin(b.start),b})),...D.blocks.filter(k=>k.date===OS.day).map(k=>({k:'k',t:toMin(k.start),x:k}))].sort((a,b)=>a.t-b.t);
@@ -1233,21 +1266,45 @@ function apptRow(b){
   const st=effStatus(b),[lab,cls]=STATUS[st]||[st,''];let act='',linkBox='';
   const c=byId('clients',b.clientId);const cf=contraFor(b.serviceId,c?.flags||b.flags);
   const cons=needsConsent(b.serviceId);const staff=SET().staff.find(x=>x.id===(b.staffId||'mt'));
-  if(st==='hold')act=`<button class="btn btn--sm" data-act="confirm" data-id="${b.id}">Confirmar sin depósito</button><button class="btn btn--sm btn--ghost btn--danger" data-act="cancel" data-id="${b.id}">Cancelar</button>`;
+  if(st==='hold'||(st==='expired'&&depSent(b))){
+    const z=SET().zellePhone||'(347) 479-5229';
+    act=`<button class="btn btn--sm btn--pri" data-act="depok" data-id="${b.id}">Depósito recibido</button><button class="btn btn--sm" data-act="confirm" data-id="${b.id}">Confirmar sin depósito</button><button class="btn btn--sm btn--ghost btn--danger" data-act="depno" data-id="${b.id}">No llegó · soltar hora</button>`;
+    if(depSent(b))linkBox=`<div class="warnbox"><b>Dice que mandó ${money(b.deposit)} por Zelle</b> ${esc(sinceTxt(b.depositSentAt))}. Búscalo en ${esc(z)} a nombre de <b>${esc(b.client?.name)}</b> y confírmalo aquí.</div>`;
+    else linkBox=`<div class="note small">Todavía no avisa que mandó el Zelle. La hora se suelta sola si no lo hace.</div>`;
+  }
   if(st==='confirmed')act=`<button class="btn btn--sm btn--pri" data-act="finish" data-id="${b.id}">Terminar y cobrar</button>${cons&&!b.consentId?`<button class="btn btn--sm btn--cu" data-act="consent" data-id="${b.id}">Firmar consentimiento</button>`:''}<button class="btn btn--sm" data-act="move" data-id="${b.id}">Mover</button><button class="btn btn--sm" data-act="noshow" data-id="${b.id}">No llegó</button><button class="btn btn--sm btn--ghost btn--danger" data-act="cancel" data-id="${b.id}">Cancelar</button>`;
-  if(st==='done'&&b.payLink){linkBox=`<div class="linkbox"><code>${esc(b.payLink)}</code><button class="btn btn--sm" data-act="copy" data-id="${b.id}">Copiar</button></div>`;
-    act=`<button class="btn btn--sm btn--pri" data-act="clientpays" data-id="${b.id}">Simular pago de la clienta</button>`}
+  if(st==='done')act=`<button class="btn btn--sm btn--pri" data-act="clientpays" data-id="${b.id}">Cobrar ${money(b.finalAmount)}</button>`;
   if(st==='paid'&&(b.sessionNotes||D.photos.some(p=>p.bookingId===b.id)))act=`<button class="btn btn--sm btn--ghost" data-client="${b.clientId}">Ver sesión en la ficha</button>`;
-  const m1=st==='paid'?`Total ${money((b.depositPaid&&!b.depositRefunded?b.deposit:0)+(b.finalAmount||0))}${b.tip?' + propina '+money(b.tip):''}${b.covered?' · '+esc(b.covered):''}`:st==='done'?`Resta ${money(b.finalAmount)}`:b.depositPaid?`${b.fullPrepaid?'Pagado completo':'Depósito'} ${money(b.deposit)}${b.depositRefunded?' (devuelto)':''}`:st==='hold'?'Pago pendiente':'Sin depósito';
+  const m1=st==='paid'?`Total ${money((b.depositPaid&&!b.depositRefunded?b.deposit:0)+(b.finalAmount||0))}${b.tip?' + propina '+money(b.tip):''}${b.covered?' · '+esc(b.covered):''}`:st==='done'?`Resta ${money(b.finalAmount)}`:b.depositPaid?`${b.fullPrepaid?'Pagado completo':'Depósito'} ${money(b.deposit)}${b.depositMethod?' por '+esc(b.depositMethod):''}${b.depositRefunded?' (devuelto)':''}`:depSent(b)?`Zelle de ${money(b.deposit)} por verificar`:st==='hold'?`Esperando ${money(b.deposit)} por Zelle`:'Sin depósito';
   const flags=(b.flags||[]).length||b.note;
   return `<div class="appt"><div class="appt__t">${hm12(toMin(b.start))}<small>${b.dur} min</small></div><div class="appt__m">
-    <div class="appt__top"><button class="appt__n" data-client="${b.clientId||''}">${esc(b.client?.name)}</button><span class="chip ${cls}">${esc(lab)}</span><span class="tag">${b.source==='web'?'Web':esc(b.source)}</span>${cons&&(b.consentId||['hold','confirmed'].includes(st))?`<span class="chip ${b.consentId?'c-ok':'c-bad'}">${b.consentId?'Consentimiento ✓':'Sin consentimiento'}</span>`:''}${SET().staff.length>1?`<span class="tag">${esc(staff?.name||'')}</span>`:''}${needsFullPay(c)?'<span class="chip c-warn">pago completo</span>':''}</div>
+    <div class="appt__top"><button class="appt__n" data-client="${b.clientId||''}">${esc(b.client?.name)}</button><span class="chip ${cls}">${esc(lab)}</span><span class="tag">${b.source==='web'?'Web':esc(b.source)}</span>${depChip(b)}${cons&&(b.consentId||['hold','confirmed'].includes(st))?`<span class="chip ${b.consentId?'c-ok':'c-bad'}">${b.consentId?'Consentimiento ✓':'Sin consentimiento'}</span>`:''}${SET().staff.length>1?`<span class="tag">${esc(staff?.name||'')}</span>`:''}${needsFullPay(c)?'<span class="chip c-warn">pago completo</span>':''}</div>
     <div class="appt__s">${esc(b.serviceName)} · ${esc(b.client?.phone||'')} · ${m1}</div>
     ${cf.block.length?`<div class="badbox"><b>Contraindicación:</b> ${esc(cf.block.map(x=>x.f).join(', '))}. ${esc(cf.block[0].why)}.</div>`:cf.warn.length?`<div class="warnbox"><b>Revisar:</b> ${esc(cf.warn.map(x=>x.f).join(', '))}.</div>`:''}
     ${flags?`<div class="note">${b.flags?.length?`<b>${esc(b.flags.join(' · '))}</b>${b.note?'<br>':''}`:''}${esc(b.note||'')}</div>`:''}
     ${linkBox}${act?`<div class="acts">${act}</div>`:''}</div></div>`;
 }
 async function addLog(b,text,patch){const cur=byId('bookings',b.id)||b;await store.patch('bookings',b.id,{...patch,log:[...(cur.log||[]),logEntry(text)]})}
+
+/* ----- El depósito no llegó: soltar la hora ----- */
+function openDepNo(b){
+  const wl=D.waitlist.filter(w=>w.status==='esperando'&&(!w.date||w.date===b.date));
+  dialog(`<div class="dlg__h"><div><span class="eyebrow">Depósito por Zelle</span><h2>No llegó</h2></div><button type="button" data-close aria-label="Cerrar">×</button></div>
+    <p class="muted">${esc(b.client?.name)} · ${esc(b.serviceName)} · ${shortD(b.date)} ${hm12(toMin(b.start))}</p>
+    ${depSent(b)?`<div class="warnbox">Ella dijo que lo mandó ${esc(sinceTxt(b.depositSentAt))}. Revisa bien tu banco antes de soltar la hora: si el Zelle entró con otro nombre, mejor escríbele.</div>`:'<p class="small muted">Nunca avisó que lo había mandado.</p>'}
+    <label class="chk"><input type="checkbox" id="dn-wa" checked> Abrir WhatsApp para avisarle</label>
+    ${wl.length?`<label class="chk"><input type="checkbox" id="dn-wl" checked> Avisar a ${wl.length} persona${wl.length>1?'s':''} en lista de espera</label>`:''}
+    <p class="small muted">La hora queda libre otra vez en la página de reservas.</p>
+    <button class="btn btn--pri btn--block btn--danger" type="submit">Soltar la hora</button>`,
+    async()=>{
+      const wa=$('dn-wa')?.checked,avisar=$('dn-wl')?.checked;
+      await addLog(b,'El depósito por Zelle no llegó · hora liberada por María',{status:'expired',holdUntil:nowIso(),depositStatus:'no llegó'});
+      for(const f of D.followups.filter(x=>x.bookingId===b.id&&x.status==='pending'))await store.patch('followups',f.id,{status:'skipped'});
+      if(avisar&&wl.length)for(const w of wl)await addFU({clientId:w.clientId||'',clientName:w.name,type:'waitlist',due:today(),message:`Hola ${first(w.name)}, se liberó un horario el ${shortD(b.date)} a las ${hm12(toMin(b.start))}. Reserva aquí: mtaesthetics.org`});
+      if(wa&&b.client?.phone)open(`https://wa.me/1${String(b.client.phone).replace(/\D/g,'').slice(-10)}?text=${encodeURIComponent(`Hola ${first(b.client?.name)}, soy María Teresa de MT Aesthetics. No me llegó el depósito por Zelle, así que solté tu hora del ${shortD(b.date)}. Si todavía quieres venir, mándame el comprobante y te la guardo. ¡Gracias!`)}`,'_blank');
+      toast('Hora liberada');
+    },false);
+}
 
 /* ----- Cancelar con política ----- */
 function openCancel(b,noshow){const h=hoursUntil(b),st=SET();const early=h>=st.refundHours;const paid=b.depositPaid&&!b.depositRefunded;
@@ -1282,7 +1339,8 @@ function attentionList(){
   D.bookings.filter(b=>b.date>=t&&b.date<=addDays(t,2)&&['hold','confirmed'].includes(effStatus(b))&&needsConsent(b.serviceId)&&!b.consentId).forEach(b=>add('bad',`Falta la firma de <b>${esc(first(b.client?.name))}</b> para ${esc(b.serviceName)} (${shortD(b.date)})`,'agenda','Firmar',`data-day="${b.date}"`));
   D.bookings.filter(b=>b.date>=t&&ACTIVE.has(effStatus(b))&&!['paid','done'].includes(b.status)).forEach(b=>{const c=byId('clients',b.clientId);const cf=contraFor(b.serviceId,c?.flags||b.flags);if(cf.block.length)add('bad',`Revisa la salud de <b>${esc(first(b.client?.name))}</b> antes de su ${esc(b.serviceName)}`,'agenda','Ver',`data-day="${b.date}"`)});
   const due=D.bookings.filter(b=>b.status==='done');if(due.length)add('',`${due.length===1?`<b>${esc(first(due[0].client?.name))}</b> te debe`:`${due.length} clientas te deben`} ${money(due.reduce((a,b)=>a+(b.finalAmount||0),0))}`,'agenda','Ver',`data-day="${due[0].date}"`);
-  const holds=D.bookings.filter(b=>effStatus(b)==='hold');if(holds.length)add('',`${holds.length} reserva${holds.length>1?'s':''} esperando el depósito`,'agenda','Ver',`data-day="${holds[0].date}"`);
+  const tv=toVerify();if(tv.length)add('bad',tv.length===1?`<b>${esc(first(tv[0].client?.name))}</b> dice que mandó su depósito por Zelle · revísalo`:`${tv.length} depósitos por Zelle esperando que los verifiques`,'reservas','Verificar');
+  const holds=D.bookings.filter(b=>effStatus(b)==='hold'&&!depSent(b));if(holds.length)add('',`${holds.length} reserva${holds.length>1?'s':''} sin mandar el depósito todavía`,'agenda','Ver',`data-day="${holds[0].date}"`);
   const fuDue=D.followups.filter(f=>f.status==='pending'&&f.due<=t&&f.type!=='recovery');if(fuDue.length)add('',`${fuDue.length} mensaje${fuDue.length>1?'s':''} listo${fuDue.length>1?'s':''} para enviar`,'seguimiento','Enviar');
   const socNew=D.social.filter(s=>s.status==='new'&&s.intent!=='spam');if(socNew.length){const leads=socNew.filter(s=>s.intent==='reservar').length;add(socNew.some(s=>s.platform==='google'&&s.rating<=3)?'bad':'',`${socNew.length} mensaje${socNew.length>1?'s':''} en redes${leads?` · ${leads} quiere${leads>1?'n':''} reservar`:''}`,'redes','Responder')}
   const low=D.products.filter(p=>(p.stock||0)<=(p.min||0));if(low.length)add('',`${low.length} producto${low.length>1?'s':''} por acabarse`,'inventario','Pedir');
@@ -1326,6 +1384,7 @@ RENDER.inicio=()=>{
     <p class="h-date">${esc(longDate(t))}</p><h1 class="h-title">${greet()}, <em>María Teresa.</em></h1>
     <div class="h-grid">
       <div class="h-col">
+        ${depBox()}
         ${nextHtml}
         <div class="h-quick">
           <button data-x="manual"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><b>Nueva cita</b><span>Agendar a alguien</span></button>
@@ -1350,12 +1409,14 @@ RENDER.reservas=()=>{
   return `<section class="h">
     <p class="h-date">Así ven tus clientas la página para reservar.</p><h1 class="h-title">Reservas en línea</h1>
     <div class="r-grid"><div>
+      ${depBox()}
       <div class="r-sw"><div><b>Recibir reservas en línea</b><p>${on?'Encendido: tus clientas pueden reservar desde la web.':'Apagado: nadie puede reservar desde la web.'}</p></div><button class="tog" role="switch" aria-checked="${on}" data-x="toggle-online" aria-label="Recibir reservas en línea"></button></div>
+      <div class="r-sw"><div><b>Pedir depósito de ${money(st.deposit)} por Zelle</b><p>${depOn()?`Encendido: la hora se aparta ${HOLD_MIN} min y tú confirmas el Zelle que entra al ${esc(st.zellePhone||'(347) 479-5229')}.`:'Apagado: las citas se confirman solas y se cobra todo en el local.'}</p></div><button class="tog" role="switch" aria-checked="${depOn()}" data-x="toggle-dep" aria-label="Pedir depósito"></button></div>
       <p class="h-lbl" style="margin-top:26px">Tu enlace para compartir</p>
       <div class="r-link"><input value="${url}" readonly aria-label="Enlace"><button class="btn btn--pri" data-x="copy-link">Copiar</button></div>
       <a class="btn btn--ghost btn--block" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Reserva tu hora en MT Aesthetics: https://'+url)}">Mandar por WhatsApp</a>
       <p class="h-lbl" style="margin-top:32px">Llegaron en línea esta semana · ${web.length}</p>
-      <div class="r-list">${web.length?web.map(b=>`<button class="r-row" data-appt="${b.id}"><b>${esc(b.client?.name)}</b><span>${esc(b.serviceName)} · ${shortD(b.date)} ${hm12(toMin(b.start))}</span></button>`).join(''):'<p class="h-empty">Todavía ninguna esta semana.</p>'}</div>
+      <div class="r-list">${web.length?web.map(b=>`<button class="r-row" data-appt="${b.id}"><b>${esc(b.client?.name)}</b><span>${esc(b.serviceName)} · ${shortD(b.date)} ${hm12(toMin(b.start))} · ${esc((STATUS[effStatus(b)]||[''])[0])}${depSent(b)?' · Zelle por verificar':b.depositPaid?' · depósito ✓':''}</span></button>`).join(''):'<p class="h-empty">Todavía ninguna esta semana.</p>'}</div>
     </div>
     <div class="r-phone"><div class="r-phone__s"><iframe src="/reservar?embed=1" title="Vista previa de la página de reservas" loading="lazy"></iframe></div><p class="h-lbl" style="text-align:center;margin-top:12px">Vista previa en vivo</p></div></div>
   </section>`;
@@ -1405,14 +1466,16 @@ function openAppt(id){const b=byId('bookings',id);if(!b)return;
     <div class="panel" style="overflow:hidden">${apptRow(b)}</div>`,async()=>{});
 }
 async function doAct(a,id){const b=byId('bookings',id);if(!b)return;
-  if(a==='confirm'){await addLog(b,'Confirmada por María Teresa sin depósito',{status:'confirmed',holdUntil:null});await scheduleReminders(b);toast('Cita confirmada')}
+  if(a==='confirm'){await addLog(b,'Confirmada por María Teresa sin depósito',{status:'confirmed',holdUntil:null,depositStatus:'sin depósito'});await scheduleReminders(b);toast('Cita confirmada')}
+  if(a==='depok'){await addLog(b,`Depósito de ${money(b.deposit)} recibido por Zelle · verificado por María · cita confirmada`,{status:'confirmed',depositPaid:true,depositStatus:'recibido',depositMethod:'Zelle',depositPaidAt:nowIso(),holdUntil:null});await scheduleReminders(b);toast('Depósito confirmado · cita lista')}
+  if(a==='depno')openDepNo(b);
   if(a==='cancel')openCancel(b,false);
   if(a==='noshow')openCancel(b,true);
   if(a==='finish')openFinish(b);
   if(a==='consent')openConsent(b);
   if(a==='move')openMove(b);
   if(a==='copy'){try{await navigator.clipboard.writeText(b.payLink);toast('Link copiado')}catch(_){toast('Selecciona el link para copiarlo')}}
-  if(a==='clientpays')openPay({amount:b.finalAmount,title:'Saldo · '+b.serviceName,desc:b.client?.name||'',tip:true,onPaid:async(m,tip)=>{await addLog(b,`Pagó el saldo de ${money(b.finalAmount)} con ${m}${tip?' + propina '+money(tip):''}`,{status:'paid',finalPaid:true,finalMethod:m,tip:tip||0,paidAt:nowIso()})}});
+  if(a==='clientpays')openPay({amount:b.finalAmount,title:'Resto del servicio · '+b.serviceName,desc:b.client?.name||'',tip:true,onPaid:async(m,tip)=>{await addLog(b,`Pagó ${money(b.finalAmount)} por ${m}${tip?' + propina '+money(tip):''}`,{status:'paid',finalPaid:true,finalMethod:m,tip:tip||0,paidAt:nowIso()})}});
 }
 $('main').addEventListener('click',e=>{
   if(e.target.closest('[data-tipok]')){lsSet('mt-tip-ag',true);e.stopImmediatePropagation();render();return}
@@ -1456,7 +1519,7 @@ function openFinish(b){
     <div class="field"><label for="d-params">Parámetros y productos usados</label><input class="inp" id="d-params" placeholder="${b.category==='HIFU'?'Ej. cartucho 4.5 mm, 300 disparos, energía 0.8 J':'Ej. enzimas de papaya, mascarilla calmante'}"></div>
     <div class="row2"><div class="field"><label for="d-before">Foto antes</label><input class="inp" id="d-before" type="file" accept="image/*" capture="environment"></div><div class="field"><label for="d-after">Foto después</label><input class="inp" id="d-after" type="file" accept="image/*" capture="environment"></div></div>
     <label class="chk"><input type="checkbox" id="d-mkt" ${c.marketingOk||b.marketingOk?'checked':''}> La clienta autoriza usar estas fotos en redes</label>
-    <div class="note small"><b>Al guardar, el sistema:</b> genera el link de pago (con opción de propina) · descuenta del inventario: ${esc(uses.join(', ')||'nada')} · programa cuidados y encuesta (mañana) y recordatorio para volver (en ${REBOOK_DAYS[b.category]||30} días)${b.referredBy&&firstVisit?` · da ${money(st.referral.giver)} de crédito a quien la refirió`:''}</div>
+    <div class="note small"><b>Al guardar, el sistema:</b> te deja cobrar el resto por Zelle, efectivo o tarjeta · descuenta del inventario: ${esc(uses.join(', ')||'nada')} · programa cuidados y encuesta (mañana) y recordatorio para volver (en ${REBOOK_DAYS[b.category]||30} días)${b.referredBy&&firstVisit?` · da ${money(st.referral.giver)} de crédito a quien la refirió`:''}</div>
     <button class="btn btn--pri btn--block" type="submit">Terminar y cobrar</button>`,
     async()=>{const calc=finCalc();
       if(calc.gcErr){toast(calc.gcErr);return false}
@@ -1472,7 +1535,7 @@ function openFinish(b){
       if(b.referredBy&&firstVisit){const rc=byId('clients',b.referredBy);if(rc)await store.patch('clients',rc.id,{credit:r2((rc.credit||0)+st.referral.giver)})}
       if(mkt&&!c.marketingOk&&c.id)await store.patch('clients',c.id,{marketingOk:true});
       if(calc.rest<=0)await addLog(b,`Servicio terminado · ${calc.lines.length?calc.lines.map(l=>l[0]).join(', '):'cubierto por el pago previo'}`,{...patch,status:'paid',finalAmount:0,finalPaid:true,finalMethod:dep?'depósito':'—',paidAt:nowIso()});
-      else await addLog(b,`Servicio terminado · link de pago por ${money(calc.rest)} enviado`,{...patch,status:'done',finalAmount:calc.rest,payLink:`https://pay.mtaesthetics.nyc/p/${uid().slice(0,8)}`});
+      else await addLog(b,`Servicio terminado · falta cobrar ${money(calc.rest)}`,{...patch,status:'done',finalAmount:calc.rest,payLink:null});
       await onServiceFinished(byId('bookings',b.id)||b);toast('Listo: cobro, inventario, fotos y seguimientos actualizados')},true);
   const finCalc=()=>{const tot=Math.max(+$('d-total').value||0,0);let rest=tot;const lines=[];let pkU=null,mbU=null,gc=null,gcUsed=0,cred=0,gcErr='';
     if($('d-pk')?.checked){pkU=pk;lines.push(['Sesión de paquete',-rest]);rest=0}
@@ -1665,7 +1728,7 @@ RENDER.ventas=()=>{const t=today(),m=t.slice(0,7),tab=OS.venTab;
     <div class="panel__h"><h3>Paquetes activos</h3><span class="muted small">${pkgOpen.length}</span></div>
     ${D.cpackages.length?`<div class="tw"><table class="t"><thead><tr><th>Clienta</th><th>Paquete</th><th style="min-width:140px">Uso</th><th>Comprado</th><th class="r">Pagado</th></tr></thead><tbody>${D.cpackages.sort((a,b)=>String(b.purchasedAt).localeCompare(String(a.purchasedAt))).map(p=>`<tr class="click" data-client="${p.clientId}"><td><b>${esc(p.clientName)}</b></td><td>${esc(p.name)}</td><td><div class="prog"><span class="${p.used>=p.sessions?'ok':''}" style="width:${p.used/p.sessions*100}%"></span></div><span class="mini">${p.used} de ${p.sessions}${p.used>=p.sessions?' · terminado':''}</span></td><td class="num">${shortD(p.purchasedAt)}</td><td class="num r">${money(p.paidAmount)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="panel__b"><p class="muted small">Todavía no se ha vendido ningún paquete.</p></div>'}`}
   if(tab==='membresias'){const unpaid=actM.filter(x=>!(x.charges||[]).some(c=>c.date.slice(0,7)===m));
-    body=`<div class="panel__b"><div class="pcard"><h3>${MEMB.name} · ${money(MEMB.price)}/mes</h3><span>${esc(MEMB.perks)}</span><span class="mini">El cobro mensual es automático con Stripe en la versión real. Aquí se simula con el botón.</span></div>
+    body=`<div class="panel__b"><div class="pcard"><h3>${MEMB.name} · ${money(MEMB.price)}/mes</h3><span>${esc(MEMB.perks)}</span><span class="mini">La mensualidad se cobra a mano cada mes, por Zelle o en el local, con el botón de arriba.</span></div>
     <div class="acts"><button class="btn btn--pri" data-x="sellmemb">+ Nueva membresía</button>${unpaid.length?`<button class="btn" data-x="chargememb">Cobrar ${unpaid.length} mensualidad${unpaid.length>1?'es':''} de ${MONL[+m.slice(5)-1]}</button>`:'<span class="small muted">Todas las mensualidades de este mes están cobradas.</span>'}</div></div>
     ${D.memberships.length?`<div class="tw"><table class="t"><thead><tr><th>Clienta</th><th>Desde</th><th>Estado</th><th>Este mes</th><th>Facial del mes</th><th></th></tr></thead><tbody>${D.memberships.map(x=>`<tr><td><b>${esc(x.clientName)}</b></td><td class="num">${shortD(x.startedAt)}</td><td><span class="chip ${x.status==='activa'?'c-ok':'c-cancel'}">${x.status}</span></td><td>${(x.charges||[]).some(c=>c.date.slice(0,7)===m)?'<span class="chip c-ok">cobrado</span>':x.status==='activa'?'<span class="chip c-warn">pendiente</span>':'—'}</td><td>${x.lastUsedMonth===m?'usado':'disponible'}</td><td>${x.status==='activa'?`<button class="btn btn--sm btn--ghost btn--danger" data-membcancel="${x.id}">Cancelar</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="panel__b"><p class="muted small">Sin membresías todavía.</p></div>'}`}
   if(tab==='regalo'){body=`<div class="panel__b"><div class="acts"><button class="btn btn--pri" data-x="sellgift">+ Vender tarjeta de regalo</button><span class="small muted">Saldo pendiente por usar: <b>${money(gcBal)}</b></span></div></div>
@@ -1700,7 +1763,7 @@ function openSellMemb(cid){
       setTimeout(()=>openPay({amount:MEMB.price,title:MEMB.name+' · primer mes',desc:c.name,onPaid:async m=>{await store.put('memberships','mb-'+uid(),{clientId:c.id,clientName:c.name,plan:MEMB.id,price:MEMB.price,startedAt:nowIso(),status:'activa',method:m,charges:[{date:today(),amount:MEMB.price,method:m}],lastUsedMonth:''})}}),50)});
 }
 async function chargeMemberships(){const m=today().slice(0,7);const L=D.memberships.filter(x=>x.status==='activa'&&!(x.charges||[]).some(c=>c.date.slice(0,7)===m));
-  for(const x of L)await store.patch('memberships',x.id,{charges:[...(x.charges||[]),{date:today(),amount:x.price,method:x.method||'tarjeta'}]});toast(`${L.length} mensualidad${L.length>1?'es':''} cobrada${L.length>1?'s':''} (simulado)`)}
+  for(const x of L)await store.patch('memberships',x.id,{charges:[...(x.charges||[]),{date:today(),amount:x.price,method:x.method||'Zelle'}]});toast(`${L.length} mensualidad${L.length>1?'es':''} registrada${L.length>1?'s':''}`)}
 function openSellGift(){
   dialog(`<div class="dlg__h"><h2>Tarjeta de regalo</h2><button type="button" data-close aria-label="Cerrar">×</button></div>
     <div class="row2"><div class="field"><label for="g-b">Quién la compra</label><input class="inp" id="g-b"></div><div class="field"><label for="g-r">Para quién</label><input class="inp" id="g-r"></div></div>
@@ -1952,7 +2015,7 @@ function maybeAutoBrief(){if(SET().autoBrief&&sample&&!OS.briefText&&lsGet('mt-b
    AJUSTES
    ===================================================================== */
 RENDER.ajustes=()=>{const st=SET();const own=isOwnerView();const pinOn=!!lsGet('mt-pin','');
-  const chan=[['email','Email (recordatorios, ofertas, recibos)'],['sms','SMS (Twilio)'],['whatsapp','WhatsApp Business'],['pana','Pana · recepcionista de voz'],['meta','Instagram y Facebook (API de Meta)'],['google','Google Business Profile (reseñas)'],['stripe','Stripe (pagos, Apple Pay, propinas)'],['quickbooks','QuickBooks / Wave (contabilidad)']];
+  const chan=[['email','Email (recordatorios, ofertas, recibos)'],['sms','SMS (Twilio)'],['whatsapp','WhatsApp Business'],['pana','Pana · recepcionista de voz'],['meta','Instagram y Facebook (API de Meta)'],['google','Google Business Profile (reseñas)'],['zelle','Zelle (depósitos y cobros)'],['quickbooks','QuickBooks / Wave (contabilidad)']];
   const cls=v=>v==='simulado'?'c-info':v==='conectado'?'c-ok':'c-warn';
   return `<div class="mhead"><div><span class="eyebrow">Configuración</span><h1>Ajustes</h1></div></div>
   <div class="grid2"><div class="stack">
@@ -1965,6 +2028,8 @@ RENDER.ajustes=()=>{const st=SET();const own=isOwnerView();const pinOn=!!lsGet('
       <div class="acts"><button class="btn" data-x="export">Exportar respaldo o movimientos</button>${window.MT_HOSTED?'<a class="btn" href="/logout">Cerrar sesión</a>':''}${own?'<button class="btn btn--ghost btn--danger" data-x="wipe">Borrar datos de ejemplo</button>':''}</div></div></div>
     ${own?`<div class="panel"><div class="panel__h"><h3>Reglas del negocio</h3></div><div class="panel__b"><form id="rules" class="form">
       <div class="row2"><div class="field"><label for="st-dep">Depósito por cita</label><input class="inp num" id="st-dep" type="number" min="0" value="${st.deposit}"></div><div class="field"><label for="st-goal">Meta mensual</label><input class="inp num" id="st-goal" type="number" min="0" value="${st.monthlyGoal}"></div></div>
+      <div class="row2"><div class="field"><label for="st-zp">Número o correo de Zelle</label><input class="inp" id="st-zp" value="${esc(st.zellePhone||'')}" placeholder="(347) 479-5229"><span class="mini">Es el que ven tus clientas al mandar el depósito.</span></div><div class="field"><label for="st-zn">Nombre que aparece en Zelle</label><input class="inp" id="st-zn" value="${esc(st.zelleName||'')}" placeholder="María Teresa"></div></div>
+      <label class="chk"><input type="checkbox" id="st-depon" ${depOn()?'checked':''}> Pedir el depósito por Zelle antes de confirmar la cita</label>
       <div class="row2"><div class="field"><label for="st-ref">Devolver depósito si cancela con (horas)</label><input class="inp num" id="st-ref" type="number" min="0" value="${st.refundHours}"></div><div class="field"><label for="st-ns">Pago completo después de (faltas)</label><input class="inp num" id="st-ns" type="number" min="1" value="${st.fullPayAfterNoShows}"></div></div>
       <div class="row3"><div class="field"><label for="st-rg">Crédito a quien refiere</label><input class="inp num" id="st-rg" type="number" min="0" value="${st.referral.giver}"></div><div class="field"><label for="st-rr">Descuento a la referida</label><input class="inp num" id="st-rr" type="number" min="0" value="${st.referral.receiver}"></div><div class="field"><label for="st-tax">Sales tax %</label><input class="inp num" id="st-tax" type="number" step="0.001" value="${r2(st.taxRate*100*1000)/1000}"></div></div>
       <label class="chk"><input type="checkbox" id="st-auto" ${st.autoBrief?'checked':''}> Preparar el resumen AI automáticamente al abrir (una vez al día)</label>
@@ -1972,7 +2037,7 @@ RENDER.ajustes=()=>{const st=SET();const own=isOwnerView();const pinOn=!!lsGet('
     <div class="panel"><div class="panel__h"><h3>Equipo y comisiones</h3><button class="btn btn--sm" data-x="staff">+ Persona</button></div><div class="rows">${st.staff.map(s=>`<div class="ln"><span><b>${esc(s.name)}</b> · ${esc(s.role||'')}</span><span class="num">${s.commission}% comisión${s.id!=='mt'?` <button class="btn btn--sm btn--ghost" data-delstaff="${s.id}" aria-label="Quitar">×</button>`:''}</span></div>`).join('')}</div></div>`:''}
   </div><div class="stack">
     <div class="panel"><div class="panel__h"><h3>Conexiones</h3></div>${chan.map(([k,l])=>`<div class="chanrow"><span>${l}</span><span class="chip ${cls(st.channels[k])}">${esc(st.channels[k])}</span></div>`).join('')}
-      <div class="panel__b"><p class="mini">“Simulado” funciona dentro del programa con datos de ejemplo. Para conectarlas de verdad hace falta la versión con servidor propio (cuentas de Stripe, Meta, Google y Twilio a nombre de MT).</p></div></div>
+      <div class="panel__b"><p class="mini">“Simulado” funciona dentro del programa con datos de ejemplo. Para conectarlas de verdad hace falta la versión con servidor propio (cuentas de Meta, Google y Twilio a nombre de MT). Zelle y las reservas en línea ya están funcionando de verdad.</p></div></div>
     <div class="panel"><div class="panel__h"><h3>Respuestas guardadas</h3><button class="btn btn--sm" data-x="tpl">+ Respuesta</button></div><div class="rows">${st.templates.map((x,i)=>`<div style="display:grid;gap:4px"><div class="ln"><b>${esc(x.t)}</b><button class="btn btn--sm btn--ghost" data-deltpl="${i}" aria-label="Borrar">×</button></div><span class="small muted">${esc(x.m)}</span></div>`).join('')}</div></div>
     <div class="panel"><div class="panel__h"><h3>Reglas de salud</h3></div><div class="panel__b"><p class="small">Contraindicaciones que el sistema revisa en cada reserva (reglas de ejemplo; María Teresa debe confirmarlas):</p>
       ${Object.entries(CONTRA).map(([f,r])=>`<p class="small"><b>${esc(f)}</b>: ${r.block.length?'no permite '+esc(r.block.map(id=>svcLabel(SVC[id])).join(', ')):''}${r.block.length&&r.warn.length?'; ':''}${r.warn.length&&r.warn.length<20?'revisar '+esc(r.warn.map(id=>svcLabel(SVC[id])).join(', ')):r.warn.length?'revisar en todos los servicios':''}</p>`).join('')}
@@ -2008,7 +2073,8 @@ $('main').addEventListener('click',async e=>{
   if(t.dataset.delstaff){const st=SET();await saveSettings({staff:st.staff.filter(s=>s.id!==t.dataset.delstaff)});return}
   if(t.dataset.deltpl!==undefined){const st=SET();await saveSettings({templates:st.templates.filter((_,i)=>i!==+t.dataset.deltpl)});return}
   const x=t.dataset.x;
-  const X={'toggle-online':()=>{const on=SET().onlineBooking!==false;saveSettings({onlineBooking:!on});toast(on?'Reservas en línea apagadas':'Reservas en línea encendidas');setTimeout(render,50)},'copy-link':async()=>{try{await navigator.clipboard.writeText('https://mtaesthetics.org');toast('Enlace copiado')}catch{toast('mtaesthetics.org')}},manual:()=>openManual(t.dataset.cid),block:openBlock,newclient:openNewClient,campaign:()=>openCampaign(),product:openProduct,expense:openExpense,'ask-brief':()=>brief(),
+  const X={'toggle-online':()=>{const on=SET().onlineBooking!==false;saveSettings({onlineBooking:!on});toast(on?'Reservas en línea apagadas':'Reservas en línea encendidas');setTimeout(render,50)},
+    'toggle-dep':()=>{const on=depOn();saveSettings({depositOn:!on});toast(on?'Ya no se pide depósito':'Se pedirá depósito por Zelle');setTimeout(render,50)},'copy-link':async()=>{try{await navigator.clipboard.writeText('https://mtaesthetics.org');toast('Enlace copiado')}catch{toast('mtaesthetics.org')}},manual:()=>openManual(t.dataset.cid),block:openBlock,newclient:openNewClient,campaign:()=>openCampaign(),product:openProduct,expense:openExpense,'ask-brief':()=>brief(),
     clearchat:()=>{OS.chat=[];OS.actions=[];render()},sell:()=>openSell(t.dataset.cid),sellpkg:()=>openSellPkg(t.dataset.cid,t.dataset.pkg),sellmemb:()=>openSellMemb(t.dataset.cid),sellgift:openSellGift,
     chargememb:chargeMemberships,bdays:birthdays,mkorders:makeOrders,close:openClose,export:openExport,post:()=>openPost(null,t.dataset.date),ideas:()=>contentIdeas(t),pin:openPin,staff:openStaff,tpl:openTpl,wipe:openWipe};
   if(x&&X[x])return X[x]();
@@ -2045,7 +2111,7 @@ $('main').addEventListener('change',async e=>{const el=e.target;
 });
 $('main').addEventListener('submit',async e=>{e.preventDefault();
   if(e.target.id==='chatform'){if(OS.busy){chatCtl?.abort();return}const v=$('chatin').value;$('chatin').value='';$('chatin').blur();ask(v)}
-  if(e.target.id==='rules'){const n=id=>+$(id).value;await saveSettings({deposit:n('st-dep'),monthlyGoal:n('st-goal'),refundHours:n('st-ref'),fullPayAfterNoShows:Math.max(1,n('st-ns')),referral:{giver:n('st-rg'),receiver:n('st-rr')},taxRate:n('st-tax')/100,autoBrief:$('st-auto').checked});document.activeElement?.blur();toast('Reglas guardadas')}
+  if(e.target.id==='rules'){const n=id=>+$(id).value;await saveSettings({deposit:n('st-dep'),monthlyGoal:n('st-goal'),refundHours:n('st-ref'),fullPayAfterNoShows:Math.max(1,n('st-ns')),referral:{giver:n('st-rg'),receiver:n('st-rr')},taxRate:n('st-tax')/100,autoBrief:$('st-auto').checked,depositOn:$('st-depon').checked,zellePhone:$('st-zp').value.trim()||'(347) 479-5229',zelleName:$('st-zn').value.trim()||'María Teresa'});document.activeElement?.blur();toast('Reglas guardadas')}
 });
 
 /* =====================================================================
