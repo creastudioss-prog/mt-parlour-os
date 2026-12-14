@@ -925,7 +925,7 @@ function payments(){
   D.cpackages.forEach(p=>P({date:isoDay(p.purchasedAt),amount:p.paidAmount||0,kind:'Paquete',cat:'Paquetes',svc:p.name,client:p.clientName,cid:p.clientId,method:p.method||'',bid:p.id}));
   D.memberships.forEach(m=>(m.charges||[]).forEach(c=>P({date:c.date,amount:c.amount,kind:'Membresía',cat:'Membresías',svc:MEMB.name,client:m.clientName,cid:m.clientId,method:c.method||'',bid:m.id+c.date})));
   D.sales.forEach(s=>P({date:isoDay(s.at),amount:s.subtotal||0,kind:'Productos',cat:'Productos',svc:(s.items||[]).map(i=>i.name).join(', '),client:s.clientName,cid:s.clientId,method:s.method||'',bid:s.id,tax:s.tax||0}));
-  D.giftcards.forEach(g=>P({date:isoDay(g.soldAt),amount:g.amount||0,kind:'Tarjeta de regalo',cat:'Tarjetas de regalo',svc:g.code,client:g.buyer,method:g.method||'',bid:g.id}));
+  D.giftcards.filter(g=>!isBono(g)).forEach(g=>P({date:isoDay(g.soldAt),amount:g.amount||0,kind:'Tarjeta de regalo',cat:'Tarjetas de regalo',svc:g.code,client:g.buyer,method:g.method||'',bid:g.id}));
   return out}
 const revenue=p=>p.filter(x=>!x.tip).reduce((a,x)=>a+x.amount,0);
 const fee=a=>a>0?r2(a*0.029+0.30):0;
@@ -1513,7 +1513,7 @@ function openFinish(b){
       ${refDisc?`<label class="chk"><input type="checkbox" id="d-ref" checked> Descuento de referida ${money(refDisc)}</label>`:''}
       ${credit?`<label class="chk"><input type="checkbox" id="d-cred"> Usar crédito de referidos (${money(credit)})</label>`:''}
       ${!pk&&!mbOk&&!refDisc&&!credit?'<span class="mini">Sin paquetes, membresía ni créditos para este servicio.</span>':''}</div></div>
-    <div class="row2"><div class="field"><label for="d-gc">Tarjeta de regalo <em>(código)</em></label><input class="inp" id="d-gc" placeholder="GC-XXXX"></div><div class="field"><label for="d-disc">Descuento manual $</label><input class="inp num" id="d-disc" type="number" min="0" value="0"></div></div>
+    <div class="row2"><div class="field"><label for="d-gc">Tarjeta de regalo o bono <em>(código)</em></label><input class="inp" id="d-gc" placeholder="MT-XXXX o BN-XXXX" autocapitalize="characters"></div><div class="field"><label for="d-disc">Descuento manual $</label><input class="inp num" id="d-disc" type="number" min="0" value="0"></div></div>
     <div id="d-sum"></div>
     <div class="field"><label for="d-notes">Notas de la sesión</label><textarea class="inp" id="d-notes" rows="3" placeholder="Cómo estaba la piel, qué se hizo, cómo reaccionó…"></textarea></div>
     <div class="field"><label for="d-params">Parámetros y productos usados</label><input class="inp" id="d-params" placeholder="${b.category==='HIFU'?'Ej. cartucho 4.5 mm, 300 disparos, energía 0.8 J':'Ej. enzimas de papaya, mascarilla calmante'}"></div>
@@ -1524,13 +1524,13 @@ function openFinish(b){
     async()=>{const calc=finCalc();
       if(calc.gcErr){toast(calc.gcErr);return false}
       const staffId=$('d-staff').value,notes=$('d-notes').value.trim(),params=$('d-params').value.trim(),mkt=$('d-mkt').checked;
-      const covered=[];if(calc.pk)covered.push('paquete');if(calc.mb)covered.push('membresía');if(calc.gc)covered.push('tarjeta de regalo '+calc.gc.code);
+      const covered=[];if(calc.pk)covered.push('paquete');if(calc.mb)covered.push('membresía');if(calc.gc)covered.push((isBono(calc.gc)?'bono ':'tarjeta de regalo ')+calc.gc.code);
       const patch={staffId,sessionNotes:notes,sessionParams:params,marketingOk:mkt,finalDiscounts:calc.lines,covered:covered.join(', ')};
       // fotos
       for(const [id,kind] of [['d-before','antes'],['d-after','después']]){const f=$(id).files?.[0];if(f){try{const data=await resizeImage(f);await store.put('photos','ph-'+uid(),{clientId:b.clientId,clientName:b.client?.name,bookingId:b.id,serviceName:b.serviceName,kind,data,marketingOk:mkt,at:nowIso()})}catch(_){toast('No se pudo leer una foto')}}}
       if(calc.pk)await store.patch('cpackages',calc.pk.id,{used:calc.pk.used+1,uses:[...(calc.pk.uses||[]),{date:b.date,bookingId:b.id}]});
       if(calc.mb)await store.patch('memberships',calc.mb.id,{lastUsedMonth:today().slice(0,7)});
-      if(calc.gc)await store.patch('giftcards',calc.gc.id,{balance:r2(calc.gc.balance-calc.gcUsed),redemptions:[...(calc.gc.redemptions||[]),{date:today(),amount:calc.gcUsed,bookingId:b.id}]});
+      if(calc.gc)await store.patch('giftcards',calc.gc.id,{balance:isBono(calc.gc)?0:r2(calc.gc.balance-calc.gcUsed),redemptions:[...(calc.gc.redemptions||[]),{date:today(),amount:calc.gcUsed,bookingId:b.id}]});
       if(calc.cred)await store.patch('clients',b.clientId,{credit:r2(credit-calc.cred)});
       if(b.referredBy&&firstVisit){const rc=byId('clients',b.referredBy);if(rc)await store.patch('clients',rc.id,{credit:r2((rc.credit||0)+st.referral.giver)})}
       if(mkt&&!c.marketingOk&&c.id)await store.patch('clients',c.id,{marketingOk:true});
@@ -1543,7 +1543,7 @@ function openFinish(b){
     if(rest>0&&$('d-ref')?.checked){const v=Math.min(refDisc,rest);lines.push(['Descuento referida',-v]);rest-=v}
     const md=Math.max(+$('d-disc').value||0,0);if(rest>0&&md){const v=Math.min(md,rest);lines.push(['Descuento',-v]);rest-=v}
     if(rest>0&&$('d-cred')?.checked){cred=Math.min(credit,rest);lines.push(['Crédito de referidos',-cred]);rest-=cred}
-    const code=$('d-gc').value.trim().toUpperCase();if(code){gc=D.giftcards.find(g=>g.code===code);if(!gc)gcErr='Esa tarjeta de regalo no existe.';else if(gc.balance<=0)gcErr='Esa tarjeta de regalo ya no tiene saldo.';else if(rest>0){gcUsed=Math.min(gc.balance,rest);lines.push([`Tarjeta ${code}`,-gcUsed]);rest-=gcUsed}}
+    const code=$('d-gc').value.replace(/\s/g,'').toUpperCase();if(code){gc=D.giftcards.find(g=>g.code===code);const t0=today();if(!gc)gcErr='Ese código no existe.';else if(gc.balance<=0)gcErr=isBono(gc)?'Ese bono ya se usó.':'Esa tarjeta de regalo ya no tiene saldo.';else if(gc.validFrom&&t0<gc.validFrom)gcErr=`Ese bono se puede usar desde el ${longD(gc.validFrom)}.`;else if(gc.expires&&t0>gc.expires)gcErr=`Ese bono venció el ${longD(gc.expires)}.`;else if(rest>0){gcUsed=Math.min(gc.balance,rest);lines.push([`${isBono(gc)?'Bono':'Tarjeta'} ${code}`,-gcUsed]);rest-=gcUsed}}
     if(dep&&rest>0){const v=Math.min(dep,rest);lines.push([b.fullPrepaid?'Pagado por adelantado':'Depósito pagado',-v]);rest-=v}
     return {tot,rest:r2(rest),lines,pk:pkU,mb:mbU,gc:gcErr?null:gc,gcUsed,cred,gcErr}};
   const upd=()=>{const k=finCalc();$('d-sum').innerHTML=`<div class="panel" style="padding:10px 14px"><div class="ln"><span>Servicio</span><span class="num">${money(k.tot)}</span></div>${k.lines.map(l=>`<div class="ln"><span>${esc(l[0])}</span><span class="num">${money(l[1])}</span></div>`).join('')}<div class="ln tot"><span>La clienta paga</span><span class="num">${money(k.rest)}</span></div>${k.gcErr?`<p class="err">${esc(k.gcErr)}</p>`:''}</div>`};
@@ -1722,7 +1722,7 @@ const VTABS=[['paquetes','Paquetes'],['membresias','Membresías'],['regalo','Tar
 RENDER.ventas=()=>{const t=today(),m=t.slice(0,7),tab=OS.venTab;
   const actM=D.memberships.filter(x=>x.status==='activa');
   const pkgOpen=D.cpackages.filter(p=>p.used<p.sessions);
-  const gcBal=D.giftcards.reduce((a,g)=>a+(g.balance||0),0);
+  const gcBal=D.giftcards.filter(g=>!isBono(g)).reduce((a,g)=>a+(g.balance||0),0),bnBal=D.giftcards.filter(g=>isBono(g)&&(!g.expires||g.expires>=t)).reduce((a,g)=>a+(g.balance||0),0);
   let body='';
   if(tab==='paquetes'){body=`<div class="cardlist">${PKGS.map(p=>{const s=SVC[p.serviceId];const save=s.price*p.sessions-p.price;return `<div class="pcard"><h3>${esc(p.name)}</h3><span class="num"><b>${money(p.price)}</b> · ${money(Math.round(p.price/p.sessions))} por sesión</span><span class="mini">Ahorra ${money(save)} vs. sesiones sueltas</span><button class="btn btn--sm" data-x="sellpkg" data-pkg="${p.id}">Vender</button></div>`}).join('')}</div>
     <div class="panel__h"><h3>Paquetes activos</h3><span class="muted small">${pkgOpen.length}</span></div>
@@ -1731,8 +1731,10 @@ RENDER.ventas=()=>{const t=today(),m=t.slice(0,7),tab=OS.venTab;
     body=`<div class="panel__b"><div class="pcard"><h3>${MEMB.name} · ${money(MEMB.price)}/mes</h3><span>${esc(MEMB.perks)}</span><span class="mini">La mensualidad se cobra a mano cada mes, por Zelle o en el local, con el botón de arriba.</span></div>
     <div class="acts"><button class="btn btn--pri" data-x="sellmemb">+ Nueva membresía</button>${unpaid.length?`<button class="btn" data-x="chargememb">Cobrar ${unpaid.length} mensualidad${unpaid.length>1?'es':''} de ${MONL[+m.slice(5)-1]}</button>`:'<span class="small muted">Todas las mensualidades de este mes están cobradas.</span>'}</div></div>
     ${D.memberships.length?`<div class="tw"><table class="t"><thead><tr><th>Clienta</th><th>Desde</th><th>Estado</th><th>Este mes</th><th>Facial del mes</th><th></th></tr></thead><tbody>${D.memberships.map(x=>`<tr><td><b>${esc(x.clientName)}</b></td><td class="num">${shortD(x.startedAt)}</td><td><span class="chip ${x.status==='activa'?'c-ok':'c-cancel'}">${x.status}</span></td><td>${(x.charges||[]).some(c=>c.date.slice(0,7)===m)?'<span class="chip c-ok">cobrado</span>':x.status==='activa'?'<span class="chip c-warn">pendiente</span>':'—'}</td><td>${x.lastUsedMonth===m?'usado':'disponible'}</td><td>${x.status==='activa'?`<button class="btn btn--sm btn--ghost btn--danger" data-membcancel="${x.id}">Cancelar</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="panel__b"><p class="muted small">Sin membresías todavía.</p></div>'}`}
-  if(tab==='regalo'){body=`<div class="panel__b"><div class="acts"><button class="btn btn--pri" data-x="sellgift">+ Vender tarjeta de regalo</button><span class="small muted">Saldo pendiente por usar: <b>${money(gcBal)}</b></span></div></div>
-    ${D.giftcards.length?`<div class="tw"><table class="t"><thead><tr><th>Código</th><th>Para</th><th>Compró</th><th class="r">Valor</th><th class="r">Saldo</th><th>Vendida</th></tr></thead><tbody>${D.giftcards.map(g=>`<tr><td class="num"><b>${esc(g.code)}</b></td><td>${esc(g.recipient)}</td><td>${esc(g.buyer)}</td><td class="num r">${money(g.amount)}</td><td class="num r">${money(g.balance)}</td><td class="num">${shortD(g.soldAt)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="panel__b"><p class="muted small">Sin tarjetas de regalo.</p></div>'}`}
+  if(tab==='regalo'){const G=[...D.giftcards].sort((a,b)=>String(b.soldAt).localeCompare(String(a.soldAt)));const prOn=gcPromoOn();
+    body=`<div class="panel__b"><div class="acts" style="flex-wrap:wrap"><button class="btn btn--pri" data-x="sellgift">+ Vender tarjeta de regalo</button><span class="small muted">Por usar: <b>${money(gcBal)}</b> en tarjetas${bnBal?` · <b>${money(bnBal)}</b> en bonos`:''}</span></div>
+      ${t<=GC_PROMO.to?`<div class="r-sw" style="margin-top:12px"><div><b>Bono de fiestas para quien compra</b><p>${prOn?`Encendido hasta el ${longD(GC_PROMO.to)}: con ${money(GC_PROMO.tiers[1][0])} recibe ${money(GC_PROMO.tiers[1][1])}, con ${money(GC_PROMO.tiers[0][0])} recibe ${money(GC_PROMO.tiers[0][1])}. Se usa del ${longD(GC_PROMO.useFrom)} al ${longD(GC_PROMO.useTo)}.`:t<GC_PROMO.from?`Empieza el ${longD(GC_PROMO.from)}.`:'Apagado: las tarjetas se venden sin bono.'}</p></div><button class="tog" role="switch" aria-checked="${SET().gcPromo!==false}" data-x="toggle-gcpromo" aria-label="Bono de fiestas"></button></div>`:''}</div>
+    ${G.length?`<div class="tw"><table class="t"><thead><tr><th>Código</th><th>Para</th><th>Compró</th><th class="r">Valor</th><th class="r">Saldo</th><th>Vendida</th><th></th></tr></thead><tbody>${G.map(g=>`<tr><td class="num"><b>${esc(g.code)}</b>${isBono(g)?`<br><span class="mini">bono · ${g.expires<t?'vencido':'del '+shortD(g.validFrom)+' al '+shortD(g.expires)}</span>`:g.service?`<br><span class="mini">${esc(g.service)}</span>`:''}</td><td>${esc(g.recipient)}</td><td>${esc(g.buyer)}</td><td class="num r">${money(g.amount)}</td><td class="num r">${money(g.balance)}</td><td class="num">${shortD(g.soldAt)}</td><td class="r"><button class="btn btn--sm" data-gcview="${g.id}">Ver</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="panel__b"><p class="muted small">Sin tarjetas de regalo.</p></div>'}`}
   if(tab==='productos'){const R=D.products.filter(p=>p.retail);const S=[...D.sales].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
     body=`<div class="panel__b"><div class="acts"><button class="btn btn--pri" data-x="sell">+ Vender productos</button><span class="small muted">Productos para llevar a casa. Se descuentan del inventario y llevan sales tax (${(SET().taxRate*100).toFixed(3)}%, confírmalo con tu contador).</span></div></div>
     <div class="cardlist">${R.map(p=>`<div class="pcard"><h3>${esc(p.name)}</h3><span class="num"><b>${money(p.price)}</b> · quedan ${p.stock}</span>${(p.stock||0)<=(p.min||0)?'<span class="chip c-bad">pedir</span>':''}</div>`).join('')||'<p class="muted small">Marca productos como “para venta” en Inventario.</p>'}</div>
@@ -1764,14 +1766,117 @@ function openSellMemb(cid){
 }
 async function chargeMemberships(){const m=today().slice(0,7);const L=D.memberships.filter(x=>x.status==='activa'&&!(x.charges||[]).some(c=>c.date.slice(0,7)===m));
   for(const x of L)await store.patch('memberships',x.id,{charges:[...(x.charges||[]),{date:today(),amount:x.price,method:x.method||'Zelle'}]});toast(`${L.length} mensualidad${L.length>1?'es':''} registrada${L.length>1?'s':''}`)}
-function openSellGift(){
+/* ---------- Tarjetas de regalo ----------
+   Se venden por monto (o por un servicio) y se cobran por Zelle, efectivo o tarjeta.
+   Campaña de fiestas: valor añadido, nunca descuento. Quien compra recibe un bono para ella
+   (MT-… es la tarjeta, BN-… es el bono) que se usa en una sola visita dentro de su ventana. */
+const GC_AMOUNTS=[75,120,200];
+const GC_PROMO={from:'2026-12-14',to:'2027-01-06',tiers:[[200,40],[120,20]],useFrom:'2027-01-02',useTo:'2027-03-31'};
+const isBono=g=>g&&g.kind==='bono';
+const gcPromoOn=()=>{const t=today();return SET().gcPromo!==false&&t>=GC_PROMO.from&&t<=GC_PROMO.to};
+const gcBonus=a=>{if(!gcPromoOn())return 0;for(const [min,b] of GC_PROMO.tiers)if(a>=min)return b;return 0};
+const gcCode=pre=>{const A='ACDEFGHJKMNPQRTUVWXY34679';let c;do{c=pre+'-'+Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('')}while(D.giftcards.some(g=>g.code===c));return c};
+const longD=s=>{const d=parseYmd(String(s).slice(0,10));return `${d.getDate()} de ${MONL[d.getMonth()]}`};
+const gcPhone=()=>SET().zellePhone||'(347) 479-5229';
+const gcSvcName=sv=>sv.id.startsWith('masaje-relajacion')?'Masaje relajante · '+sv.dur+' min':sv.cat.startsWith('Wax')?'Cera · '+sv.name:sv.cat==='HIFU'?'HIFU · '+sv.name:sv.name;
+function openSellGift(){const svcs=SERVICES.filter(s=>s.price>0);let amt=120;
   dialog(`<div class="dlg__h"><h2>Tarjeta de regalo</h2><button type="button" data-close aria-label="Cerrar">×</button></div>
-    <div class="row2"><div class="field"><label for="g-b">Quién la compra</label><input class="inp" id="g-b"></div><div class="field"><label for="g-r">Para quién</label><input class="inp" id="g-r"></div></div>
-    <div class="field"><label for="g-a">Valor</label><select class="inp" id="g-a">${[50,85,100,150,250].map(v=>`<option value="${v}">${money(v)}</option>`).join('')}</select></div>
+    <div class="field"><label>Valor</label><div class="tiprow" role="group" aria-label="Valor">${GC_AMOUNTS.map(v=>`<button type="button" data-gcamt="${v}" aria-pressed="${v===amt}">${money(v)}</button>`).join('')}<button type="button" data-gcamt="otro" aria-pressed="false">Otro</button></div>
+      <input class="inp num" id="g-a" type="number" min="50" step="5" placeholder="Desde $50" aria-label="Otro valor" hidden style="margin-top:8px"></div>
+    <div class="field"><label for="g-s">O regala un servicio <em>(opcional)</em></label><select class="inp" id="g-s"><option value="">Por monto</option>${svcs.map(s=>`<option value="${s.id}">${esc(svcLabel(s))} · ${money(s.price)}</option>`).join('')}</select></div>
+    <div class="row2"><div class="field"><label for="g-b">Quién la compra</label><input class="inp" id="g-b" list="g-cl" autocomplete="off"><datalist id="g-cl">${D.clients.map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist></div><div class="field"><label for="g-r">Para quién</label><input class="inp" id="g-r"></div></div>
+    <div class="row2"><div class="field"><label for="g-p">WhatsApp de quien compra <em>(opcional)</em></label><input class="inp" id="g-p" type="tel" placeholder="(347) 000 0000"></div><div class="field"><label for="g-f">Cómo se entrega</label><select class="inp" id="g-f"><option value="digital">Digital por WhatsApp</option><option value="fisica">Física en sobre</option><option value="ambas">Las dos</option></select></div></div>
+    <div class="field"><label for="g-m">Mensaje en la tarjeta <em>(opcional)</em></label><input class="inp" id="g-m" maxlength="80" placeholder="Para que sueltes todo lo de este año."></div>
+    <div id="g-sum"></div>
     <button class="btn btn--pri btn--block" type="submit">Cobrar tarjeta</button>`,
-    async()=>{const b=$('g-b').value.trim(),r=$('g-r').value.trim(),a=+$('g-a').value;if(!b||!r){toast('Escribe quién compra y para quién.');return false}
-      const code='GC-'+uid().slice(0,4).toUpperCase();
-      setTimeout(()=>openPay({amount:a,title:'Tarjeta de regalo '+code,desc:'Para '+r,onPaid:async m=>{await store.put('giftcards','gc-'+uid(),{code,amount:a,balance:a,buyer:b,recipient:r,method:m,soldAt:nowIso(),redemptions:[]});setTimeout(()=>toast(`Código ${code} creado`),2900)}}),50)});
+    async()=>{const b=$('g-b').value.trim(),r=$('g-r').value.trim(),sv=SVC[$('g-s').value];const a=sv?sv.price:amt;
+      if(!b||!r){toast('Escribe quién compra y para quién.');return false}
+      if(!(a>=50)){toast('El valor mínimo es $50.');return false}
+      const phone=$('g-p').value.replace(/\D/g,'').slice(-10)||(D.clients.find(c=>c.name.toLowerCase()===b.toLowerCase())?.phone||'').replace(/\D/g,'').slice(-10);
+      const message=$('g-m').value.trim(),format=$('g-f').value,code=gcCode('MT'),bonus=gcBonus(a);
+      setTimeout(()=>openPay({amount:a,title:'Tarjeta de regalo '+code,desc:'Para '+r,onPaid:async m=>{
+        const g={code,amount:a,balance:a,buyer:b,buyerPhone:phone,recipient:r,message,service:sv?gcSvcName(sv):'',format,method:m,soldAt:nowIso(),redemptions:[]};
+        const gid='gc-'+uid();await store.put('giftcards',gid,g);
+        let bono=null;if(bonus){bono={kind:'bono',code:gcCode('BN'),amount:bonus,balance:bonus,paid:0,buyer:b,buyerPhone:phone,recipient:b,fromCard:code,validFrom:GC_PROMO.useFrom,expires:GC_PROMO.useTo,soldAt:nowIso(),redemptions:[]};await store.put('giftcards','gc-'+uid(),bono)}
+        setTimeout(()=>openGiftReady({...g,id:gid},bono),2900)}}),50)});
+  const sum=()=>{const sv=SVC[$('g-s').value];const a=sv?sv.price:amt;const bo=gcBonus(a);const who=$('g-b').value.trim()||'quien compra';
+    $('g-sum').innerHTML=`<div class="panel" style="padding:10px 14px"><div class="ln tot"><span>${sv?esc(svcLabel(sv)):'Tarjeta de regalo'}</span><span class="num">${a>=50?money(a):'—'}</span></div>${bo?`<p class="small" style="margin:6px 0 0">Bono de fiestas: ${esc(who)} recibe <b>${money(bo)}</b> para ella, para usar del ${longD(GC_PROMO.useFrom)} al ${longD(GC_PROMO.useTo)}.</p>`:gcPromoOn()&&a>=50?`<p class="small muted" style="margin:6px 0 0">Desde ${money(GC_PROMO.tiers[GC_PROMO.tiers.length-1][0])} lleva bono de fiestas para quien compra.</p>`:''}</div>`};
+  const F=$('dform');
+  F.addEventListener('click',e=>{const t=e.target.closest('[data-gcamt]');if(!t)return;F.querySelectorAll('[data-gcamt]').forEach(x=>x.setAttribute('aria-pressed',x===t));$('g-s').value='';
+    const o=t.dataset.gcamt==='otro';$('g-a').hidden=!o;if(o){$('g-a').focus();amt=+$('g-a').value||0}else amt=+t.dataset.gcamt;sum()});
+  $('g-a').addEventListener('input',()=>{amt=+$('g-a').value||0;sum()});
+  $('g-s').addEventListener('change',()=>{const on=!!$('g-s').value;F.querySelectorAll('[data-gcamt]').forEach(x=>x.setAttribute('aria-pressed',!on&&(x.dataset.gcamt==='otro'?!$('g-a').hidden:+x.dataset.gcamt===amt&&$('g-a').hidden)));sum()});
+  $('g-b').addEventListener('input',sum);sum();
+}
+/* Imagen de la tarjeta (1080 × 1350) dibujada aquí mismo, con la marca: verde arriba, crema abajo, grano sutil. */
+let gcFontsP=null;
+const gcFonts=()=>gcFontsP||(gcFontsP=Promise.all([['MT Card Serif','mt-fraunces-suave.woff2','400'],['MT Card Sans','mt-synonym-300.woff2','300'],['MT Card Sans','mt-synonym-500.woff2','500']]
+  .map(([f,u,w])=>new FontFace(f,`url(/pub/${u})`,{weight:w}).load().then(x=>{document.fonts.add(x)}))).catch(e=>{gcFontsP=null;throw e}));
+const gcImg=u=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=u});
+async function drawGiftCard(g){await gcFonts();
+  const [sil,wm,grain]=await Promise.all([gcImg('/pub/silueta-crema.svg'),gcImg('/pub/nombre-crema.svg'),gcImg('/pub/grano.png').catch(()=>null)]);
+  const W=1080,H=1350,TOP=560,X=84,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  const C={crema:'#F4EFE6',verde:'#1F2D24',rosa:'#D4A5A0',carbon:'#1A1A1A',gris:'#5A6359'};
+  const font=(px,w,serif)=>serif?`400 ${px}px "MT Card Serif"`:`${w} ${px}px "MT Card Sans"`;
+  const spaced=(txt,x,y,em,align)=>{let w=0;const ch=[...txt];ch.forEach(k=>w+=c.measureText(k).width+em);w-=em;let cx=align==='right'?x-w:x;ch.forEach(k=>{c.fillText(k,cx,y);cx+=c.measureText(k).width+em})};
+  const wrap=(txt,x,y,maxW,lh)=>{const words=txt.split(/\s+/);let line='';for(const wd of words){const t=line?line+' '+wd:wd;if(c.measureText(t).width>maxW&&line){c.fillText(line,x,y);y+=lh;line=wd}else line=t}if(line)c.fillText(line,x,y);return y};
+  const fit=(txt,px,maxW)=>{let s=px;c.font=font(s,400,true);while(c.measureText(txt).width>maxW&&s>48){s-=4;c.font=font(s,400,true)}return s};
+  const bono=isBono(g);
+  c.fillStyle=C.crema;c.fillRect(0,0,W,H);
+  c.fillStyle=C.verde;c.fillRect(0,0,W,TOP);
+  c.save();c.beginPath();c.rect(0,0,W,TOP);c.clip();const sw=560,sh=sw*461.8/310.5;c.drawImage(sil,W+70-sw,TOP+320-sh,sw,sh);c.restore();
+  c.drawImage(wm,X,TOP-84-330*162/1025.5,330,330*162/1025.5);
+  c.fillStyle=C.crema;c.font=font(20,500);c.textBaseline='alphabetic';spaced(bono?'un regalo para ti':'gift card',X,84+15,4.4);
+  let y=TOP+92;c.fillStyle=C.gris;c.font=font(19,500);spaced('para',X,y,3.8);
+  const nm=bono?g.buyer:g.recipient;const ns=fit(nm,92,W-2*X);c.fillStyle=C.verde;c.font=font(ns,400,true);y+=ns*1.02+4;c.fillText(nm,X,y);
+  y+=50;c.font=font(30,300);c.fillText(bono?'por regalar el arte de soltar':'de parte de ',X,y);
+  if(!bono){const w0=c.measureText('de parte de ').width;c.font=font(30,500);c.fillText(g.buyer,X+w0,y)}
+  let aw;if(g.service&&!bono){y+=128;const ss=fit(g.service,76,W-2*X);c.fillStyle=C.verde;c.font=font(ss,400,true);c.fillText(g.service,X-2,y);y+=170;aw=-40}
+  else{y+=180;const amt=money(g.amount);c.font=font(124,400,true);c.fillText(amt,X-4,y);aw=c.measureText(amt).width}
+  const bx=X+aw+40,bw=Math.max(232,c.measureText('x').width),bh=122,by=y-bh+4;c.font=font(34,500);const cw=(()=>{let w=0;[...g.code].forEach(k=>w+=c.measureText(k).width+4.8);return w})();
+  const BW=Math.max(bw,cw+56);c.fillStyle=C.rosa;c.beginPath();c.roundRect?c.roundRect(bx,by,BW,bh,10):c.rect(bx,by,BW,bh);c.fill();
+  c.fillStyle=C.carbon;c.globalAlpha=.7;c.font=font(19,500);spaced('código',bx+28,by+44,3.8);c.globalAlpha=1;c.font=font(34,500);spaced(g.code,bx+28,by+96,4.8);
+  y+=72;
+  const msg=bono?`Úsalo en tu próxima visita, del ${longD(g.validFrom)} al ${longD(g.expires)}.`:g.message;
+  if(msg){c.fillStyle=C.verde;c.font=font(34,400,true);wrap(msg,X,y+8,W-2*X,44)}
+  c.fillStyle=C.verde;c.font=font(21,300);
+  const how=bono?`Para usarlo, escríbenos al ${gcPhone()} con tu código. Vale por una visita.`:g.service?`Para usarla, escríbenos al ${gcPhone()} con tu código y elegimos tu hora. Sin vencimiento.`:`Para usarla, escríbenos al ${gcPhone()} con tu código y elegimos tu hora. Vale por cualquier servicio. Sin vencimiento.`;
+  const brk=mw=>{const L=[];let l='';for(const wd of how.split(' ')){const t=l?l+' '+wd:wd;if(c.measureText(t).width>mw&&l){L.push(l);l=wd}else l=t}L.push(l);return L};
+  let lines=brk(660);for(let mw=640;mw>=440&&lines.length>1&&lines[lines.length-1].split(' ').length<3;mw-=20)lines=brk(mw);
+  lines.forEach((l,i)=>c.fillText(l,X,H-84-(lines.length-1-i)*31));
+  c.font=font(18,500);spaced('mtaesthetics.org',W-X,H-84,2.5,'right');
+  if(grain){c.save();c.globalAlpha=.06;const pat=c.createPattern(grain,'repeat');const k=360/grain.width;pat.setTransform&&pat.setTransform(new DOMMatrix([k,0,0,k,0,0]));c.fillStyle=pat;c.fillRect(0,0,W,H);c.restore()}
+  return cv}
+const gcBlob=cv=>new Promise(ok=>cv.toBlob(ok,'image/png'));
+function gcText(g,bono){const fn=first(g.buyer)||g.buyer;
+  if(isBono(g))return `Hola ${fn}, aquí está tu bono de ${money(g.amount)} en MT Aesthetics, código ${g.code}. Úsalo en tu próxima visita del ${longD(g.validFrom)} al ${longD(g.expires)}: escríbenos al ${gcPhone()} con tu código y elegimos tu hora. ¡Gracias por regalar el arte de soltar! María Teresa`;
+  return `Hola ${fn}, aquí está la tarjeta de regalo para ${g.recipient}: ${g.service||money(g.amount)} en MT Aesthetics, código ${g.code}. Para usarla, ${first(g.recipient)||g.recipient} nos escribe al ${gcPhone()} con su código y elegimos su hora. No vence.`+(bono?`\n\nY un regalo para ti: un bono de ${money(bono.amount)}, código ${bono.code}, para tu próxima visita del ${longD(bono.validFrom)} al ${longD(bono.expires)}.`:'')+`\n\n¡Gracias por regalar el arte de soltar! María Teresa`}
+function openGiftReady(g,bono){if(!g)return;if(bono===undefined)bono=isBono(g)?null:D.giftcards.find(x=>isBono(x)&&x.fromCard===g.code)||null;let cur=g,urls={};
+  const fis=!isBono(g)&&g.format&&g.format!=='digital';
+  dialog(`<div class="dlg__h"><h2>${isBono(g)?'Bono':'Tarjeta de regalo'}</h2><button type="button" data-close aria-label="Cerrar">×</button></div>
+    ${bono?`<div class="tiprow" style="grid-template-columns:1fr 1fr;margin-bottom:10px" role="group" aria-label="Ver"><button type="button" data-gcv="g" aria-pressed="true">Tarjeta · ${esc(g.recipient)}</button><button type="button" data-gcv="b" aria-pressed="false">Bono · ${esc(g.buyer)}</button></div>`:''}
+    <div style="background:#EFE4D2;border-radius:6px;padding:14px;display:flex;justify-content:center;min-height:200px;align-items:center"><img id="gc-img" alt="" style="width:100%;max-width:300px;border-radius:2px;box-shadow:0 1px 2px rgba(31,45,36,.1),0 12px 28px rgba(31,45,36,.14)" hidden><div class="spin" id="gc-spin" aria-label="Preparando"></div></div>
+    <p class="small" id="gc-cap" style="margin:10px 0 4px"></p>
+    ${fis?`<p class="small muted" style="margin:0 0 8px">Para la física: escribe a mano <b>${esc(g.recipient)}</b>, <b>${esc(g.buyer)}</b>, <b>${esc(g.service||money(g.amount))}</b> y el código <b>${esc(g.code)}</b>.</p>`:''}
+    <div class="acts" style="flex-wrap:wrap"><button type="button" class="btn btn--pri" id="gc-share">Mandar</button><button type="button" class="btn" id="gc-dl">Descargar imagen</button><button type="button" class="btn btn--ghost" id="gc-copy">Copiar mensaje</button></div>`,()=>{});
+  const show=async x=>{cur=x;$('gc-img').hidden=true;$('gc-spin').hidden=false;
+    $('gc-cap').innerHTML=isBono(x)?`Código <b class="num">${esc(x.code)}</b> · ${money(x.amount)} · del ${longD(x.validFrom)} al ${longD(x.expires)} · saldo ${money(x.balance)}`:`Código <b class="num">${esc(x.code)}</b> · ${esc(x.service||money(x.amount))} · saldo ${money(x.balance)}`;
+    try{if(!urls[x.code]){const cv=await drawGiftCard(x);urls[x.code]={blob:await gcBlob(cv)};urls[x.code].url=URL.createObjectURL(urls[x.code].blob)}
+      if(cur!==x)return;$('gc-img').src=urls[x.code].url;$('gc-img').alt=(isBono(x)?'Bono ':'Tarjeta de regalo ')+x.code;$('gc-img').hidden=false;$('gc-spin').hidden=true}
+    catch(e){$('gc-spin').hidden=true;$('gc-cap').insertAdjacentHTML('beforeend','<br>No se pudo dibujar la imagen. Revisa la conexión y vuelve a abrirla.')}};
+  const fname=x=>`MT-${isBono(x)?'bono':'gift-card'}-${x.code}.png`;
+  const dl=x=>{const a=document.createElement('a');a.href=urls[x.code].url;a.download=fname(x);document.body.appendChild(a);a.click();a.remove()};
+  const textFor=x=>isBono(x)?gcText(x):gcText(x,bono);
+  const D2=$('dform');
+  D2.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
+    if(t.dataset.gcv){D2.querySelectorAll('[data-gcv]').forEach(b=>b.setAttribute('aria-pressed',b===t));show(t.dataset.gcv==='b'?bono:g);return}
+    if(!urls[cur.code]&&t.id!=='gc-copy'){toast('Un momento, la imagen se está preparando.');return}
+    if(t.id==='gc-dl'){dl(cur);return}
+    if(t.id==='gc-copy'){try{await navigator.clipboard.writeText(textFor(cur));toast('Mensaje copiado')}catch(_){toast('No se pudo copiar')}return}
+    if(t.id==='gc-share'){const txt=bono&&!isBono(cur)?textFor(g):textFor(cur);const file=new File([urls[cur.code].blob],fname(cur),{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:txt})}catch(_){}return}
+      dl(cur);const ph=(cur.buyerPhone||'').replace(/\D/g,'');window.open('https://wa.me/'+(ph.length===10?'1'+ph:ph)+'?text='+encodeURIComponent(txt),'_blank');toast('Imagen descargada: adjúntala en WhatsApp')}});
+  show(g);
 }
 function openSell(cid){const R=D.products.filter(p=>p.retail);const st=SET();
   if(!R.length){toast('No hay productos de venta. Agrégalos en Inventario.');return}
@@ -2051,6 +2156,7 @@ RENDER.ajustes=()=>{const st=SET();const own=isOwnerView();const pinOn=!!lsGet('
 $('main').addEventListener('click',async e=>{
   const t=e.target.closest('button,tr[data-client]');if(!t)return;
   if(t.dataset.ventab&&!t.dataset.goto){OS.venTab=t.dataset.ventab;render();return}
+  if(t.dataset.gcview){openGiftReady(byId('giftcards',t.dataset.gcview));return}
   if(t.dataset.goto){if(t.dataset.day)OS.day=t.dataset.day;if(t.dataset.ventab)OS.venTab=t.dataset.ventab;if(t.dataset.x==='campaign'){openCampaign({segment:'inactivas'});return}if(t.dataset.x==='bdays'){birthdays();return}go(t.dataset.goto);return}
   if(t.dataset.client){openClient(t.dataset.client);return}
   if(t.dataset.day){OS.day=t.dataset.day;render();return}
@@ -2074,7 +2180,7 @@ $('main').addEventListener('click',async e=>{
   if(t.dataset.deltpl!==undefined){const st=SET();await saveSettings({templates:st.templates.filter((_,i)=>i!==+t.dataset.deltpl)});return}
   const x=t.dataset.x;
   const X={'toggle-online':()=>{const on=SET().onlineBooking!==false;saveSettings({onlineBooking:!on});toast(on?'Reservas en línea apagadas':'Reservas en línea encendidas');setTimeout(render,50)},
-    'toggle-dep':()=>{const on=depOn();saveSettings({depositOn:!on});toast(on?'Ya no se pide depósito':'Se pedirá depósito por Zelle');setTimeout(render,50)},'copy-link':async()=>{try{await navigator.clipboard.writeText('https://mtaesthetics.org');toast('Enlace copiado')}catch{toast('mtaesthetics.org')}},manual:()=>openManual(t.dataset.cid),block:openBlock,newclient:openNewClient,campaign:()=>openCampaign(),product:openProduct,expense:openExpense,'ask-brief':()=>brief(),
+    'toggle-gcpromo':()=>{const on=SET().gcPromo!==false;saveSettings({gcPromo:!on});toast(on?'Bono de fiestas apagado':'Bono de fiestas encendido');setTimeout(render,50)},'toggle-dep':()=>{const on=depOn();saveSettings({depositOn:!on});toast(on?'Ya no se pide depósito':'Se pedirá depósito por Zelle');setTimeout(render,50)},'copy-link':async()=>{try{await navigator.clipboard.writeText('https://mtaesthetics.org');toast('Enlace copiado')}catch{toast('mtaesthetics.org')}},manual:()=>openManual(t.dataset.cid),block:openBlock,newclient:openNewClient,campaign:()=>openCampaign(),product:openProduct,expense:openExpense,'ask-brief':()=>brief(),
     clearchat:()=>{OS.chat=[];OS.actions=[];render()},sell:()=>openSell(t.dataset.cid),sellpkg:()=>openSellPkg(t.dataset.cid,t.dataset.pkg),sellmemb:()=>openSellMemb(t.dataset.cid),sellgift:openSellGift,
     chargememb:chargeMemberships,bdays:birthdays,mkorders:makeOrders,close:openClose,export:openExport,post:()=>openPost(null,t.dataset.date),ideas:()=>contentIdeas(t),pin:openPin,staff:openStaff,tpl:openTpl,wipe:openWipe};
   if(x&&X[x])return X[x]();

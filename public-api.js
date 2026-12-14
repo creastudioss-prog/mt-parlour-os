@@ -183,7 +183,7 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
     if (p.startsWith('/pub/')) {
       const f = path.join(PUB, 'pub', path.basename(p));
       if (!fs.existsSync(f)) return send(res, 404, 'No encontrado', 'text/plain; charset=utf-8');
-      const type = f.endsWith('.svg') ? 'image/svg+xml' : f.endsWith('.png') ? 'image/png' : 'application/octet-stream';
+      const type = f.endsWith('.svg') ? 'image/svg+xml' : f.endsWith('.png') ? 'image/png' : f.endsWith('.woff2') ? 'font/woff2' : 'application/octet-stream';
       res.writeHead(200, { 'content-type': type, 'cache-control': 'public, max-age=604800' }); return res.end(fs.readFileSync(f));
     }
     let m = p.match(/^\/c\/([A-Za-z0-9_-]{20,})\/?$/);
