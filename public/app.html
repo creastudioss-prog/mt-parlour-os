@@ -1402,7 +1402,6 @@ function render(){
   $('main').innerHTML=r();
   const rn=null;
   const eb=$('main').querySelector('.mhead .eyebrow, .hero .eyebrow, .ag__bar');if(eb&&rn&&!eb.classList.contains('ag__bar'))eb.insertAdjacentHTML('afterbegin',`<em class="rn">${rn}</em>`);
-  if(OS.mod==='inicio') 
 }
 document.addEventListener('focusout',()=>{if(OS._dirty){OS._dirty=false;setTimeout(scheduleRender,0)}});
 const kpi=(label,val,sub,go,cls)=>`<${go?`button class="kpi" data-goto="${go}"`:'div class="kpi"'}><span>${label}</span><b ${cls?`style="color:var(--${cls})"`:''}>${val}</b>${sub!==undefined?`<em>${sub}</em>`:''}</${go?'button':'div'}>`;
