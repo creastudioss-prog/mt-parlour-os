@@ -183,11 +183,11 @@ function render(){
   if(S.step===1){
     const cats=[...CAT.cats,'Consulta'];
     const list=CAT.services.filter(s=>s.cat===S.cat);
-    a.innerHTML=steps()+`${S.notice?`<div class="warn" role="status" style="margin:0 0 18px">${esc(S.notice)}</div>`:''}<h1>¿Qué te gustaría?</h1><p class="lede">Una clienta a la vez. Todo se confirma en tu consulta de piel.</p>
-    <div class="tabs" role="group" aria-label="Categorías">${cats.map(c=>`<button class="tab" data-cat="${esc(c)}" aria-pressed="${c===S.cat}">${esc(c==='Consulta'?'Consulta de piel':NAME(c))}</button>`).join('')}</div>
-    <div class="list">${list.map(s=>`<button class="svc" data-svc="${s.id}" aria-pressed="${S.svc&&S.svc.id===s.id}"><span><b>${esc(s.name)}</b><small>${s.dur} min</small></span><span class="pr">${s.priceFrom?'$'+s.priceFrom:'gratis'}</span></button>`).join('')}</div>
-    <p class="foot">¿Primera vez o tienes dudas? Escríbele a María por <a href="https://wa.me/13474795229?text=${encodeURIComponent('Hola María Teresa, quiero información para reservar.')}">WhatsApp</a>.</p>`;
-    bar(`<button class="btn" id="next" ${S.svc?'':'disabled'}>${S.svc?'Continuar · '+esc(S.svc.name):'Elige un servicio'}</button>`);
+    a.innerHTML=steps()+`${S.notice?`<div class="warn" role="status" style="margin:0 0 18px">${esc(S.notice)}</div>`:''}<h1>${L('¿Qué te gustaría?','What would you like?')}</h1><p class="lede">${L('Una clienta a la vez. Todo se confirma en tu consulta de piel.','One client at a time. Everything is adjusted to your skin.')}</p>
+    <div class="tabs" role="group" aria-label="${L('Categorías','Categories')}">${cats.map(c=>`<button class="tab" data-cat="${esc(c)}" aria-pressed="${c===S.cat}">${esc(c==='Consulta'?L('Consulta de piel','Skin consultation'):NAME(c))}</button>`).join('')}</div>
+    <div class="list">${list.map(s=>`<button class="svc" data-svc="${s.id}" aria-pressed="${S.svc&&S.svc.id===s.id}"><span><b>${esc(nm(s))}</b><small>${s.dur} min</small></span><span class="pr">${s.priceFrom?'$'+s.priceFrom:L('gratis','free')}</span></button>`).join('')}</div>
+    <p class="foot">${L('¿Primera vez o tienes dudas? Escríbele a María por','First time, or have a question? Message María on')} <a href="https://wa.me/13474795229?text=${encodeURIComponent(L('Hola María Teresa, quiero información para reservar.','Hi María Teresa, I’d like some information before booking.'))}">WhatsApp</a>.</p><p class="foot" style="margin-top:10px"><a href="${esc(otro())}" lang="${L('en','es')}">${L('In English','En español')}</a></p>`;
+    bar(`<button class="btn" id="next" ${S.svc?'':'disabled'}>${S.svc?L('Continuar · ','Continue · ')+esc(nm(S.svc)):L('Elige un servicio','Choose a service')}</button>`);
   }
   if(S.step===2){
     const t0=pd(CAT.today);const ds=[];for(let i=0;i<=CAT.policy.daysAhead;i++){const d=new Date(t0);d.setDate(t0.getDate()+i);ds.push(d)}
