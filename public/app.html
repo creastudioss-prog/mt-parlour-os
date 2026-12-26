@@ -336,14 +336,6 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}
 .tiprow button[aria-pressed="true"]{border-color:var(--euca,#1F2D24);color:#F4EFE6;background:var(--euca,#1F2D24)}
 .ln{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}
 .ln.tot{border-top:1px solid var(--line);padding-top:8px;font-weight:600}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:14px 16px}
-.cal__d{border:1px solid var(--line);border-radius:10px;min-height:110px;padding:6px;display:grid;align-content:start;gap:4px;background:var(--cream);min-width:0}
-.cal__d b{font-size:11px;color:var(--muted);font-weight:500}
-.cal__d.today{border-color:var(--copper)}
-.post-chip{font-size:11px;border-radius:6px;padding:3px 6px;background:var(--paper);border:1px solid var(--line);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}
-.post-chip.st-publicada{opacity:.55;text-decoration:line-through}
-.post-chip.st-lista{border-color:var(--ok)}
-@media (max-width:760px){.cal{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .chanrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--line);font-size:14px}
 .chanrow:last-child{border-bottom:0}
 .src-tag{font-size:11px;color:var(--copper-ink);border:1px solid var(--copper);border-radius:4px;padding:0 6px}
@@ -663,7 +655,7 @@ a.btn--pri{color:var(--on-cta)}
 
 /* agenda y reservas con el mismo lenguaje que Hoy */
 :root,:root[data-tono="light"]{--paper:#EFE4D2;--c-fac:#D4A5A0;--c-mas:#D3BE9C;--c-wax:#F4EFE6;--c-hifu:#1F2D24;--c-con:transparent;--cal-free:#E6D6BE}
-.panel,.mcal,.cal,.wk,.legend,.agside>*{border:0!important;border-radius:4px!important}
+.panel,.mcal,.wk,.legend,.agside>*{border:0!important;border-radius:4px!important}
 .rnd{border-radius:3px!important}
 .ag__title{font-family:var(--display);font-weight:300;font-variation-settings:"SOFT" 100;font-size:22px}
 .h-head{margin-bottom:-6px}
@@ -859,6 +851,14 @@ textarea.ap__msg{display:block;width:100%;border:0;font-family:var(--sans);resiz
 .n__a{width:48px;height:48px;border:0;background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center}
 .n__a svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .k__r .lo{color:var(--bad)}
+.po__g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 14px}
+.po__g button{border:0;background:transparent;padding:0;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.po__g b{display:block;font-weight:400;font-size:15.5px;margin-top:9px}
+.po__i{display:flex;gap:3px;border-radius:6px;overflow:hidden}
+.po__i img{display:block;flex:1;width:100%;min-width:0;aspect-ratio:1;object-fit:cover;background:var(--oat)}
+.po__g .po__i{aspect-ratio:1}.po__g .po__i img{height:100%;aspect-ratio:auto}
+.po__i figure{margin:0;flex:1;min-width:0}.po__i figcaption{font-size:14px;color:var(--muted);padding-top:7px}
+.po__i--b{margin-top:20px;max-height:230px}.po__i--b:has(figure){max-height:none}
 
 /* asistente: una conversación, como WhatsApp */
 .ai{position:fixed;inset:0;z-index:150;background:rgba(10,14,11,.45);display:grid;justify-items:end}
@@ -2011,7 +2011,7 @@ function openSession(id,ttl){const b=byId('bookings',id);if(!b)return;const c=by
     <details class="c__m"><summary>Productos y equipo que usaste ${gI.d}</summary><div class="ap__f"><input class="inp" id="d-params" aria-label="Productos y equipo" value="${esc(b.sessionParams||'')}" placeholder="${b.category==='HIFU'?'Cartucho, disparos, energía':'Mascarilla, sérum, enzimas'}"></div></details>
     <div class="ap__go"><button class="btn btn--pri" type="submit">Guardar</button></div><button class="c__l" type="button" data-close>Ahora no</button>`,
     async()=>{const mkt=!!$('d-mkt').checked,notes=$('d-notes').value.trim(),params=$('d-params').value.trim();let bad=false;
-      for(const [i,kind] of [['d-before','antes'],['d-after','después']]){const f=$(i).files?.[0];if(f){try{const data=await resizeImage(f);await store.put('photos','ph-'+uid(),{clientId:b.clientId,clientName:b.client?.name,bookingId:b.id,serviceName:b.serviceName,kind,data,marketingOk:mkt,at:nowIso()})}catch(_){bad=true}}}
+      for(const [i,kind] of [['d-before','antes'],['d-after','después']]){const f=$(i).files?.[0];if(f){try{const data=await(mkt?resizeImage(f,1080,.78):resizeImage(f));await store.put('photos','ph-'+uid(),{clientId:b.clientId,clientName:b.client?.name,bookingId:b.id,serviceName:b.serviceName,kind,data,marketingOk:mkt,at:nowIso()})}catch(_){bad=true}}}
       await store.patch('bookings',id,{sessionNotes:notes,sessionParams:params,...($('d-mk').hidden?{}:{marketingOk:mkt})});
       if(!$('d-mk').hidden&&mkt&&!c.marketingOk&&c.id)await store.patch('clients',c.id,{marketingOk:true});
       toast(bad?'Se guardó, pero una foto no se pudo leer':'Guardado')},'s');
@@ -2436,34 +2436,95 @@ function openSocSent(id,r){const s=byId('social',id);if(!s)return;dialog(`${AP_X
   $('ss-b').onclick=async()=>{await store.patch('social',id,{draft:r});openSoc(id)}}
 
 /* =====================================================================
-   CONTENIDO (calendario de publicaciones)
+   CONTENIDO (qué publicar). El programa no publica solo: María copia el
+   texto, sube su foto o video y confirma al volver.
    ===================================================================== */
-RENDER.contenido=()=>{const start=weekRange()[0];const days=upcomingDays(14,start);const t=today();
-  const ph=D.photos.filter(p=>p.marketingOk);
-  const ready=D.content.filter(c=>c.status!=='publicada'&&c.date>=t).length;
-  return `<div class="mhead"><div><span class="eyebrow">Marketing</span><h1>Contenido</h1></div><div class="mhead__a">${sample?'<button class="btn" data-x="ideas">Proponer ideas</button>':''}<button class="btn btn--pri" data-x="post">+ Publicación</button></div></div>
-  <p class="small muted">Planifica qué publicar en Instagram y TikTok. Las ideas usan lo que de verdad pasa en el parlour: los servicios de la agenda, las fotos con permiso y las preguntas que más te hacen.</p>
-  <div class="kpis">${kpi('Planificadas',ready)}${kpi('Publicadas este mes',D.content.filter(c=>c.status==='publicada'&&c.date.slice(0,7)===t.slice(0,7)).length)}${kpi('Fotos con permiso',ph.length,'antes y después')}${kpi('Preguntas en redes',D.social.filter(s=>s.intent==='pregunta').length,'ideas para contenido')}</div>
-  <div class="panel"><div class="panel__h"><h3>Próximas dos semanas</h3><span class="mini">Toca una publicación para editarla</span></div>
-    <div class="cal">${days.map(d=>{const k=ymd(d);const P=D.content.filter(c=>c.date===k);return `<div class="cal__d ${k===t?'today':''}"><b>${DOW[d.getDay()]} ${d.getDate()}</b>${P.map(c=>`<button class="post-chip st-${esc(c.status)}" data-post="${c.id}" title="${esc(c.idea)}">${esc(c.format)} · ${esc(c.idea)}</button>`).join('')}<button class="post-chip" data-x="post" data-date="${k}" style="border-style:dashed;color:var(--muted)">+</button></div>`}).join('')}</div></div>
-  ${ph.length?`<div class="panel"><div class="panel__h"><h3>Material: fotos con permiso</h3></div><div class="panel__b"><div class="photos">${ph.slice(0,12).map(p=>`<figure><img src="${p.data}" alt="${esc(p.kind)} · ${esc(p.serviceName)}"><figcaption>${esc(p.serviceName)} · ${esc(p.kind)}</figcaption></figure>`).join('')}</div></div></div>`:''}`;
-};
-function openPost(id,date){const c=id?byId('content',id):null;
-  dialog(`<div class="dlg__h"><h2>${c?'Publicación':'Nueva publicación'}</h2><button type="button" data-close aria-label="Cerrar">×</button></div>
-    <div class="row3"><div class="field"><label for="po-d">Día</label><input class="inp" id="po-d" type="date" value="${c?.date||date||today()}"></div><div class="field"><label for="po-p">Red</label><select class="inp" id="po-p">${['Instagram','TikTok','Facebook','Instagram + TikTok'].map(x=>`<option ${x===c?.platform?'selected':''}>${x}</option>`).join('')}</select></div>
-    <div class="field"><label for="po-f">Formato</label><select class="inp" id="po-f">${['Reel','Carrusel','Foto','Story'].map(x=>`<option ${x===c?.format?'selected':''}>${x}</option>`).join('')}</select></div></div>
-    <div class="field"><label for="po-i">Idea</label><input class="inp" id="po-i" value="${esc(c?.idea||'')}"></div>
-    <div class="field"><label for="po-c">Texto (caption)</label><textarea class="inp" id="po-c" rows="4">${esc(c?.caption||'')}</textarea></div>
-    <div class="field"><label for="po-s">Estado</label><select class="inp" id="po-s">${['idea','lista','publicada'].map(x=>`<option ${x===(c?.status||'idea')?'selected':''}>${x}</option>`).join('')}</select></div>
-    <div class="acts"><button class="btn btn--pri" type="submit">Guardar</button>${c?`<button class="btn btn--ghost btn--danger" type="button" data-delpost="${c.id}">Borrar</button>`:''}</div>`,
-    async()=>{const data={date:$('po-d').value,platform:$('po-p').value,format:$('po-f').value,idea:$('po-i').value.trim()||'Publicación',caption:$('po-c').value.trim(),status:$('po-s').value};
-      if(c)await store.patch('content',c.id,data);else await store.put('content','ct-'+uid(),{...data,createdAt:nowIso()});toast('Publicación guardada')});
-}
-async function contentIdeas(btn){btn.disabled=true;const old=btn.textContent;btn.textContent='Pensando…';
-  try{const t=today();const svc=D.bookings.filter(b=>b.date>=addDays(t,-14)).map(b=>b.serviceName);const qs=D.social.filter(s=>s.intent==='pregunta').map(s=>s.text);
-    const r=await sample.json(`Eres la estratega de contenido de MT Aesthetics · The Parlour (estética en NYC; Maria Teresa, 20 años de oficio; una clienta a la vez; marca elegante, cálida, "el cuidado como atelier, no como spa"; público latino bilingüe). Propón 6 publicaciones para las próximas dos semanas a partir de hoy ${t} (lunes a sábado). Basadas en: servicios recientes ${JSON.stringify(svc.slice(0,20))}; preguntas de seguidoras ${JSON.stringify(qs.slice(0,6))}; fotos de antes y después disponibles: ${D.photos.filter(p=>p.marketingOk).length}. Mezcla Reels educativos, antes/después, detrás de cámara y testimonios. Responde solo JSON: [{"date":"AAAA-MM-DD","platform":"Instagram|TikTok|Instagram + TikTok","format":"Reel|Carrusel|Foto|Story","idea":"máx 8 palabras","caption":"caption en español, máx 45 palabras, con llamada a reservar en mtaesthetics.nyc"}]`,{modelTier:'quick',cache:false});
-    let n=0;for(const x of (Array.isArray(r)?r:[]).slice(0,8)){if(!x?.date||!x?.idea)continue;await store.put('content','ct-'+uid(),{date:String(x.date).slice(0,10),platform:x.platform||'Instagram',format:x.format||'Reel',idea:String(x.idea),caption:String(x.caption||''),status:'idea',createdAt:nowIso(),ai:true});n++}
-    toast(`${n} ideas agregadas al calendario`)}catch(e){toast(aiErr(e)||'No se pudieron crear ideas')}finally{btn.disabled=false;btn.textContent=old}}
+const POF={Reel:'Video',Carrusel:'Varias fotos',Foto:'Foto',Story:'Historia'},PON=['Instagram','TikTok','Facebook','Instagram + TikTok'];
+const POU={Instagram:'https://www.instagram.com/',TikTok:'https://www.tiktok.com/upload',Facebook:'https://www.facebook.com/'};
+const poNets=c=>String(c.platform||'Instagram').split(' + '),poPend=()=>D.content.filter(c=>c.status!=='publicada').sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+const poWhen=k=>k<today()?(k===addDays(today(),-1)?'Tocaba ayer':`Tocaba el ${DAYN[parseYmd(k).getDay()].toLowerCase()} ${parseYmd(k).getDate()}`):k===today()?'Hoy':relDay(k).replace(/^./,x=>x.toUpperCase());
+/* próximos lunes, miércoles o viernes sin nada planeado */
+const poFree=(n=1)=>{const used=new Set(D.content.map(c=>c.date)),L=[];for(let i=0,k=today();L.length<n&&i<90;i++,k=addDays(k,1))if([1,3,5].includes(parseYmd(k).getDay())&&!used.has(k))L.push(k);return L};
+/* fotos que la clienta dio permiso de usar, juntas por visita */
+const poPhotos=()=>{const G=new Map();D.photos.filter(p=>p.marketingOk&&byId('clients',p.clientId)?.marketingOk!==false).forEach(p=>{const k=p.bookingId||p.id;G.has(k)?G.get(k).push(p):G.set(k,[p])});return [...G.values()].map(g=>g.sort((a,b)=>a.kind==='antes'?-1:b.kind==='antes'?1:0)).sort((a,b)=>String(b[0].at||'').localeCompare(String(a[0].at||'')))};
+const poSvc=p=>{const b=byId('bookings',p.bookingId),x=SERVICES.find(x=>x.id===b?.serviceId);return x&&x.web&&!x.off?x.name:''};
+const poPics=c=>poPhotos().flat().filter(p=>(c.photoIds||[]).includes(p.id));
+/* ideas ya escritas: salen aunque la IA esté apagada, y solo de servicios que están en la página */
+function poIdeas(){const sv=id=>SERVICES.find(x=>x.id===id&&!x.off&&x.web),pr=x=>`${x.dur} minutos, $${x.price}`,R='Reserva en mtaesthetics.org.',f=sv('facial-regular'),e=sv('facial-espalda'),h=sv('wax-h-espalda'),k=sv('consulta'),wax=SERVICES.some(x=>/^Wax/.test(x.cat)&&x.web&&!x.off),q=D.social.find(s=>s.intent==='pregunta'&&s.text);
+  const L=[f&&['Así es un facial conmigo','Reel','Graba tus manos preparando el cuarto y empezando el facial. Sin anillos ni reloj. Si sale la clienta, pídele permiso.',`Una hora para ti, una sola clienta y el teléfono guardado. ${f.name}, ${pr(f)}. ${R}`],
+    ['El estrés se nota en la piel','Reel','Mira a la cámara y cuenta, en 30 segundos, cómo notas en la piel que alguien llega cansada.','Cuando pasas semanas corriendo, la piel lo nota. ¿A ti dónde se te nota el estrés? Cuéntame en los comentarios.'],
+    k&&['Qué pasa en una consulta de piel','Reel','Cuenta qué haces cuando llega alguien por primera vez: qué miras y qué preguntas.',`¿No sabes qué facial te toca? Empieza por la consulta. Miro tu piel, me cuentas qué te preocupa y te digo qué haría yo.${k.price?'':' Es gratis.'} ${R}`],
+    wax&&['Antes de tu cera','Reel','Di los tres consejos mirando a la cámara, uno por uno.','Antes de tu cera: deja crecer el vello como un grano de arroz, ven sin crema ese día y ponte ropa cómoda. Guárdalo para tu próxima cita.'],
+    ['Tu cuarto antes de que llegues','Foto','Una foto del cuarto listo, con la luz baja y las toallas dobladas.',`Toallas listas, luz baja y silencio. Así te espero. ${R}`],
+    q&&['Una pregunta que me hicieron','Reel',`Te preguntaron: “${String(q.text).slice(0,120)}”. Contéstala en un video corto, sin decir quién preguntó.`,'Me lo preguntan mucho, así que lo contesto aquí. Si tienes otra duda, déjala en los comentarios.'],
+    e&&['La espalda también se cuida','Foto','Una foto de tus manos con la crema o las toallas. No hace falta que salga nadie.',`Es la parte que nadie se ve y a la que nunca llegamos bien. ${e.name}, ${pr(e)}. ${R}`],
+    wax&&['Después de tu cera','Carrusel','Haz tres fotos: ropa suelta, una botella de agua y tu crema.','El primer día después de la cera: nada de sol, sauna ni gimnasio, y ropa suelta. Tu piel te lo agradece. Guárdalo.'],
+    ['Más de veinte años en esto','Foto','Una foto tuya trabajando o con tu uniforme.','Llevo más de veinte años en esto y sigo atendiendo igual: una persona a la vez, sin prisa.'],
+    h&&['También atiendo hombres','Reel','Mira a la cámara y dilo tú misma, en pocas palabras.',`Sí, también atiendo hombres. Cera de espalda, ${pr(h)}. Cuarto privado y sin prisa. ${R}`],
+    ['Horas libres esta semana','Story','Una foto del cuarto. Escribe encima los días que te quedan.','Me quedan horas esta semana. Escoge la tuya en mtaesthetics.org.']].filter(Boolean).map(([idea,format,shot,caption])=>({idea,format,shot,caption}));
+  const had=new Set(D.content.filter(c=>c.status!=='publicada'||(c.publishedAt||c.date)>=addDays(today(),-60)).map(c=>c.idea));return [...(OS.poAi||[]),...L].filter(x=>!had.has(x.idea))}
+const poAdd=async(x,date)=>{const id='ct-'+uid();await store.put('content',id,{platform:'Instagram',format:'Reel',caption:'',shot:'',status:'idea',createdAt:nowIso(),...x,date:date||poFree()[0]||today()});return id};
+RENDER.contenido=()=>{const N=poPend(),P=D.content.filter(c=>c.status==='publicada').sort((a,b)=>String(b.publishedAt||b.date).localeCompare(String(a.publishedAt||a.date))).slice(0,40),F=poPhotos(),tab=OS.poTab,ph=tab==='fotos',old=tab==='publicado';
+  const row=(at,b,d)=>`<button ${at}><span><b>${b}</b><span>${d}</span></span>${gI.r}</button>`,rows=(L,d)=>`<div class="k__r" style="margin:0">${L.map(c=>row(`data-post="${c.id}"`,esc(c.idea),d(c))).join('')}</div>`,big=(x,l,pri)=>`<button class="btn ${pri?'btn--pri':'btn--soft'}" style="width:100%;min-height:54px;font-size:16px;${pri?'':'background:transparent;box-shadow:inset 0 0 0 1px var(--line);'}margin-bottom:22px" data-x="${x}">${l}</button>`;
+  const body=ph?(F.length?`<div class="po__g">${F.map(g=>`<button data-pophoto="${g[0].id}"><span class="po__i">${g.slice(0,2).map(p=>`<img src="${p.data}" alt="Foto de ${esc(p.kind)}">`).join('')}</span><b>${esc(g[0].serviceName)}</b></button>`).join('')}</div>`:'<p class="t__e">Aquí salen las fotos que tomas al terminar una cita, si la clienta te dio permiso para usarlas en redes.</p>')
+    :old?`<h3 class="t__l">Ya publicado</h3>${rows(P,c=>longDate(String(c.publishedAt||c.date).slice(0,10)))}`
+    :N.length?big('post','Agregar otra')+rows(N,c=>`${c.date<today()?`<em class="lo" style="font-style:normal">${poWhen(c.date)}</em>`:poWhen(c.date)} · ${POF[c.format]||esc(c.format)}`):`<p class="t__e" style="margin-bottom:22px">No tienes nada planeado. Te preparo tres, con el texto ya escrito.</p>${big('powk','Preparar mi semana',1)}${big('post','Escoger yo')}`;
+  return `<section class="g" style="max-width:760px"><div class="t__h"><h1>Contenido</h1></div>
+    <div class="k__f" style="margin-top:20px">${[['plan','Por publicar',N.length],['fotos','Fotos',F.length]].map(([k,l,n])=>`<button data-potab="${k}" aria-pressed="${k==='fotos'?ph:!ph}">${l}${n?` (${n})`:''}</button>`).join('')}</div>
+    <div style="margin-top:24px">${body}</div>
+    ${ph?'':old||P.length?`<div style="margin-top:26px;font-size:15.5px"><button class="ap__k" style="font-weight:400;color:var(--muted);margin:0" data-potab="${old?'plan':'publicado'}">${old?'Volver':'Ver lo publicado'}</button></div>`:''}</section>`};
+async function poWeek(){const L=poIdeas().slice(0,3),K=poFree(3);for(let i=0;i<L.length;i++)await poAdd(L[i],K[i]);toast('Lista tu semana. Toca una para verla.')}
+/* escoger una idea ya escrita, o escribir la suya */
+function openPostNew(from=0){const L=poIdeas(),n=5,at=L.length?from%L.length:0,V=L.slice(0,n).map((_,i)=>(at+i)%L.length);
+  dialog(`${AP_X}<h2 class="ap__n">¿Qué quieres publicar?</h2><p class="ap__l">Escoge una idea. El texto ya viene escrito.</p>
+    ${V.length?`<div class="k__r" style="margin-top:22px">${V.map(i=>[i,L[i]]).map(([i,x])=>`<button type="button" data-pi="${i}"><span><b>${esc(x.idea)}</b><span>${POF[x.format]||esc(x.format)}</span></span>${gI.r}</button>`).join('')}</div>`:'<p class="t__e" style="margin-top:22px">Ya usaste todas las ideas de este mes.</p>'}
+    <div class="ap__ln" style="margin-top:14px">${L.length>n?'<button class="ap__k" type="button" id="pn-o">Ver otras</button>':''}${sample?'<button class="ap__k" type="button" id="pn-ai">Pedir ideas nuevas</button>':''}</div>
+    <div class="ap__go" style="margin-top:16px"><button class="btn btn--soft" type="button" id="pn-w">Escribir la mía</button></div>`,async()=>false,'s');
+  $('dlg').querySelectorAll('[data-pi]').forEach(b=>b.onclick=async()=>{b.disabled=true;openPost(await poAdd(L[+b.dataset.pi]))});
+  $('pn-w').onclick=()=>openPostEdit();if($('pn-o'))$('pn-o').onclick=()=>openPostNew(at+n);
+  if($('pn-ai'))$('pn-ai').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Pensando…';try{const r=await poAsk();if(!$('dlg').contains(b))return;if(!r.length)throw 0;OS.poAi=[...r,...(OS.poAi||[])].slice(0,20);openPostNew()}catch(x){toast((x&&aiErr(x))||'No salieron ideas. Vuelve a intentarlo.');b.disabled=false;b.textContent='Pedir ideas nuevas'}}}
+const poRules=()=>`Eres quien ayuda a María Teresa, esteticista de MT Aesthetics en New York, con sus redes: una clienta a la vez, cuarto privado, más de 20 años de práctica, ayuda a soltar el estrés. Servicios y precios, los únicos que puedes mencionar: ${SERVICES.filter(x=>!x.off&&x.web).map(x=>`${x.name}${/Hombres/.test(x.cat)?' (hombres)':''}: ${x.price?'$'+x.price:'gratis'}, ${x.dur} min`).join('; ')}. El texto va en primera persona, español natural y cálido, máximo 40 palabras, sin guiones largos ni hashtags. No prometas curar ni mejorar condiciones de salud, no inventes testimonios, ofertas ni horarios. Las reservas son en mtaesthetics.org.`;
+async function poAsk(){const r=await sample.json(`${poRules()} Propón 5 publicaciones fáciles de hacer con un teléfono. No repitas estas: ${JSON.stringify([...D.content.map(c=>c.idea),...poIdeas().map(x=>x.idea)].slice(0,40))}. Responde solo JSON: [{"idea":"título, máximo 7 palabras","format":"Reel|Carrusel|Foto|Story","shot":"qué grabar o fotografiar, máximo 25 palabras","caption":"..."}]`,{modelTier:'quick',cache:false});
+  return (Array.isArray(r)?r:[]).filter(x=>x?.idea&&x?.caption).slice(0,5).map(x=>({idea:String(x.idea).slice(0,90),format:POF[x.format]?x.format:'Reel',shot:String(x.shot||'').slice(0,300),caption:String(x.caption).slice(0,900),ai:true}))}
+/* Una publicación: qué grabar, el texto y un botón */
+function openPost(id){const c=byId('content',id);if(!c)return;const done=c.status==='publicada',nets=poNets(c),pic=poPics(c);
+  dialog(`${AP_X}<h2 class="ap__n">${esc(c.idea)}</h2><p class="ap__l">${done?`Publicada el ${longDate(String(c.publishedAt||c.date).slice(0,10)).toLowerCase()}`:`${poWhen(c.date)}, ${(POF[c.format]||c.format||'').toLowerCase()} para ${esc(nets.join(' y '))}`}</p>
+    ${pic.length?`<div class="po__i po__i--b">${pic.slice(0,2).map(p=>`<img src="${p.data}" alt="Foto de ${esc(p.kind)}">`).join('')}</div>`:c.shot&&!done?`<div style="margin-top:22px"><p class="ap__l" style="font-size:14.5px;color:var(--muted);margin:0 0 5px">${c.format==='Reel'?'Qué grabar':'Qué foto tomar'}</p><p class="ap__l" style="margin:0;color:var(--ink)">${esc(c.shot)}</p></div>`:''}
+    ${done?`${c.caption?`<p class="ap__l" style="white-space:pre-wrap;margin-top:22px">${esc(c.caption)}</p>`:''}<div class="ap__go"><button class="btn btn--soft" type="button" id="po-re">Publicarla otra vez</button></div>`
+    :`<div class="ap__f" style="margin-top:22px"><div class="field"><label for="po-c">El texto</label><textarea class="inp" id="po-c" rows="4">${esc(c.caption||'')}</textarea></div></div>
+    ${sample||pic.length?`<div class="ap__ln" style="margin-top:2px">${sample?'<button class="ap__k" type="button" id="po-ai" style="color:var(--ink)">Escríbelo por mí</button>':''}${pic.length?`<button class="ap__k" type="button" id="po-sv">Guardar ${pic.length>1?'las fotos':'la foto'}</button>`:''}</div>`:''}
+    <p class="err" id="po-e" hidden></p><div class="ap__go" style="margin-top:16px"><a class="btn btn--pri" id="po-go" href="${POU[nets[0]]||POU.Instagram}" target="_blank" rel="noopener">Copiar y abrir ${esc(nets[0])}</a></div>`}
+    <details class="ap__m"><summary>Más opciones ${gI.d}</summary><div class="ap__o">${done?'':'<button type="button" id="po-ed">Cambiar día, red o tipo</button><button type="button" id="po-ok">Ya la publiqué</button>'}<button type="button" id="po-dl">Borrar</button></div></details>`,async()=>false,'s');
+  const on=(k,fn)=>{if($(k))$(k).onclick=fn},ta=$('po-c'),grow=()=>{if(ta){ta.style.height='auto';ta.style.height=Math.max(112,ta.scrollHeight+2)+'px'}},save=()=>ta?store.patch('content',id,{caption:ta.value.trim()}):null;grow();if(ta){ta.oninput=()=>{grow();$('po-e').hidden=true};ta.onchange=save}
+  on('po-ed',async()=>{await save();openPostEdit(id)});on('po-ok',async()=>{await save();await poDone(id);$('dlg').hidden=true});
+  on('po-re',async()=>{const {id:_,publishedAt:__,createdAt:___,...x}=c;openPost(await poAdd({...x,status:'idea'},poFree()[0]))});
+  on('po-dl',async e=>{const b=e.currentTarget;if(!b.dataset.s){b.dataset.s=1;b.textContent='Toca otra vez para borrarla';b.style.color='var(--bad)';return}await store.del('content',id);$('dlg').hidden=true;toast('Publicación borrada')});
+  on('po-sv',()=>poSave(pic));
+  on('po-ai',async()=>{const b=$('po-ai'),old=ta.value;b.disabled=true;b.textContent='Escribiendo…';try{const r=await sample.json(`${poRules()} Escribe el texto para esta publicación (${POF[c.format]||c.format}): ${JSON.stringify(pic.length&&!poSvc(pic[0])?'Fotos de una visita':c.idea)}.${c.shot?` Lo que se ve: ${JSON.stringify(c.shot)}.`:''}${pic.length?` Lleva ${pic.length>1?'fotos de antes y después':'una foto'} de ${poSvc(pic[0])?JSON.stringify(poSvc(pic[0])):'una visita (no digas qué servicio fue)'}; no digas quién es la clienta ni exageres el resultado.`:''}${old?` Haz una versión distinta de esta: ${JSON.stringify(old)}.`:''} Responde solo JSON {"caption":"..."}.`,{modelTier:'quick',cache:false});if($('po-c')!==ta)return;const t=String(r?.caption||'').trim();if(t){ta.value=t;grow();$('po-e').hidden=true;save()}}catch(e){toast(aiErr(e))}finally{if($('po-ai')===b){b.disabled=false;b.textContent=ta.value!==old?'Escribe otro':'Escríbelo por mí'}}});
+  on('po-go',e=>{const r=ta.value.trim();if(!r){e.preventDefault();$('po-e').textContent='Escribe primero el texto.';$('po-e').hidden=false;ta.focus();return}
+    save();navigator.clipboard?.writeText(r).then(()=>toast(`Texto copiado. Pégalo en ${nets[0]}`),()=>toast('No se pudo copiar. Vuelve y cópialo de aquí.'));setTimeout(()=>openPostSent(id),500)})}
+const poDone=async id=>{await store.patch('content',id,{status:'publicada',publishedAt:nowIso()});toast('Publicada')};
+function openPostSent(id){const c=byId('content',id);if(!c)return;const nets=poNets(c);dialog(`${AP_X}<h2 class="ap__n">¿Ya la publicaste?</h2><p class="ap__l">El texto está copiado. Sube tu ${c.format==='Reel'?'video':'foto'}, mantén presionado donde va el texto y toca Pegar.</p>
+    <div class="ap__go"><button class="btn btn--pri" type="submit">Sí, ya la publiqué</button>${nets[1]?`<a class="btn btn--soft" href="${POU[nets[1]]}" target="_blank" rel="noopener">Abrir también ${esc(nets[1])}</a>`:''}<button class="btn btn--soft" type="button" id="ps-b">Todavía no</button></div>`,()=>poDone(id),'s');$('ps-b').onclick=()=>openPost(id)}
+/* en el teléfono abre "Guardar imagen"; si no se puede, la descarga */
+async function poSave(P){try{const F=await Promise.all(P.map(async(p,i)=>new File([await (await fetch(p.data)).blob()],`mt-${p.kind==='antes'?'antes':'despues'}-${i+1}.jpg`,{type:'image/jpeg'})));
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:F})){try{await navigator.share({files:F})}catch(e){if(e.name!=='AbortError')throw e}return}
+  F.forEach(f=>{const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),4e3)});toast('Guardada en tus descargas')}catch(_){toast('No se pudo guardar. Mantén presionada la foto para guardarla.')}}
+/* escribir la suya, o cambiar día, red y tipo */
+function openPostEdit(id){const c=id?byId('content',id):null,cp=(a,L,v)=>`<div class="c__p" role="group" style="grid-template-columns:1fr 1fr">${L.map(([k,l])=>`<button type="button" data-${a}="${k}" aria-pressed="${k===v}" style="font-size:15px;font-weight:400;min-height:50px">${l}</button>`).join('')}</div>`;
+  dialog(`${AP_X}<h2 class="ap__n">${c?'Cambiar publicación':'Tu publicación'}</h2><div class="ap__f">
+    <div class="field"><label for="pe-i">De qué trata</label><input class="inp" id="pe-i" value="${esc(c?.idea||'')}" autocomplete="off"></div>
+    <div class="field"><label for="pe-d">Qué día</label><input class="inp" id="pe-d" type="date" value="${c?.date||poFree()[0]||today()}"></div>
+    <div class="field"><label>Qué es</label>${cp('pf',Object.entries(POF),c?.format||'Reel')}</div><div class="field"><label>Dónde</label>${cp('pp',PON.map(x=>[x,x.replace(' + ',' y ')]),c?.platform||'Instagram')}</div></div>
+    <p class="err" id="pe-e" hidden></p><div class="ap__go"><button class="btn btn--pri" type="submit">${c?'Guardar':'Seguir'}</button></div>`,async()=>{const idea=$('pe-i').value.trim(),v=a=>$('dlg').querySelector(`[data-${a}][aria-pressed=true]`)?.dataset[a];
+      if(!idea){$('pe-e').textContent='Escribe de qué trata.';$('pe-e').hidden=false;$('pe-i').focus();return false}
+      const x={idea,date:$('pe-d').value||today(),format:v('pf')||'Reel',platform:v('pp')||'Instagram'};let k=id;if(c)await store.patch('content',id,x);else k=await poAdd(x,x.date);openPost(k);return false},'s');
+  for(const a of ['pf','pp'])$('dlg').querySelectorAll(`[data-${a}]`).forEach(b=>b.onclick=()=>$('dlg').querySelectorAll(`[data-${a}]`).forEach(x=>x.setAttribute('aria-pressed',x===b)))}
+/* fotos con permiso: verlas y convertirlas en publicación */
+function openPoPhoto(pid){const g=poPhotos().find(x=>x[0].id===pid);if(!g)return;const p=g[0],two=g.length>1,u=D.content.find(c=>c.status!=='publicada'&&(c.photoIds||[]).includes(pid));
+  dialog(`${AP_X}<h2 class="ap__n">${esc(p.serviceName)}</h2><p class="ap__l">${p.clientName?`${esc(p.clientName)} te`:'Te'} dio permiso para usarla${two?'s':''} en redes</p><div class="po__i po__i--b">${g.slice(0,2).map(x=>`<figure><img src="${x.data}" alt="Foto de ${esc(x.kind)}"><figcaption>${x.kind==='antes'?'Antes':'Después'}</figcaption></figure>`).join('')}</div>
+    <div class="ap__go"><button class="btn btn--pri" type="button" id="pp-go">${u?'Ver la publicación':'Hacer una publicación'}</button><button class="btn btn--soft" type="button" id="pp-sv">Guardar en mi teléfono</button></div>`,async()=>false,'s');
+  $('pp-sv').onclick=()=>poSave(g);$('pp-go').onclick=async()=>{if(u)return openPost(u.id);openPost(await poAdd({idea:`${two?'Antes y después':'Resultado'}, ${p.serviceName}`,format:two?'Carrusel':'Foto',photoIds:g.map(x=>x.id),caption:`${two?'Antes y después de su visita':'Así salió de su visita'}. ${poSvc(p)?poSvc(p)+', publicado':'Publicado'} con su permiso. Reserva en mtaesthetics.org.`}))}}
 /* =====================================================================
    INVENTARIO + ÓRDENES DE COMPRA
    ===================================================================== */
@@ -2792,6 +2853,8 @@ $('main').addEventListener('click',async e=>{
   if(t.dataset.socopen){openSoc(t.dataset.socopen);return}
   if(t.hasAttribute('data-socnew')){openSocNew();return}
   if(t.dataset.rvask){askReview(t.dataset.rvask);return}
+  if(t.dataset.potab){OS.poTab=t.dataset.potab;render();return}
+  if(t.dataset.pophoto){openPoPhoto(t.dataset.pophoto);return}
   if(t.hasAttribute('data-rvall')){askAllReviews();return}
   if(t.hasAttribute('data-socmore')){OS.socMore=true;render();return}
   if(t.dataset.soctab){OS.socTab=t.dataset.soctab;OS.socMore=false;render();return}
@@ -2817,7 +2880,7 @@ $('main').addEventListener('click',async e=>{
   const X={'toggle-online':()=>{const on=SET().onlineBooking!==false;saveSettings({onlineBooking:!on});toast(on?'Reservas en línea apagadas':'Reservas en línea encendidas');setTimeout(render,50)},
     'toggle-gcpromo':()=>{const on=SET().gcPromo!==false;saveSettings({gcPromo:!on});toast(on?'Bono de fiestas apagado':'Bono de fiestas encendido');setTimeout(render,50)},'toggle-dep':()=>{const on=depOn();saveSettings({depositOn:!on});toast(on?'Ya no se pide depósito':'Se pedirá depósito por Zelle');setTimeout(render,50)},'copy-link':async()=>{try{await navigator.clipboard.writeText('https://mtaesthetics.org');toast('Enlace copiado')}catch{toast('mtaesthetics.org')}},manual:()=>openManual(t.dataset.cid),block:openBlock,newclient:openNewClient,campaign:()=>openCampaign(),product:openProduct,expense:()=>openExpense(),'ask-brief':()=>brief(),
     sell:()=>openSell(t.dataset.cid),sellpkg:()=>openSellPkg(t.dataset.cid,t.dataset.pkg),sellmemb:()=>openSellMemb(t.dataset.cid),sellgift:openSellGift,
-    bdays:birthdays,mkorders:makeOrders,close:openClose,export:openExport,post:()=>openPost(null,t.dataset.date),ideas:()=>contentIdeas(t),pin:openPin,staff:openStaff,tpl:openTpl,wipe:openWipe};
+    bdays:birthdays,mkorders:makeOrders,close:openClose,export:openExport,post:()=>openPostNew(),powk:poWeek,pin:openPin,staff:openStaff,tpl:openTpl,wipe:openWipe};
   if(x&&X[x])return X[x]();
   try{
     if(t.dataset.act){await doAct(t.dataset.act,t.dataset.id)}
@@ -2852,7 +2915,6 @@ function dialog(html,onSubmit,wide){
     if(b.dataset.portal){portalLink(b.dataset.cid,b.dataset.portal);return}
     if(b.dataset.sharephoto){const ph=byId('photos',b.dataset.sharephoto);if(ph){store.patch('photos',ph.id,{shared:!ph.shared});b.textContent=b.textContent.includes('✓')?'Mostrar en su app':'En su app ✓'}return}
     if(b.dataset.signnow){d.hidden=true;openConsent(byId('bookings',b.dataset.signnow));return}
-    if(b.dataset.delpost){store.del('content',b.dataset.delpost);d.hidden=true;toast('Publicación borrada');return}
     if(b.dataset.exp){d.hidden=true;exportData(b.dataset.exp);return}
     if(b.dataset.sigclear){const c=$(b.dataset.sigclear);c&&c.getContext('2d').clearRect(0,0,c.width,c.height);c._pad&&c._pad.clear();return}};
   $('dform').onsubmit=async e=>{e.preventDefault();const btn=e.submitter;if(btn)btn.disabled=true;try{const f=e.target,ok=await onSubmit();if(ok!==false&&$('dform')===f)d.hidden=true}catch(err){toast('No se pudo guardar')}finally{if(btn)btn.disabled=false}};
