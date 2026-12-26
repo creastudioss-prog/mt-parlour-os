@@ -898,9 +898,9 @@ textarea.ap__msg{display:block;width:100%;border:0;font-family:var(--sans);resiz
 .fab:active{transform:scale(.95)}
 .fab{overflow:hidden}.fab svg{width:100%;height:100%}
 /* la silueta: crema sobre rosa, como en Instagram */
-.mz{display:block;width:100%;height:100%;fill:none;stroke:#F4EFE6;stroke-width:29;stroke-linecap:round;stroke-linejoin:round}.mz__l path{opacity:0}
+.mz{display:block;width:100%;height:100%;fill:none;stroke:#F4EFE6;stroke-width:var(--mz,6);stroke-linecap:round;stroke-linejoin:round}.mz__b{fill:#F4EFE6}.mz__l{stroke-width:calc(var(--mz,6) + 7)}.mz__l path{opacity:0}
 .ai__a{flex:none;width:52px;height:52px;border-radius:50%;background:#D4A5A0;overflow:hidden;transition:width .5s cubic-bezier(.3,.7,.2,1),height .5s cubic-bezier(.3,.7,.2,1)}
-.ai__h.big .ai__a{width:112px;height:112px}.ai__h p{margin:3px 0 0;font-size:15.5px;color:var(--muted)}
+.ai__h.big .ai__a{width:112px;height:112px;--mz:3}.mz__b,.mz__l{transition:stroke-width .5s}.ai__h p{margin:3px 0 0;font-size:15.5px;color:var(--muted)}
 .fab[hidden]{display:none}
 .dlg,.sheet{z-index:200!important}.toast{z-index:210!important;top:calc(16px + env(safe-area-inset-top,0px));bottom:auto!important;font-size:16px!important;padding:14px 20px!important;border-radius:8px!important}
 .main{padding-bottom:180px!important}
@@ -2641,7 +2641,7 @@ function snapshot(){
     reservas_en_linea:SET().onlineBooking!==false?'encendidas':'apagadas',
     servicios:SERVICES.map(x=>`${x.id}: ${svcLabel(x)}, desde $${x.price}, ${x.dur} min`)};
 }
-const RULES=()=>`Eres la asistente de María Teresa, dueña de MT Aesthetics, un estudio de faciales y masajes en Nueva York. Ella tiene 50 años y usa el teléfono de forma sencilla: háblale en español claro y cálido, de tú, en una a tres frases cortas. Sin guiones largos, sin markdown, sin emojis, sin palabras técnicas. Di las fechas como "el martes 29" y las horas como "3:00 pm".
+const RULES=()=>`Te llamas ${AI_NAME} y eres la asistente de María Teresa, dueña de MT Aesthetics, un estudio de faciales y masajes en Nueva York. Ella tiene 50 años y usa el teléfono de forma sencilla: háblale en español claro y cálido, de tú, en una a tres frases cortas. Sin guiones largos, sin markdown, sin emojis, sin palabras técnicas. Di las fechas como "el martes 29" y las horas como "3:00 pm".
 
 Usa SOLO los datos de abajo. Si algo no está, dilo. Si falta un dato para hacer lo que pide o hay dos clientas parecidas, pregunta una sola cosa. Nunca inventes clientas, montos ni horas. No des consejos médicos ni prometas curar nada.
 
@@ -2670,7 +2670,7 @@ Responde SOLO con JSON: {"texto":"lo que le dices","acciones":[]}. Acciones posi
 
 DATOS DE AHORA:
 ${JSON.stringify(snapshot())}`;
-function aiErr(e){return {not_granted:'Necesito tu permiso para funcionar. Vuelve a intentarlo y acepta.',rate_limited:'Dame un momento y vuelve a intentarlo.',sampling_disabled:'El asistente todavía no está activado.',session_expired:'Vuelve a entrar al programa.',cancelled:''}[e?.code]??'No pude responder. Revisa tu internet e inténtalo otra vez.'}
+function aiErr(e){return {not_granted:'Necesito tu permiso para funcionar. Vuelve a intentarlo y acepta.',rate_limited:'Dame un momento y vuelve a intentarlo.',sampling_disabled:AI_NAME+' todavía no está activa.',session_expired:'Vuelve a entrar al programa.',cancelled:''}[e?.code]??'No pude responder. Revisa tu internet e inténtalo otra vez.'}
 
 /* Revisa cada pedido con las mismas reglas del programa y lo deja listo para que ella lo confirme.
    Devuelve {t: título, d: detalle, si: texto del botón, run, undo?, wa?}. Si algo no se puede, lanza el motivo. */
@@ -2686,12 +2686,12 @@ function aiPlan(x){
   case 'cita':{const c=x.clienta_id?K():findClient(x.telefono)||null,s=SVC[x.servicio_id]||no('Dime qué servicio es.'),d=day(x.fecha),h=hr(x.hora),name=c?.name||String(x.nombre||'').trim()||no('Dime el nombre de la clienta.');
     fits(d,h,s.dur);const cf=contraFor(s.id,c?.flags||[]);if(cf.block.length)no(`${first(name)} marcó “${cf.block[0].f}”, y para ${s.name} ${cf.block[0].why}.`);
     return {t:`Cita para ${name}`,d:`${svcLabel(s)}\n${when(d,h)}${c?'':'\nClienta nueva'}`,si:'Sí, agendar',run:async a=>{const cid=c?c.id:await upsertClient({name,phone:String(x.telefono||''),source:'WhatsApp'}),cl=byId('clients',cid)||{name},id='b-'+uid();
-      const doc={serviceId:s.id,serviceName:s.name,category:s.cat,dur:s.dur,priceFrom:s.price,date:d,start:h,clientId:cid,staffId:'mt',client:{name:cl.name,phone:cl.phone||String(x.telefono||''),email:cl.email||''},flags:cl.flags||[],note:'',status:'confirmed',confirmedAt:nowIso(),holdUntil:null,deposit:SET().deposit,depositPaid:false,finalAmount:null,finalPaid:false,payLink:null,source:'Asistente',createdAt:nowIso(),log:[logEntry('Cita agendada con el asistente')]};
+      const doc={serviceId:s.id,serviceName:s.name,category:s.cat,dur:s.dur,priceFrom:s.price,date:d,start:h,clientId:cid,staffId:'mt',client:{name:cl.name,phone:cl.phone||String(x.telefono||''),email:cl.email||''},flags:cl.flags||[],note:'',status:'confirmed',confirmedAt:nowIso(),holdUntil:null,deposit:SET().deposit,depositPaid:false,finalAmount:null,finalPaid:false,payLink:null,source:'Asistente',createdAt:nowIso(),log:[logEntry('Cita agendada con '+AI_NAME)]};
       await store.put('bookings',id,doc);await scheduleReminders({...doc,id});a.ref=id;return {tipo:'avisar',cita_id:id}},undo:async a=>{await skipFUsFor(a.ref);await store.del('bookings',a.ref)}}}
   case 'mover':{const b=B(),d=day(x.fecha),h=hr(x.hora);open(b);fits(d,h,b.dur,b.id);const old={date:b.date,start:b.start,confirmSentAt:b.confirmSentAt||null};
     const go=async(p,txt)=>{await addLog(b,txt,p);await scheduleReminders({...byId('bookings',b.id),...p})};
-    return {t:`Mover a ${b.client?.name}`,d:`Estaba: ${when(b.date,b.start)}\nQueda: ${when(d,h)}`,si:'Sí, mover',run:async()=>{await go({date:d,start:h,confirmSentAt:null,confirmedAt:b.confirmedAt||nowIso()},'Movida con el asistente');return {tipo:'avisar',cita_id:b.id}},undo:()=>go(old,'Se deshizo el cambio de hora')}}
-  case 'cancelar':{const b=B();open(b);const old=b.status,hu=b.holdUntil||null;return {t:`Cancelar a ${b.client?.name}`,d:line(b)+(b.depositPaid?`\nEl depósito de ${money(b.deposit)} no se devuelve`:''),si:'Sí, cancelar',run:async()=>{await addLog(b,'Cancelada con el asistente',{status:'cancelled'});await skipFUsFor(b.id)},undo:async()=>{await addLog(b,'Se deshizo la cancelación',{status:old,holdUntil:hu});await scheduleReminders(byId('bookings',b.id))}}}
+    return {t:`Mover a ${b.client?.name}`,d:`Estaba: ${when(b.date,b.start)}\nQueda: ${when(d,h)}`,si:'Sí, mover',run:async()=>{await go({date:d,start:h,confirmSentAt:null,confirmedAt:b.confirmedAt||nowIso()},'Movida con '+AI_NAME);return {tipo:'avisar',cita_id:b.id}},undo:()=>go(old,'Se deshizo el cambio de hora')}}
+  case 'cancelar':{const b=B();open(b);const old=b.status,hu=b.holdUntil||null;return {t:`Cancelar a ${b.client?.name}`,d:line(b)+(b.depositPaid?`\nEl depósito de ${money(b.deposit)} no se devuelve`:''),si:'Sí, cancelar',run:async()=>{await addLog(b,'Cancelada con '+AI_NAME,{status:'cancelled'});await skipFUsFor(b.id)},undo:async()=>{await addLog(b,'Se deshizo la cancelación',{status:old,holdUntil:hu});await scheduleReminders(byId('bookings',b.id))}}}
   case 'deposito':{const b=B();if(x.llego!==false&&b.depositPaid)no(`El depósito de ${first(b.client?.name)} ya está anotado.`);return x.llego===false?{t:`No llegó el depósito de ${b.client?.name}`,d:line(b),si:'Revisar',win:1,run:()=>doAct('depno',b.id)}:{t:`Depósito de ${b.client?.name}`,d:`${money(depAmt(b))} por Zelle\n${line(b)}`,si:'Sí, me llegó',win:1,run:()=>doAct('depok',b.id)}}
   case 'avisar':{const b=B();return {t:`Avisarle a ${first(b.client?.name)}`,d:`El mensaje de su cita del ${when(b.date,b.start).toLowerCase()} ya está escrito`,si:'Ver mensaje',win:1,run:()=>openConfirmMsg(byId('bookings',b.id))}}
   case 'mensaje':{const c=K(),ph=digits(c.phone),txt=String(x.texto||'').trim()||no('Dime qué le quieres decir.');if(ph.length!==10)no(`${first(c.name)} no tiene un teléfono guardado.`);return {t:`Mensaje para ${c.name}`,d:txt,si:'Enviar por WhatsApp',wa:`https://wa.me/1${ph}?text=${encodeURIComponent(txt)}`,run:async()=>{}}}
@@ -2703,7 +2703,7 @@ function aiPlan(x){
   case 'clienta_nueva':{const n=String(x.nombre||'').trim()||no('Dime su nombre.');if(findClient(x.telefono))no(`Ese teléfono ya es de ${findClient(x.telefono).name}.`);return {t:`Guardar a ${n}`,d:x.telefono||'Sin teléfono',si:'Sí, guardar',run:async o=>{o.ref=await upsertClient({name:n,phone:String(x.telefono||''),source:'WhatsApp'})},undo:o=>store.del('clients',o.ref)}}
   case 'ficha':{const c=K(),p={},L=[];if(x.nota){p.notes=[c.notes,x.nota].filter(Boolean).join('\n');L.push(x.nota)}if(/^(\d{4}-)?\d{2}-\d{2}$/.test(x.cumple||'')){p.birthday=x.cumple.length===5?'1900-'+x.cumple:x.cumple;L.push(`Cumpleaños: ${+x.cumple.slice(-2)} de ${MONL[+x.cumple.slice(-5,-3)-1]}`)}if(digits(x.telefono).length===10){p.phone=String(x.telefono);L.push('Teléfono: '+x.telefono)}
     if(!L.length)no('Dime qué anoto en su ficha.');const old=Object.fromEntries(Object.keys(p).map(k=>[k,c[k]||'']));return {t:`En la ficha de ${c.name}`,d:L.join('\n'),si:'Sí, guardar',run:()=>store.patch('clients',c.id,p),undo:()=>store.patch('clients',c.id,old)}}
-  case 'producto':{const p=byId('products',x.producto_id)||no('No encontré ese producto.'),n=+x.hay;if(!(n>=0))no('Dime cuánto queda.');const old=p.stock;const set=(v,w)=>store.patch('products',p.id,{stock:v,moves:[...(p.moves||[]).slice(-14),{t:nowIso(),q:r2(v-(byId('products',p.id).stock||0)),why:w}]});return {t:p.name,d:`Había ${old} ${p.unit}, quedan ${n} ${p.unit}`,si:'Sí, corregir',run:()=>set(n,'Corregido con el asistente'),undo:()=>set(old,'Se deshizo la corrección')}}
+  case 'producto':{const p=byId('products',x.producto_id)||no('No encontré ese producto.'),n=+x.hay;if(!(n>=0))no('Dime cuánto queda.');const old=p.stock;const set=(v,w)=>store.patch('products',p.id,{stock:v,moves:[...(p.moves||[]).slice(-14),{t:nowIso(),q:r2(v-(byId('products',p.id).stock||0)),why:w}]});return {t:p.name,d:`Había ${old} ${p.unit}, quedan ${n} ${p.unit}`,si:'Sí, corregir',run:()=>set(n,'Corregido con '+AI_NAME),undo:()=>set(old,'Se deshizo la corrección')}}
   case 'espera':{const s=SVC[x.servicio_id]||no('Dime para qué servicio.'),n=String(x.nombre||'').trim()||no('Dime su nombre.');return {t:`${n} a la lista de espera`,d:`${svcLabel(s)}\n${x.fecha?longDate(day(x.fecha)):'Cualquier día'}`,si:'Sí, anotar',run:async o=>{o.ref='w-'+uid();await store.put('waitlist',o.ref,{name:n,phone:String(x.telefono||''),email:'',serviceId:s.id,serviceName:s.name,date:x.fecha||'',status:'esperando',createdAt:nowIso()})},undo:o=>store.del('waitlist',o.ref)}}
   case 'reservas':{const on=x.encendidas!==false,set=v=>saveSettings({onlineBooking:v});return {t:on?'Encender las reservas en línea':'Pausar las reservas en línea',d:on?'Tus clientas podrán reservar desde la página':'Nadie podrá reservar desde la página hasta que las enciendas',si:on?'Sí, encender':'Sí, pausar',run:()=>set(on),undo:()=>set(!on)}}
   case 'servicio':{const z=SVC[x.servicio_id]||no('Dime qué servicio es.'),o={},L=[];const p=r2(+x.precio),m=Math.round(+x.minutos);
@@ -2731,23 +2731,26 @@ const aiCard=id=>{const a=OS.actions.find(x=>x.id===id);if(!a)return '';
   return `<div class="ai__c"><b>${esc(a.p.t)}</b>${a.p.d?`<p>${esc(a.p.d)}</p>`:''}<div class="btns">${a.p.wa?`<a class="btn y" href="${esc(a.p.wa)}" target="_blank" rel="noopener" data-ai-ok="${a.id}">${esc(a.p.si)}</a>`:`<button class="btn y" data-ai-ok="${a.id}">${esc(a.p.si)}</button>`}<button class="btn" data-ai-no="${a.id}">No</button></div></div>`};
 function aiLog(){const l=$('ai-l');if(!l)return;
   l.innerHTML=OS.chat.length?'<button class="ap__k" id="ai-new" style="font-weight:400;color:var(--muted);font-size:15px;margin:0;align-self:center">Empezar de nuevo</button>'+OS.chat.map(m=>(m.wait?'<div class="ai__m ai__w" aria-label="Escribiendo"><i></i><i></i><i></i></div>':m.content?`<div class="ai__m${m.role==='user'?' u':''}">${esc(m.content)}</div>`:'')+(m.actions||[]).map(aiCard).join('')).join('')
-    :`<div class="ai__e"><div class="ai__m">${sample?'Hola, María Teresa. Pídeme lo que necesites, escrito o hablado. Yo lo preparo y tú lo confirmas.':'Muy pronto podrás pedirme aquí lo que necesites.'}</div>${sample?`<div class="ai__s"><p>Por ejemplo:</p>${aiHints().map(h=>`<button data-ai-say="${esc(h)}">${esc(h)}</button>`).join('')}</div>`:''}</div>`;
+    :`<div class="ai__e"><div class="ai__m">${sample?'Hola, María Teresa. Soy '+AI_NAME+'. Pídeme lo que necesites, escrito o hablado. Yo lo preparo y tú lo confirmas.':'Muy pronto podrás pedirme aquí lo que necesites.'}</div>${sample?`<div class="ai__s"><p>Por ejemplo:</p>${aiHints().map(h=>`<button data-ai-say="${esc(h)}">${esc(h)}</button>`).join('')}</div>`:''}</div>`;
   $('ai-h')?.classList.toggle('big',!OS.chat.length);aiMood();l.scrollTop=l.scrollHeight}
 /* =====================================================================
    LA SILUETA, ASISTENTE DE MT
-   Los seis trazos del logo (su línea central, con el grosor del ícono).
+   Los seis trazos del logo: SILO es su contorno, con las puntas finas;
+   SIL es su línea central y solo guía la luz cuando piensa.
    El dibujo no cambia: solo se mueve. Los pies no se despegan del suelo.
    calma: respira · escucha: se inclina y crece con la voz · piensa: una luz
    recorre los trazos · listo: se estira y suelta
    ===================================================================== */
 const SIL=[[44.9,-0.6,63.5,15.6,78.4,35.2,89.3,57.3,96.9,80.8,102.1,104.9,105.8,129.4,109,153.8,112.3,178.3],[122.3,45.2,129.6,61.7,137.5,78,145.4,94.3,153,110.7,160,127.5,165.8,144.6,170.1,162.2,172.3,180.1],[46.1,50.8,33.2,60.3,17.8,65.5,4.3,74.1,0,89.4,3.1,105.2,10,119.9,18.9,133.4,28.8,146.3,39.3,158.6,50.4,170.4,62.4,181.3,75.4,191,89.4,199.1,104.3,205.6,119.8,210.2,135.8,212.8],[30.8,317.7,49.5,301.7,68.2,285.8,86.8,269.7,105,253.2,122.5,236,140.2,219,160.3,204.9,183.6,199,200.6,215.3,208.8,238.4,213.1,262.6,215.8,287,218.7,311.4,223.8,335.5,231.9,358.6,242.6,380.7,255.2,401.8,269.2,422],[68.5,239.3,60,260.4,47.9,279.8,34.9,298.5,23,318,14.6,339.2,11.5,361.7,14.6,384.2,22.9,405.4],[154.5,254.1,151.8,275.8,152.5,297.6,156.2,319.2,162.8,340,172,359.9,183.5,378.5,197.2,395.6,212.5,411.2]];
+const SILO=[[112.3,178.3,111.0,156.9,108.5,134.7,105.7,112.7,101.7,90.8,96.0,69.2,88.0,48.5,76.9,29.2,62.5,12.3,44.9,-0.6,60.0,14.2,73.6,31.4,84.0,50.6,91.7,71.1,97.2,92.3,101.3,113.8,104.7,135.5,107.8,157.2],[172.3,180.1,172.2,164.6,169.0,148.6,164.4,133.0,158.6,117.7,152.0,102.8,145.0,88.2,137.5,73.6,130.1,59.1,122.3,45.2,127.0,59.9,133.6,74.6,140.5,89.2,147.3,103.9,153.9,118.6,159.9,133.6,165.0,149.0,168.9,164.6],[135.8,212.8,121.6,209.0,107.3,204.6,93.5,198.7,80.5,191.3,68.4,182.6,57.1,172.8,46.5,162.2,36.6,151.0,27.2,139.4,18.2,127.4,10.3,114.7,4.5,100.9,2.6,86.1,8.6,72.9,21.8,66.1,35.8,60.9,46.0,50.8,33.3,58.6,18.3,63.2,4.5,70.5,-2.3,84.3,-1.3,99.9,4.0,114.7,11.8,128.3,20.9,141.1,30.7,153.3,41.2,165.0,52.3,176.1,64.3,186.2,77.2,195.1,91.1,202.5,105.7,208.1,120.9,212.0],[269.2,422.0,257.2,402.0,245.4,381.4,235.3,360.0,227.4,337.7,222.4,314.6,219.6,291.1,217.3,267.5,213.8,244.1,207.3,221.4,195.4,201.1,173.6,195.7,152.2,205.5,133.7,220.3,117.0,237.1,100.2,253.8,82.8,269.8,65.1,285.5,47.4,301.3,30.8,317.7,48.7,304.5,66.6,289.9,84.3,275.3,101.7,260.2,118.6,244.4,135.0,228.3,152.7,213.6,173.1,203.2,193.2,209.8,202.9,230.6,208.1,253.0,211.1,275.9,213.7,298.8,217.2,321.5,223.3,343.7,231.9,365.0,242.7,385.4,255.1,404.8],[22.9,405.4,17.9,388.8,14.3,371.0,14.7,352.8,18.9,335.2,26.1,318.5,35.4,302.9,45.6,287.8,55.5,272.6,63.9,256.5,68.5,239.3,60.5,255.4,50.8,271.2,40.1,286.3,29.4,301.5,19.9,317.5,12.9,334.6,9.3,352.8,9.7,371.4,14.2,389.3],[212.5,411.2,201.7,398.3,190.7,384.9,180.8,370.5,172.2,355.3,165.1,339.4,159.6,322.9,155.7,305.9,153.7,288.6,153.6,271.2,154.5,254.1,150.6,270.7,149.9,288.5,151.4,306.2,155.0,323.7,160.5,340.6,167.8,356.9,176.8,372.3,187.3,386.7,199.1,400.0]];
+const AI_NAME='Maite';   // el nombre de la asistente: se cambia solo aquí
 const Mz={mood:'calma',list:new Set(),t:0,raf:0,last:0,awake:0,kick:0,voz:0,p:{amp:1,lean:0,sway:0,dim:0,vel:1},ph:0};
 const MZ_TO={calma:{amp:1,lean:0,sway:0,dim:0,vel:1},escucha:{amp:.7,lean:-7,sway:0,dim:0,vel:1.3},piensa:{amp:.8,lean:0,sway:3.2,dim:1,vel:1.15}};
 const mzQuiet=matchMedia('(prefers-reduced-motion:reduce)');
-function mzD(P,o){const n=P.length/2,X=[],Y=[];for(let i=0;i<n;i++){let x=P[2*i],y=P[2*i+1];const w=Math.max(0,(225-y)/225),e=w*w*(3-2*Math.min(w,1));
+function mzD(P,o,z){const n=P.length/2,X=[],Y=[];for(let i=0;i<n;i++){let x=P[2*i],y=P[2*i+1];const w=Math.max(0,(225-y)/225),e=w*w*(3-2*Math.min(w,1));
     const up=o.up*w,ch=1+o.ch*e;x=150+(x-150)*ch;y-=up;const a=o.rot*w*Math.PI/180,dx=x-160,dy=y-225;X[i]=160+dx*Math.cos(a)-dy*Math.sin(a);Y[i]=225+dx*Math.sin(a)+dy*Math.cos(a)}
-  const f=v=>v.toFixed(1);let s=`M${f(X[0])} ${f(Y[0])}`;for(let i=0;i<n-1;i++){const a=Math.max(i-1,0),b=i+1,c=Math.min(i+2,n-1);s+=`C${f(X[i]+(X[b]-X[a])/6)} ${f(Y[i]+(Y[b]-Y[a])/6)} ${f(X[b]-(X[c]-X[i])/6)} ${f(Y[b]-(Y[c]-Y[i])/6)} ${f(X[b])} ${f(Y[b])}`}return s}
-const mzSvg=()=>{const L=SIL.map(P=>mzD(P,{up:0,ch:0,rot:0}));return `<svg class="mz" viewBox="-172 -96 620 620" aria-hidden="true"><g class="mz__b">${L.map(d=>`<path d="${d}"/>`).join('')}</g><g class="mz__l">${L.map(d=>`<path d="${d}" pathLength="1"/>`).join('')}</g></svg>`};
+  const f=v=>v.toFixed(1);let s=`M${f(X[0])} ${f(Y[0])}`;for(let i=0;i<(z?n:n-1);i++){const a=z?(i-1+n)%n:Math.max(i-1,0),b=(i+1)%n,c=z?(i+2)%n:Math.min(i+2,n-1);s+=`C${f(X[i]+(X[b]-X[a])/6)} ${f(Y[i]+(Y[b]-Y[a])/6)} ${f(X[b]-(X[c]-X[i])/6)} ${f(Y[b]-(Y[c]-Y[i])/6)} ${f(X[b])} ${f(Y[b])}`}return z?s+'Z':s}
+const mzSvg=()=>{const o={up:0,ch:0,rot:0},L=SIL.map(P=>mzD(P,o));return `<svg class="mz" viewBox="-172 -96 620 620" aria-hidden="true"><g class="mz__b">${SILO.map(P=>`<path d="${mzD(P,o,1)}"/>`).join('')}</g><g class="mz__l">${L.map(d=>`<path d="${d}" pathLength="1"/>`).join('')}</g></svg>`};
 function mzAdd(el){const s=el.querySelector('.mz');if(!s)return;Mz.list.add({s,b:[...s.querySelectorAll('.mz__b path')],l:[...s.querySelectorAll('.mz__l path')],g:s.querySelector('.mz__b')});mzWake()}
 function mzWake(){Mz.awake=performance.now();if(!Mz.raf&&!mzQuiet.matches&&!document.hidden){Mz.last=0;Mz.raf=requestAnimationFrame(mzTick)}}
 function mzMood(m){if(Mz.mood!==m){Mz.mood=m;Mz.ph=0}mzWake()}
@@ -2761,7 +2764,7 @@ function mzTick(now){Mz.raf=0;if(document.hidden)return;const dt=Mz.last?Math.mi
   const s=(now-Mz.kick)/1100,est=Mz.kick&&s<1?Math.sin(Math.PI*Math.pow(s,.7))*(1-s*.25):0,r=(1-Math.cos(Mz.t*Math.PI*2/4.6))/2;
   const o={up:q.amp*13*r+est*26+Mz.voz*15,ch:q.amp*.045*r+Mz.voz*.05-est*.05,rot:q.lean+q.sway*Math.sin(Mz.t*Math.PI*2/3.4)};
   for(const m of Mz.list){if(!m.s.isConnected){Mz.list.delete(m);continue}if(!m.s.getClientRects().length)continue;
-    const L=SIL.map(P=>mzD(P,o));m.b.forEach((e,i)=>e.setAttribute('d',L[i]));m.g.style.opacity=(1-.58*q.dim).toFixed(3);
+    const L=SIL.map(P=>mzD(P,o));m.b.forEach((e,i)=>e.setAttribute('d',mzD(SILO[i],o,1)));m.g.style.opacity=(1-.45*q.dim).toFixed(3);
     m.l.forEach((e,i)=>{if(q.dim<.02){e.style.opacity=0;return}const c=(Mz.ph/2.1-[0,.1,.05,.24,.42,.42][i]+4)%1,u=c/.52;if(u>=1){e.style.opacity=0;return}
       e.setAttribute('d',L[i]);const v=u*1.5-.5,a=Math.max(0,v),z=Math.min(1,v+.5);e.setAttribute('stroke-dasharray',`${Math.max(.001,z-a).toFixed(3)} 3`);e.setAttribute('stroke-dashoffset',(-a).toFixed(3));e.style.opacity=(q.dim*Math.min(1,u*5,(1-u)*5)).toFixed(3)})}
   if(calm&&q.amp<.01){Mz.last=0;return}
@@ -2770,14 +2773,14 @@ document.addEventListener('visibilitychange',mzWake);addEventListener('pointerdo
 /* cómo está ahora, y la frase que lo dice */
 function aiMood(){const m=OS.busy?'piensa':voice?'escucha':'calma';mzMood(m);const h=$('ai-st');if(h){const t={piensa:'Déjame ver…',escucha:'Te escucho',calma:sample?'Dime, yo te ayudo':'Todavía no estoy activa'}[m];if(h.textContent!==t)h.textContent=t}}
 function openAI(){const A=$('ai');A.hidden=false;$('more').hidden=true;
-  A.innerHTML=`<div class="ai__p" role="dialog" aria-label="Asistente"><div class="ai__h" id="ai-h"><span class="ai__a">${mzSvg()}</span><div><h2>Asistente</h2><p id="ai-st" role="status"></p></div>${AP_X}</div><div class="ai__l" id="ai-l" aria-live="polite"></div>
+  A.innerHTML=`<div class="ai__p" role="dialog" aria-label="${AI_NAME}"><div class="ai__h" id="ai-h"><span class="ai__a">${mzSvg()}</span><div><h2>${AI_NAME}</h2><p id="ai-st" role="status"></p></div>${AP_X}</div><div class="ai__l" id="ai-l" aria-live="polite"></div>
     <form class="ai__f" id="ai-f"><textarea id="ai-t" rows="1" placeholder="Escribe o habla" aria-label="Escribe o habla"></textarea><button type="submit" id="ai-b"></button></form></div>`;
   const ta=$('ai-t'),b=$('ai-b');
   const sync=()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,150)+'px';const m=!ta.value.trim();b.innerHTML=`<svg viewBox="0 0 24 24">${m?MIC:SEND}</svg>`;b.setAttribute('aria-label',m?'Hablar':'Enviar')};
   ta._sync=sync;ta.oninput=sync;ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('ai-f').requestSubmit()}};
   $('ai-f').onsubmit=e=>{e.preventDefault();const v=ta.value.trim();if(voice){voice.stop();return}if(!v){listen();return}ta.value='';sync();ask(v)};
   sync();mzAdd($('ai-h'));aiLog()}
-$('fab').innerHTML=mzSvg();mzAdd($('fab'));
+$('fab').innerHTML=mzSvg();$('fab').setAttribute('aria-label',AI_NAME+', tu asistente');mzAdd($('fab'));
 $('fab').onclick=()=>openAI();
 $('ai').addEventListener('click',async e=>{
   if(e.target===$('ai')||e.target.closest('[data-close]')){closeAI();return}
