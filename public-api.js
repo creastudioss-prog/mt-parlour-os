@@ -153,6 +153,14 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
     return 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="120"><rect width="480" height="120" fill="#fff"/><text x="24" y="78" font-family="Brush Script MT, Segoe Script, cursive" font-size="44" fill="#1F2D24">${n}</text></svg>`);
   }
 
+  // qué se le pregunta hoy: antes de su cita (el mismo día) o después (hasta dos días)
+  function feelAsk(b) {
+    if (!['confirmed', 'done', 'paid'].includes(b.status)) return null;
+    const h = hoursUntil(b), end = -(b.dur || 60) / 60;
+    if (b.date === ymdNY() && h > -0.25) return b.feelIn ? null : 'antes';
+    if (h <= end + .1 && h > -50 + end) return b.feelOut ? null : 'después';
+    return null;
+  }
   function profile(id, c) {
     const t0 = ymdNY(), S = settings();
     const all = Object.entries(col('bookings')).filter(([, b]) => b.clientId === id).map(([bid, b]) => ({ bid, ...b })).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
@@ -168,11 +176,11 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
       needsConsent: cat.needsConsent(b.serviceId), consentSigned: !!b.consentId || consents.some(x => x.bookingId === b.bid)
     }));
     const visits = all.filter(b => ['done', 'paid'].includes(b.status));
-    const history = visits.slice().reverse().map(b => ({ serviceId: b.serviceId, serviceName: label(cat.SVC[b.serviceId]) || b.serviceName, category: b.category, date: b.date }));
+    const history = visits.slice().reverse().map(b => ({ id: b.bid, note: b.clientNote || '', feelIn: b.feelIn || 0, feelOut: b.feelOut || 0, serviceId: b.serviceId, serviceName: label(cat.SVC[b.serviceId]) || b.serviceName, category: b.category, date: b.date }));
     const last = visits[visits.length - 1];
     let rebook = null;
     if (last && !live.length && cat.SVC[last.serviceId] && !cat.SVC[last.serviceId].off && cat.SVC[last.serviceId].web) { const days = cat.REBOOK_DAYS[last.category] || 30; rebook = { serviceId: last.serviceId, serviceName: label(cat.SVC[last.serviceId]) || last.serviceName, due: addDays(last.date, days) }; }
-    const photos = Object.values(col('photos')).filter(p => p.clientId === id && p.shared).map(p => ({ src: p.data, kind: p.kind, date: (p.at || p.createdAt || '').slice(0, 10) }));
+    const photos = Object.entries(col('photos')).map(([pid, p]) => ({ pid, ...p })).filter(p => p.clientId === id && p.shared).sort((a, b) => String(a.at || '').localeCompare(String(b.at || ''))).map(p => ({ src: p.data.startsWith('data:image/svg') ? p.data : `/api/c/${c.portalToken}/photo/${p.pid}`, bookingId: p.bookingId || '', kind: p.kind, date: (p.at || p.createdAt || '').slice(0, 10) }));
     const pkgs = Object.values(col('cpackages')).filter(p => p.clientId === id && p.used < p.sessions).map(p => ({ name: p.name, used: p.used, sessions: p.sessions }));
     const mb = Object.values(col('memberships')).find(m => m.clientId === id && m.status === 'activa');
     const careCat = last && last.category;
@@ -182,6 +190,8 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
       upcoming, history, rebook, photos, packages: pkgs,
       membership: mb ? { name: 'Membresía Parlour', perks: '1 Facial de Rostro al mes y 10% en productos', perksEn: '1 signature facial a month and 10% off products', usedThisMonth: mb.lastUsedMonth === t0.slice(0, 7) } : null,
       note: c.sharedNote || '',
+      plan: c.plan && c.plan.goal ? { goal: c.plan.goal, total: +c.plan.total || 0, done: visits.filter(b => b.date >= (c.plan.from || '')).length } : null,
+      ask: (b => b ? { id: b.bid, when: feelAsk(b), serviceId: b.serviceId, serviceName: b.serviceName } : null)(all.find(b => feelAsk(b))),
       aftercare: careCat && AFTERCARE[careCat] ? { serviceId: last.serviceId, itemsEn: AFTERCARE_EN[careCat], service: label(cat.SVC[last.serviceId]) || last.serviceName, date: last.date, items: AFTERCARE[careCat] } : null,
       policy: { refundHours: S.refundHours || 24, deposit: depositOn() ? +S.deposit : 0, zelle: zelle() },
       whatsapp: '13474795229'
@@ -278,12 +288,17 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
         deposit: dep ? { ...depositPublic(booking), key: booking.releaseKey } : null });
     }
 
-    m = p.match(/^\/api\/c\/([A-Za-z0-9_-]{20,})(\/[a-z]+)?$/);
+    m = p.match(/^\/api\/c\/([A-Za-z0-9_-]{20,})(\/[a-z]+)?(?:\/([A-Za-z0-9_-]{1,40}))?$/);
     if (m) {
       if (limited(req, 'portal', 120, 10)) return send(res, 429, { error: 'Demasiadas solicitudes.' });
       const who = clientByToken(m[1]); if (!who) return send(res, 404, { error: 'Este enlace no es válido. Pídele uno nuevo a María por WhatsApp.' });
       const { id, c } = who, action = m[2] || '';
       if (!action && req.method === 'GET') return send(res, 200, profile(id, c));
+      if (action === '/photo' && req.method === 'GET') {   // sus fotos van aparte: la app abre rápido y el teléfono las guarda
+        const ph = col('photos')[m[3]], d = ph && ph.clientId === id && ph.shared && /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(ph.data || '');
+        if (!d) return send(res, 404, { error: 'not_found' });
+        res.writeHead(200, { 'content-type': d[1], 'cache-control': 'private, max-age=31536000, immutable', 'x-content-type-options': 'nosniff' }); return res.end(Buffer.from(d[2], 'base64'));
+      }
       if (req.method !== 'POST') return send(res, 405, { error: 'method' });
       let body; try { body = JSON.parse(await readBody(req, 20000)); } catch { return send(res, 400, { error: 'bad_request' }); }
       const bk = body.bookingId && col('bookings')[body.bookingId];
@@ -301,6 +316,12 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
         if (hoursUntil(bk) < (settings().refundHours || 24)) return send(res, 409, { error: `Faltan menos de ${settings().refundHours || 24} horas. Para cambiarla, escríbele a María por WhatsApp.` });
         if (!isDate(body.date) || !isHM(body.start) || !slots(body.date, bk.dur, body.bookingId).includes(body.start)) return send(res, 409, { error: 'Ese horario no está libre.' });
         bk.rescheduledFrom = `${bk.date} ${bk.start}`; bk.date = body.date; bk.start = body.start; bk.confirmSentAt = null; skipReminders(body.bookingId); addReminders(body.bookingId, bk); commit(); notify('rescheduled', c, bk);
+        return send(res, 200, profile(id, c));
+      }
+      if (action === '/feel') {   // cómo llega y cómo se va, del 1 (con un nudo) al 5 (en calma)
+        const q = mine && feelAsk(bk), v = Math.round(+body.v);
+        if (!q || q !== body.when || !(v >= 1 && v <= 5)) return send(res, 409, { error: 'Eso ya no se puede contestar.' });
+        bk[q === 'antes' ? 'feelIn' : 'feelOut'] = v; commit();
         return send(res, 200, profile(id, c));
       }
       if (action === '/slots') {
