@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="es" data-tono="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1F2D24"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icons/icon-192.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MT Parlour"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.h-dep{background:var(--rosa,#D4A5A0);color:#1A1A1A;border-radius:4px;padding:24px 24px 20px;margin-bottom:16px}
@@ -37,13 +37,13 @@
   --sans:'Synonym',system-ui,-apple-system,'Segoe UI',sans-serif;
   color-scheme:light;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+@media (prefers-color-scheme:dark){:root:not([data-tono="light"]){
   --cream:#141C17; --oat:#1D2821; --paper:#1F2A23;
   --euca:#D9CDB8; --euca-2:#EDE4D3; --copper:#D4A5A0; --copper-ink:#D4A5A0; --rosa:#D4A5A0;
   --ink:#EDE7DC; --muted:#A9AEA3; --line:rgba(237,231,220,.13); --line-2:rgba(237,231,220,.3);
   --ok:#9CC7A8; --ok-bg:#22362A; --warn:#E3B76A; --warn-bg:#3A2F1C; --bad:#E79A8B; --bad-bg:#3D231F; --info-bg:#2A332C;
   --on-euca:#141C17; --ig:#E78AB3; --fb:#8FA9E3; color-scheme:dark}}
-:root[data-theme="dark"]{
+:root[data-tono="dark"]{
   --cream:#141C17; --oat:#1D2821; --paper:#1F2A23;
   --euca:#D9CDB8; --euca-2:#EDE4D3; --copper:#D4A5A0; --copper-ink:#D4A5A0; --rosa:#D4A5A0;
   --ink:#EDE7DC; --muted:#A9AEA3; --line:rgba(237,231,220,.13); --line-2:rgba(237,231,220,.3);
@@ -356,12 +356,12 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}
   --cal-free:#EFE4D2;--cal-free-ink:#1F2D24}
 .hero,.nav{--cta:#F4EFE6;--cta-2:#FFFFFF;--on-cta:#1F2D24}
 .hero em,.hero i{color:inherit}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--nav-bg:#0E1511;--nav-fg:#EDE7DC;--nav-mut:rgba(237,231,220,.6);--nav-hi:rgba(237,231,220,.08);
-  --cta:#C99D7B;--cta-2:#D9B08F;--on-cta:#141C17;--cta-soft:#3A2D23;--hero:#0E1511;--on-hero:#EDE7DC;--hero-mut:rgba(237,231,220,.7);
-  --c-fac:#D3A47F;--c-mas:#86BC97;--c-wax:#E59AB0;--c-hifu:#B6A3D6;--c-con:#C4C09A;--c-blk:#6F716B;--cal-free:#3A2D23;--cal-free-ink:#E2BC9C}}
-:root[data-theme="dark"]{--nav-bg:#0E1511;--nav-fg:#EDE7DC;--nav-mut:rgba(237,231,220,.6);--nav-hi:rgba(237,231,220,.08);
-  --cta:#C99D7B;--cta-2:#D9B08F;--on-cta:#141C17;--cta-soft:#3A2D23;--hero:#0E1511;--on-hero:#EDE7DC;--hero-mut:rgba(237,231,220,.7);
-  --c-fac:#D3A47F;--c-mas:#86BC97;--c-wax:#E59AB0;--c-hifu:#B6A3D6;--c-con:#C4C09A;--c-blk:#6F716B;--cal-free:#3A2D23;--cal-free-ink:#E2BC9C}
+@media (prefers-color-scheme:dark){:root:not([data-tono="light"]){--nav-bg:#0E1511;--nav-fg:#EDE7DC;--nav-mut:rgba(237,231,220,.6);--nav-hi:rgba(237,231,220,.08);
+  --cta:#F4EFE6;--cta-2:#FFFFFF;--on-cta:#1F2D24;--cta-soft:#2A3830;--hero:#0E1511;--on-hero:#EDE7DC;--hero-mut:rgba(237,231,220,.7);
+  --c-fac:#D4A5A0;--c-mas:#86BC97;--c-wax:#E59AB0;--c-hifu:#B6A3D6;--c-con:#C4C09A;--c-blk:#6F716B;--cal-free:#2A3830;--cal-free-ink:#F4EFE6}}
+:root[data-tono="dark"]{--nav-bg:#0E1511;--nav-fg:#EDE7DC;--nav-mut:rgba(237,231,220,.6);--nav-hi:rgba(237,231,220,.08);
+  --cta:#F4EFE6;--cta-2:#FFFFFF;--on-cta:#1F2D24;--cta-soft:#2A3830;--hero:#0E1511;--on-hero:#EDE7DC;--hero-mut:rgba(237,231,220,.7);
+  --c-fac:#D4A5A0;--c-mas:#86BC97;--c-wax:#E59AB0;--c-hifu:#B6A3D6;--c-con:#C4C09A;--c-blk:#6F716B;--cal-free:#2A3830;--cal-free-ink:#F4EFE6}
 
 /* Botones: cobre = acción principal; eucalipto = secundaria fuerte */
 .btn{border-radius:12px;transition:background .15s,border-color .15s,transform .1s}
@@ -610,7 +610,7 @@ body{background:var(--cream)}
 .h-empty{font-size:14px;color:var(--muted);margin:0}
 /* colores por servicio (citas en Hoy y en la Agenda) */
 [data-c=fac]{background:var(--rosa)!important;color:#1A1A1A!important;box-shadow:none!important}
-[data-c=mas]{background:var(--avena-2)!important;color:var(--euca)!important;box-shadow:none!important}
+[data-c=mas]{background:var(--avena-2)!important;color:#1F2D24!important;box-shadow:none!important}
 [data-c=wax]{background:var(--cream)!important;color:var(--euca)!important;box-shadow:inset 0 0 0 1px rgba(31,45,36,.35)!important}
 [data-c=hifu]{background:#1F2D24!important;color:#F4EFE6!important;box-shadow:none!important}
 [data-c=con]{background:transparent!important;color:var(--euca)!important;box-shadow:inset 0 0 0 1px rgba(31,45,36,.35)!important}
@@ -662,7 +662,7 @@ a.btn--pri{color:var(--on-cta)}
 }
 
 /* agenda y reservas con el mismo lenguaje que Hoy */
-:root,:root[data-theme="light"]{--paper:#EFE4D2;--c-fac:#D4A5A0;--c-mas:#D3BE9C;--c-wax:#F4EFE6;--c-hifu:#1F2D24;--c-con:transparent;--cal-free:#E6D6BE}
+:root,:root[data-tono="light"]{--paper:#EFE4D2;--c-fac:#D4A5A0;--c-mas:#D3BE9C;--c-wax:#F4EFE6;--c-hifu:#1F2D24;--c-con:transparent;--cal-free:#E6D6BE}
 .panel,.mcal,.cal,.wk,.legend,.agside>*{border:0!important;border-radius:4px!important}
 .rnd{border-radius:3px!important}
 .ag__title{font-family:var(--display);font-weight:300;font-variation-settings:"SOFT" 100;font-size:22px}
@@ -2870,7 +2870,7 @@ function showLock(){const h=lsGet('mt-pin','');if(!h)return;const L=$('lock');
 /* =====================================================================
    ARRANQUE
    ===================================================================== */
-function applyTheme(){const t=lsGet('mt-theme','light');if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t)}
+function applyTheme(){const t=lsGet('mt-theme','light');if(t==='auto')document.documentElement.removeAttribute('data-tono');else document.documentElement.setAttribute('data-tono',t)}
 applyTheme();
 (function(){function k(){const w=innerWidth,h=innerHeight,v=w>=1100?Math.max(.8,Math.min(1.9,Math.min(w/1440,h/900))):1;document.documentElement.style.setProperty('--k',v);const o=document.getElementById('os');if(o)o.style.zoom=v}addEventListener('resize',k);k()})();
 let MODE='os';
