@@ -336,8 +336,6 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}
 .tiprow button[aria-pressed="true"]{border-color:var(--euca,#1F2D24);color:#F4EFE6;background:var(--euca,#1F2D24)}
 .ln{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}
 .ln.tot{border-top:1px solid var(--line);padding-top:8px;font-weight:600}
-.chanrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--line);font-size:14px}
-.chanrow:last-child{border-bottom:0}
 .src-tag{font-size:11px;color:var(--copper-ink);border:1px solid var(--copper);border-radius:4px;padding:0 6px}
 .mini{font-size:12px;color:var(--muted)}
 
@@ -1072,10 +1070,10 @@ const OPEN=10*60, CLOSE=18*60, STEP=30, HOLD_MIN=45;
 /* Horario por día (0=domingo). Lo usa también el servidor para la reserva pública. */
 const HOURS={0:[10*60,14*60],1:[10*60,18*60],2:[10*60,18*60],3:[10*60,18*60],4:[10*60,18*60],5:[10*60,18*60],6:[10*60,18*60]};
 /* Días cerrados: María los cambia en Ajustes. Mientras no toque nada, miércoles y sábado. */
-const BASE_HOURS={...HOURS},CLOSED=[3,6];
-function applyHours(c){const x=Array.isArray(c)?c:CLOSED;for(const d in BASE_HOURS)HOURS[d]=x.includes(+d)?null:BASE_HOURS[d]}
+const BASE_HOURS={...HOURS},CLOSED=[3,6],DAYH={...HOURS};
+function applyHours(c,h){const x=Array.isArray(c)?c:CLOSED;for(const d in BASE_HOURS){const v=h&&h[d];DAYH[d]=Array.isArray(v)&&v[0]>=0&&v[1]>v[0]&&v[1]<=1440?[+v[0],+v[1]]:BASE_HOURS[d];HOURS[d]=x.includes(+d)?null:DAYH[d]}}
 applyHours();
-const hoursTxt=()=>{const N=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],h=m=>(m/60%12||12)+(m<720?'am':'pm'),g=[];for(const d of [1,2,3,4,5,6,0]){const H=HOURS[d];if(!H)continue;const k='de '+h(H[0])+' a '+h(H[1]),l=g.find(x=>x[0]===k);l?l[1].push(N[d]):g.push([k,[N[d]]])}return g.map(([k,l])=>l.join(', ').replace(/, ([^,]*)$/,' y $1')+' '+k).join('; ')};
+const hoursTxt=()=>{const N=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],h=m=>(Math.floor(m/60)%12||12)+(m%60?':'+String(m%60).padStart(2,'0'):'')+(m<720?'am':'pm'),g=[];for(const d of [1,2,3,4,5,6,0]){const H=HOURS[d];if(!H)continue;const k='de '+h(H[0])+' a '+h(H[1]),l=g.find(x=>x[0]===k);l?l[1].push(N[d]):g.push([k,[N[d]]])}return g.map(([k,l])=>l.join(', ').replace(/, ([^,]*)$/,' y $1')+' '+k).join('; ')};
 const CATS=['Faciales','Masajes','Wax · Mujeres','Wax · Hombres','HIFU'];
 const S=(id,cat,name,dur,price)=>({id,cat,name,dur,price});
 const SERVICES=[
@@ -1169,11 +1167,11 @@ const CONFIRM_EN='Hi {nombre}, this is María Teresa from MT Aesthetics. Your ap
 const DEFAULT_SETTINGS={reviewUrl:'https://search.google.com/local/writereview?placeid=ChIJUzkguOrzwokRh0SGtDE5ZWs',confirmEs:CONFIRM_ES,confirmEn:CONFIRM_EN,address:'171 W 230th St, Suite 107, Bronx, NY 10463',deposit:25,depositOn:true,zelleName:'María Teresa',zellePhone:'(347) 479-5229',monthlyGoal:6000,taxRate:0.08875,fullPayAfterNoShows:2,refundHours:24,
   referral:{giver:15,receiver:10},staff:[{id:'mt',name:'María Teresa',commission:0,role:'Dueña'}],
   channels:{email:'simulado',sms:'pendiente A2P',whatsapp:'en espera',pana:'simulado',meta:'simulado',google:'simulado',zelle:'activo',quickbooks:'pendiente'},
-  templates:[{t:'Precios',m:'¡Hola! El facial de rostro está en $120. Cada servicio se confirma en tu consulta de piel. Reserva aquí: mtaesthetics.org'},
-    {t:'Horario',m:'Atendemos '+hoursTxt()+', solo con cita. Una clienta a la vez. Reserva en mtaesthetics.org'},
+  templates:[{t:'Precios',m:'¡Hola! El facial de rostro está en {facial}. Cada servicio se confirma en tu consulta de piel. Reserva aquí: mtaesthetics.org'},
+    {t:'Horario',m:'Atendemos {horario}, solo con cita. Una clienta a la vez. Reserva en mtaesthetics.org'},
     {t:'Ubicación',m:'Estamos en New York. Te enviamos la dirección exacta al confirmar tu cita.'},
     {t:'Gracias',m:'¡Gracias por tus palabras! Nos alegra muchísimo. Te esperamos pronto en el parlour 🤍'}],
-  autoBrief:false};
+  };
 
 /* =====================================================================
    UTILIDADES
@@ -1236,6 +1234,7 @@ function syncMem(col){D[col]=[...mem[col]].map(([id,d])=>({id,...d}));scheduleRe
 let rq=false; function scheduleRender(){ if(rq) return; rq=true; requestAnimationFrame(()=>{rq=false;render()}) }
 const byId=(col,id)=>D[col].find(x=>x.id===id);
 const SET=()=>{const s=byId('settings','main')||{};return {...DEFAULT_SETTINGS,...s,channels:{...DEFAULT_SETTINGS.channels,...(s.channels||{})},referral:{...DEFAULT_SETTINGS.referral,...(s.referral||{})}}};
+const tplText=m=>String(m||'').replace(/\{horario\}/g,()=>hoursTxt()).replace(/\{facial\}/g,()=>money(SVC['facial-regular']?.price||0));
 async function saveSettings(patch){const cur=byId('settings','main');if(cur)await store.patch('settings','main',patch);else await store.put('settings','main',{...patch})}
 
 /* ----- Agenda ----- */
@@ -1512,7 +1511,7 @@ function openMore(){const bd=badges();const m=$('more');
   m.hidden=false;m.onclick=e=>{const b=e.target.closest('[data-mod]');if(b){OS.venTab=OS.finTab='';go(b.dataset.mod)}else if(e.target===m||e.target.closest('[data-close]'))m.hidden=true}}
 const RENDER={};
 function render(){
-  applyHours(byId('settings','main')?.closedDays);applyCatalog(byId('settings','main')?.services);PKGS.forEach(p=>{p.base??=p.price;p.price=+SET().pkPrices?.[p.id]||p.base});MEMB.base??=MEMB.price;MEMB.price=+SET().pkPrices?.memb||MEMB.base;
+  applyHours(byId('settings','main')?.closedDays,byId('settings','main')?.hours);applyCatalog(byId('settings','main')?.services);PKGS.forEach(p=>{p.base??=p.price;p.price=+SET().pkPrices?.[p.id]||p.base});MEMB.base??=MEMB.price;MEMB.price=+SET().pkPrices?.memb||MEMB.base;
   if(MODE==='web'){ if(C.step!==3&&!C.wl) renderWeb(); return }
   renderNav();
   const ae=document.activeElement; if(ae&&$('main').contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)){ OS._dirty=true; return }
@@ -1898,7 +1897,7 @@ RENDER.agenda=()=>{
   const wait=wl?`<p class="g__end"><button class="ap__k" data-goto="ventas" data-ventab="espera">${wl} en lista de espera</button></p>`:'';
   if(v==='dia')return `<section class="g">${head}${OS.agCal?`<div class="g__narrow">${agMonth()}</div>`:''}<div class="g__2"><div>${OS.agCal?`<div class="g__wide">${strip}</div>`:strip}${agDay(OS.day)}${wait}</div><div class="g__wide">${agMonth()}</div></div></section>`;
   // semana: en celular, un renglón por día; en pantalla grande, columnas que miden lo que dura el día
-  const O=Math.min(...days.map(k=>(HOURS[parseYmd(k).getDay()]||[OPEN])[0])),E=CLOSE,HP=62,y=m=>(m-O)/60*HP;
+  const O=Math.min(...days.map(k=>(HOURS[parseYmd(k).getDay()]||[OPEN])[0])),E=Math.max(...days.map(k=>(HOURS[parseYmd(k).getDay()]||[0,CLOSE])[1])),HP=62,y=m=>(m-O)/60*HP;
   const rows=`<div class="g__ws g__narrow">${days.map(k=>{const d=parseYmd(k),A=dayAppts(k);return `<button class="${A.length?'':'no'}" data-dayview="${k}"><span>${DOW[d.getDay()]}<b>${d.getDate()}</b></span><div>${A.length?A.map(b=>`<p><span>${hm12(toMin(b.start))}</span>${esc(b.client?.name)}</p>`).join(''):k<t?'Sin citas':'Libre'}</div></button>`}).join('')}</div>`;
   const hrs=[];for(let h=O;h<=E;h+=120)hrs.push(`<span style="top:${y(h)}px">${h/60>12?h/60-12+' pm':h===720?'12 pm':h/60+' am'}</span>`);
   const grid=`<div class="g__gr g__wide"><div></div>${days.map(k=>{const d=parseYmd(k);return `<button class="g__gd ${k===t?'t':''}" data-dayview="${k}">${DAYN[d.getDay()]}<b>${d.getDate()}</b></button>`}).join('')}
@@ -2426,7 +2425,7 @@ function openSoc(id){const s=byId('social',id);if(!s)return;const done=s.status!
   on('so-no',async()=>{await store.patch('social',s.id,{status:'ignored'});$('dlg').hidden=true;toast('Listo, ya no sale en la lista')});
   on('so-tp',()=>{$('so-tl').hidden=!$('so-tl').hidden});on('so-cl',async()=>{if(!s.author&&!s.authorName){await store.patch('social',s.id,{draft:ta.value});return openNewClient()}const nm=socName(s),cid=await upsertClient({name:nm,ig:s.author?'@'+s.author:'',source:net,notes:`Escribió en ${net}: “${s.text}”`});await store.patch('social',s.id,{clientId:cid,draft:ta.value});toast('Ya está en Clientas');openSoc(id)});
   on('so-ai',async()=>{const b=$('so-ai'),old=ta.value;b.disabled=true;b.textContent='Escribiendo…';try{const r=await socSuggest(s);if($('so-t')!==ta)return;if(r){ta.value=r;grow();$('so-e').hidden=true;store.patch('social',s.id,{draft:r})}}catch(e){toast(aiErr(e))}finally{if($('so-ai')===b){b.disabled=false;b.textContent=ta.value&&ta.value!==old?'Escribe otra':'Escríbelo por mí'}}});
-  $('dlg').querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{ta.value=T[+b.dataset.tp].m;$('so-e').hidden=true;$('so-tl').hidden=true;grow();store.patch('social',s.id,{draft:ta.value})});
+  $('dlg').querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{ta.value=tplText(T[+b.dataset.tp].m);$('so-e').hidden=true;$('so-tl').hidden=true;grow();store.patch('social',s.id,{draft:ta.value})});
   on('so-go',e=>{const r=ta.value.trim();if(!r){e.preventDefault();$('so-e').textContent='Escribe primero tu respuesta.';$('so-e').hidden=false;ta.focus();return}
     navigator.clipboard?.writeText(r).then(()=>toast(`Copiada. Pégala en ${net}`),()=>toast('No se pudo copiar. Vuelve y cópiala de aquí.'));
     setTimeout(()=>openSocSent(id,r),500)})}
@@ -2789,46 +2788,78 @@ async function brief(auto){
 }
 function maybeAutoBrief(){if(SET().autoBrief&&sample&&!OS.briefText&&lsGet('mt-brief-day','')!==today()){brief(true)}}
 /* =====================================================================
-   AJUSTES
+   AJUSTES: cuatro pestañas de renglones. Cada renglón dice cómo está hoy
+   y abre una ventana con una sola cosa.
    ===================================================================== */
-RENDER.ajustes=()=>{const st=SET();const own=isOwnerView();const pinOn=!!lsGet('mt-pin','');
-  const chan=[['email','Email (recordatorios, ofertas, recibos)'],['sms','SMS (Twilio)'],['whatsapp','WhatsApp Business'],['pana','Pana · recepcionista de voz'],['meta','Instagram y Facebook (API de Meta)'],['google','Google Business Profile (reseñas)'],['zelle','Zelle (depósitos y cobros)'],['quickbooks','QuickBooks / Wave (contabilidad)']];
-  const cls=v=>v==='simulado'?'c-info':v==='conectado'?'c-ok':'c-warn';
-  return `<div class="mhead"><div><span class="eyebrow">Configuración</span><h1>Ajustes</h1></div></div>
-  <div class="grid2"><div class="stack">
-    <div class="panel"><div class="panel__h"><h3>Apariencia</h3></div><div class="panel__b">
-      <div class="field"><label for="st-theme">Colores</label><select class="inp" id="st-theme">${[['light','Claro (fondo crema)'],['dark','Oscuro'],['auto','Automático (según el celular)']].map(([v,l])=>`<option value="${v}" ${v===lsGet('mt-theme','light')?'selected':''}>${l}</option>`).join('')}</select><span class="mini">Se guarda en este dispositivo.</span></div></div></div>
-    <div class="panel"><div class="panel__h"><h3>Acceso y privacidad</h3></div><div class="panel__b">
-      <div class="field"><label for="st-role">Ver como</label><select class="inp" id="st-role">${['Dueña','Asistente'].map(r=>`<option ${r===OS.role?'selected':''}>${r}</option>`).join('')}</select><span class="mini">La vista de Asistente esconde Finanzas, montos y precios de compra. En la versión real cada persona tiene su propio usuario.</span></div>
-      <div class="ln"><span>Bloqueo con PIN en este dispositivo</span><button class="btn btn--sm" data-x="pin">${pinOn?'Quitar PIN':'Poner PIN'}</button></div>
-      <p class="mini">Este link es privado: solo lo abre quien tú invites desde Compartir. Las fotos, firmas y datos de salud se guardan en la base de datos privada del programa. Haz un respaldo de vez en cuando.</p>
-      <div class="acts"><button class="btn" data-x="export">Exportar respaldo o movimientos</button>${window.MT_HOSTED?'<a class="btn" href="/logout">Cerrar sesión</a>':''}${own?'<button class="btn btn--ghost btn--danger" data-x="wipe">Borrar datos de ejemplo</button>':''}</div></div></div>
-    ${own?`<div class="panel"><div class="panel__h"><h3>Reglas del negocio</h3></div><div class="panel__b"><form id="rules" class="form">
-      <div class="row2"><div class="field"><label for="st-dep">Depósito por cita</label><input class="inp num" id="st-dep" type="number" min="0" value="${st.deposit}"></div><div class="field"><label for="st-goal">Meta mensual</label><input class="inp num" id="st-goal" type="number" min="0" value="${st.monthlyGoal}"></div></div>
-      <div class="row2"><div class="field"><label for="st-zp">Número o correo de Zelle</label><input class="inp" id="st-zp" value="${esc(st.zellePhone||'')}" placeholder="(347) 479-5229"><span class="mini">Es el que ven tus clientas al mandar el depósito.</span></div><div class="field"><label for="st-zn">Nombre que aparece en Zelle</label><input class="inp" id="st-zn" value="${esc(st.zelleName||'')}" placeholder="María Teresa"></div></div>
-      <label class="chk"><input type="checkbox" id="st-depon" ${depOn()?'checked':''}> Pedir el depósito por Zelle antes de confirmar la cita</label>
-      <div class="row2"><div class="field"><label for="st-ref">Devolver depósito si cancela con (horas)</label><input class="inp num" id="st-ref" type="number" min="0" value="${st.refundHours}"></div><div class="field"><label for="st-ns">Pago completo después de (faltas)</label><input class="inp num" id="st-ns" type="number" min="1" value="${st.fullPayAfterNoShows}"></div></div>
-      <div class="row3"><div class="field"><label for="st-rg">Crédito a quien refiere</label><input class="inp num" id="st-rg" type="number" min="0" value="${st.referral.giver}"></div><div class="field"><label for="st-rr">Descuento a la referida</label><input class="inp num" id="st-rr" type="number" min="0" value="${st.referral.receiver}"></div><div class="field"><label for="st-tax">Sales tax %</label><input class="inp num" id="st-tax" type="number" step="0.001" value="${r2(st.taxRate*100*1000)/1000}"></div></div>
-      <label class="chk"><input type="checkbox" id="st-auto" ${st.autoBrief?'checked':''}> Preparar el resumen AI automáticamente al abrir (una vez al día)</label>
-      <button class="btn btn--pri" type="submit">Guardar reglas</button></form></div></div>
-    <div class="panel"><div class="panel__h"><h3>Equipo y comisiones</h3><button class="btn btn--sm" data-x="staff">+ Persona</button></div><div class="rows">${st.staff.map(s=>`<div class="ln"><span><b>${esc(s.name)}</b> · ${esc(s.role||'')}</span><span class="num">${s.commission}% comisión${s.id!=='mt'?` <button class="btn btn--sm btn--ghost" data-delstaff="${s.id}" aria-label="Quitar">×</button>`:''}</span></div>`).join('')}</div></div>`:''}
-  </div><div class="stack">
-    <div class="panel"><div class="panel__h"><h3>Conexiones</h3></div>${chan.map(([k,l])=>`<div class="chanrow"><span>${l}</span><span class="chip ${cls(st.channels[k])}">${esc(st.channels[k])}</span></div>`).join('')}
-      <div class="panel__b"><p class="mini">“Simulado” funciona dentro del programa con datos de ejemplo. Para conectarlas de verdad hace falta la versión con servidor propio (cuentas de Meta, Google y Twilio a nombre de MT). Zelle y las reservas en línea ya están funcionando de verdad.</p></div></div>
-    <div class="panel"><div class="panel__h"><h3>Días que abres</h3></div><div class="panel__b"><p class="mini" style="margin-bottom:12px">Toca un día para abrirlo o cerrarlo. La página de reservas cambia al momento.</p><div class="c__p" style="grid-template-columns:repeat(auto-fit,minmax(74px,1fr))">${[1,2,3,4,5,6,0].map(d=>`<button type="button" data-openday="${d}" aria-pressed="${!!HOURS[d]}">${DOW[d]}</button>`).join('')}</div></div></div>
-    <div class="panel"><div class="panel__h"><h3>Mensaje de confirmación</h3></div><div class="panel__b"><form id="msgform" class="form">
-      <div class="field"><label for="st-adr">Dirección</label><input class="inp" id="st-adr" value="${esc(st.address)}"></div>
-      <div class="field"><label for="st-ces">En español</label><textarea class="inp" id="st-ces" rows="9">${esc(st.confirmEs)}</textarea></div>
-      <div class="field"><label for="st-cen">En inglés</label><textarea class="inp" id="st-cen" rows="9">${esc(st.confirmEn)}</textarea></div>
-      <div class="field"><label for="st-rev">Enlace para pedir reseñas en Google</label><input class="inp" id="st-rev" value="${esc(st.reviewUrl||'')}" placeholder="Lo da tu perfil de Google Business"></div>
-      <p class="mini">Lo que va entre llaves se llena solo: {nombre}, {servicio}, {dia}, {hora}, {direccion}, {cambios} y {enlace}. Si borras un cuadro completo, vuelve el mensaje original.</p>
-      <button class="btn btn--pri" type="submit">Guardar mensaje</button></form></div></div>
-    <div class="panel"><div class="panel__h"><h3>Respuestas guardadas</h3><button class="btn btn--sm" data-x="tpl">+ Respuesta</button></div><div class="rows">${st.templates.map((x,i)=>`<div style="display:grid;gap:4px"><div class="ln"><b>${esc(x.t)}</b><button class="btn btn--sm btn--ghost" data-deltpl="${i}" aria-label="Borrar">×</button></div><span class="small muted">${esc(x.m)}</span></div>`).join('')}</div></div>
-    <div class="panel"><div class="panel__h"><h3>Reglas de salud</h3></div><div class="panel__b"><p class="small">Contraindicaciones que el sistema revisa en cada reserva (reglas de ejemplo; María Teresa debe confirmarlas):</p>
-      ${Object.entries(CONTRA).map(([f,r])=>`<p class="small"><b>${esc(f)}</b>: ${r.block.length?'no permite '+esc(r.block.map(id=>svcLabel(SVC[id])).join(', ')):''}${r.block.length&&r.warn.length?'; ':''}${r.warn.length&&r.warn.length<20?'revisar '+esc(r.warn.map(id=>svcLabel(SVC[id])).join(', ')):r.warn.length?'revisar en todos los servicios':''}</p>`).join('')}
-      <p class="small"><b>Requieren consentimiento firmado:</b> ${esc(CONSENT_SVCS.map(id=>svcLabel(SVC[id])).join(', '))}</p></div></div>
-  </div></div>`;
-};
+const stErr=(m,id)=>{const e=$('st-e');e.textContent=m;e.hidden=false;id&&$(id).focus();return false};
+const stCh=(a,L,v,n=2)=>`<div class="c__p" role="group" style="grid-template-columns:repeat(${n},1fr)">${L.map(([k,l])=>`<button type="button" data-${a}="${esc(k)}" aria-pressed="${String(k)===String(v)}" style="font-size:15.5px;font-weight:400;min-height:50px">${l}</button>`).join('')}</div>`;
+const stVal=a=>$('dlg').querySelector(`[data-${a}][aria-pressed=true]`)?.dataset[a];
+const stPick=(a,cb)=>$('dlg').querySelectorAll(`[data-${a}]`).forEach(b=>b.onclick=()=>{$('dlg').querySelectorAll(`[data-${a}]`).forEach(x=>x.setAttribute('aria-pressed',x===b));cb&&cb(b.dataset[a])});
+const stF=(id,l,v,at='')=>`<div class="field"><label for="${id}">${l}</label><input class="inp" id="${id}" value="${esc(v??'')}" autocomplete="off" ${at}></div>`,stN='type="number" inputmode="decimal" min="0"';
+const stNum=id=>{const v=$(id).value;return v===''||!(+v>=0)?null:r2(+v)};
+function stDlg(t,sub,body,save,btn='Guardar'){dialog(`${AP_X}<h2 class="ap__n">${t}</h2>${sub?`<p class="ap__l">${sub}</p>`:''}${body?`<div class="ap__f" style="margin-top:22px">${body}</div>`:''}<p class="err" id="st-e" hidden></p>${save?`<div class="ap__go"><button class="btn btn--pri" type="submit">${btn}</button></div>`:''}`,save||(async()=>false),'s')}
+const hTxt=H=>H?`${hm12(H[0])} a ${hm12(H[1])}`.replace(/:00/g,''):'Cerrado',WEEK=[1,2,3,4,5,6,0];
+const yL=L=>L.join(', ').replace(/, ([^,]*)$/,' y $1');
+RENDER.ajustes=()=>{const st=SET(),own=isOwnerView(),T=[['reservas','Reservas'],['mensajes','Mensajes'],...(own?[['negocio','Negocio']]:[]),['programa','Programa']],tab=T.some(x=>x[0]===OS.ajTab)?OS.ajTab:'reservas',ej=COLS.some(c=>c!=='settings'&&D[c].some(x=>x.example));
+  const row=(k,b,d)=>`<button data-aj="${k}"><span><b>${b}</b><span>${d}</span></span>${gI.r}</button>`;
+  const R={reservas:()=>[row('dias','Días y horas',`Abres ${yL(WEEK.filter(d=>HOURS[d]).map(d=>DAYN[d].toLowerCase().slice(0,3)))}`),own&&row('dep','Depósito',depOn()?`${money(st.deposit)} por Zelle`:'No se pide'),own&&row('cambios','Cambios y faltas',`Pueden cambiar hasta ${st.refundHours} horas antes`),row('dir','Dirección',esc(st.address)),row('salud','Reglas de salud','Lo que el programa revisa en cada cita')],
+    mensajes:()=>[row('conf','Confirmación de cita','Mira cómo le llega a tu clienta'),row('resp','Respuestas guardadas',st.templates.length?esc(yL(st.templates.map(x=>x.t))):'Ninguna todavía'),row('resena','Enlace para reseñas',st.reviewUrl?'Ya está puesto':'Falta ponerlo')],
+    negocio:()=>[row('meta','Meta del mes',money(st.monthlyGoal)),row('ref','Clientas que traen a otra',`${money(st.referral.giver)} para ella, ${money(st.referral.receiver)} para su amiga`),row('tax','Impuesto en productos',`${r2(st.taxRate*1e5)/1000}%`),row('equipo','Equipo',st.staff.length>1?`${st.staff.length} personas`:'Solo tú')],
+    programa:()=>[row('pin','PIN',lsGet('mt-pin','')?'Puesto en este aparato':'Sin PIN'),row('color','Colores',{light:'Claro',dark:'Oscuro',auto:'Como el teléfono'}[lsGet('mt-theme','light')]||'Claro'),row('quien','Quién lo usa aquí',own?'Tú, la dueña':'Tu asistente'),row('solo','Qué hace solo y qué haces tú','Zelle, WhatsApp, Instagram y correos'),row('copia','Copia de seguridad','Guarda todo en un archivo'),own&&ej&&row('ejemplos','Borrar los ejemplos','Deja solo tus datos')]};
+  return `<section class="g" style="max-width:760px"><div class="t__h"><h1>Ajustes</h1></div>
+    <div class="k__f" style="margin-top:20px;gap:4px 20px">${T.map(([k,l])=>`<button data-ajtab="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')}</div>
+    <div class="k__r" style="margin-top:24px">${R[tab]().filter(Boolean).join('')}</div>
+    ${tab==='programa'&&window.MT_HOSTED?'<div style="margin-top:26px;font-size:15.5px"><a class="ap__k" style="font-weight:400;color:var(--muted);margin:0" href="/logout">Cerrar sesión</a></div>':''}</section>`};
+const AJ={dias:()=>openHours(),dep:openDep,cambios:openRules,dir:openAddr,salud:openHealth,conf:()=>openConfTpl(false),resp:openTpls,resena:openRevUrl,meta:openGoal,ref:openRef,tax:openTax,equipo:openTeam,pin:()=>openPin(),color:openColors,quien:openWho,solo:openAuto,copia:openCopy,ejemplos:()=>openWipe()};
+/* --- horario: un renglón por día --- */
+function openHours(){stDlg('Días y horas','Toca un día para cambiarlo. Tu página de reservas cambia al momento.',`<div class="k__r" style="margin:0">${WEEK.map(d=>`<button type="button" data-wd="${d}" style="padding:12px 18px"><span style="display:flex;justify-content:space-between;gap:12px"><b>${DAYN[d]}</b><span style="margin:0">${hTxt(HOURS[d])}</span></span>${gI.r}</button>`).join('')}</div><button class="ap__k" type="button" id="hr-b" style="font-weight:400;color:var(--muted);justify-self:start">¿Es solo por un día? Bloquéalo aquí</button>`);
+  $('dlg').querySelectorAll('[data-wd]').forEach(b=>b.onclick=()=>openWeekday(+b.dataset.wd));$('hr-b').onclick=()=>openBlock()}
+function openWeekday(d){const H=DAYH[d],op=(v,a,z)=>{let o='';const L=new Set([v]);for(let t=a;t<=z;t+=30)L.add(t);for(const t of [...L].sort((x,y)=>x-y))o+=`<option value="${t}" ${t===v?'selected':''}>${hm12(t)}</option>`;return o};
+  stDlg(DAYN[d],'',`${stCh('ab',[[1,'Abierto'],[0,'Cerrado']],HOURS[d]?1:0)}<div class="row2" id="wd-h" ${HOURS[d]?'':'hidden'}><div class="field"><label for="wd-a">Desde</label><select class="inp" id="wd-a">${op(H[0],420,1200)}</select></div><div class="field"><label for="wd-z">Hasta</label><select class="inp" id="wd-z">${op(H[1],480,1320)}</select></div></div><p class="ap__l" id="wd-w" style="margin:0" hidden></p>`,async()=>{const on=stVal('ab')==='1',a=+$('wd-a').value,z=+$('wd-z').value;
+      if(on&&z-a<60)return stErr('La hora de cerrar debe ser después de la de abrir.');const closed=WEEK.filter(x=>x===d?!on:!HOURS[x]);if(closed.length===7)return stErr('Deja al menos un día abierto.');
+      const hours={...DAYH,[d]:on?[a,z]:DAYH[d]};await saveSettings({closedDays:closed,hours});applyHours(closed,hours);toast('Horario guardado');openHours();return false});
+  const chk=()=>{$('st-e').hidden=true;const on=stVal('ab')==='1',a=+$('wd-a').value,z=+$('wd-z').value;$('wd-h').hidden=!on;const n=D.bookings.filter(b=>b.date>=today()&&parseYmd(b.date).getDay()===d&&ACTIVE.has(effStatus(b))&&(!on||toMin(b.start)<a||toMin(b.start)+(b.dur||60)>z)).length,w=$('wd-w');w.hidden=!n;w.textContent=n?`Ya tienes ${n} cita${n>1?'s':''} ${on?'fuera de esas horas':'ese día'}. No se borra${n>1?'n':''}: avísale${n>1?'s':''} o muévela${n>1?'s':''} tú.`:''};
+  stPick('ab',chk);$('wd-a').onchange=$('wd-z').onchange=chk}
+function openDep(){const st=SET();stDlg('Depósito','Lo que la clienta manda por Zelle para apartar su hora.',`${stCh('dp',[[1,'Pedirlo'],[0,'No pedirlo']],depOn()?1:0)}<div id="dp-f" class="ap__f" style="margin:0" ${depOn()?'':'hidden'}>${stF('dp-a','Cuánto',st.deposit||25,stN)}${stF('dp-p','Tu número o correo de Zelle',st.zellePhone)}${stF('dp-n','Nombre que sale en Zelle',st.zelleName)}</div>`,async()=>{const on=stVal('dp')==='1';if(!on){await saveSettings({depositOn:false});toast('Ya no se pide depósito');return}
+      const a=stNum('dp-a'),p=$('dp-p').value.trim(),n=$('dp-n').value.trim();if(!a)return stErr('Escribe cuánto es el depósito.','dp-a');if(!/@.+\./.test(p)&&digits(p).length!==10)return stErr('Revisa el número o el correo de Zelle.','dp-p');if(!n)return stErr('Escribe el nombre que sale en Zelle.','dp-n');
+      await saveSettings({depositOn:true,deposit:a,zellePhone:p,zelleName:n});toast('Depósito guardado')});stPick('dp',v=>{$('dp-f').hidden=v!=='1';$('st-e').hidden=true})}
+const stOpt=(L,v)=>(L.includes(+v)?L:[...L,+v].sort((a,b)=>a-b)).map(x=>[x,x]);
+function openRules(){const st=SET(),H=stOpt([12,24,48],st.refundHours),F=stOpt([1,2,3],st.fullPayAfterNoShows);stDlg('Cambios y faltas','',`<div class="field"><label>Horas antes que puede cambiar o cancelar</label>${stCh('ch',H,st.refundHours,H.length)}</div><div class="field"><label>Faltas para que pague completo por adelantado</label>${stCh('fa',F,st.fullPayAfterNoShows,F.length)}</div>`,async()=>{await saveSettings({refundHours:+stVal('ch'),fullPayAfterNoShows:+stVal('fa')});toast('Guardado')});stPick('ch');stPick('fa')}
+function openAddr(){stDlg('Dirección','Sale en el mensaje de confirmación. No cambia la de la web ni la de Google.',stF('ad-v','Calle, suite y ciudad',SET().address),async()=>{const v=$('ad-v').value.trim();if(!v)return stErr('Escribe la dirección.','ad-v');await saveSettings({address:v});toast('Dirección guardada')})}
+/* si está toda una familia de servicios, se nombra la familia */
+function svcShort(L){const S0=BASE_SVC.map(x=>x.id),G=[['Cera',x=>/^Wax/.test(x.cat)],['Masajes',x=>x.cat==='Masajes'],['HIFU',x=>x.cat==='HIFU']],o=[];let r=L.filter(id=>SVC[id]);for(const [n,t] of G){const all=S0.filter(id=>SVC[id]&&t(SVC[id])),has=r.filter(id=>all.includes(id));if(has.length&&has.length===all.length){o.push(n);r=r.filter(id=>!has.includes(id))}}
+  const w=r.filter(id=>/^Wax/.test(SVC[id].cat)),wn=[...new Set(w.map(id=>SVC[id].name.toLowerCase()))];return [...o,...(wn.length?['Cera de '+yL(wn)]:[]),...r.filter(id=>!w.includes(id)).map(id=>SVC[id].cat==='HIFU'?'HIFU '+SVC[id].name.toLowerCase():SVC[id].name)].join(', ')}
+function openHealth(){const nm=L=>esc(svcShort(L));stDlg('Reglas de salud','Si una clienta marca algo de esto, el programa te avisa. Léelas con calma: si algo no va, díselo a Andrés.',`<div class="ap__f" style="margin:0;gap:18px">${Object.entries(CONTRA).map(([f,r])=>`<div><b style="font-weight:500">${esc(f)}</b>${r.block.length?`<p class="ap__l" style="margin:3px 0 0;color:var(--muted)">No reservar: ${nm(r.block)}</p>`:''}${r.warn.length?`<p class="ap__l" style="margin:3px 0 0;color:var(--muted)">Preguntar antes: ${r.warn.length<20?nm(r.warn):'todos los servicios'}</p>`:''}</div>`).join('')}<div><b style="font-weight:500">Firman consentimiento</b><p class="ap__l" style="margin:3px 0 0;color:var(--muted)">${nm(CONSENT_SVCS)}</p></div></div>`)}
+/* --- mensaje de confirmación: primero se ve como le llega --- */
+function openConfTpl(en){let k=today();for(let i=0;i<8&&!HOURS[parseYmd(k).getDay()];i++)k=addDays(k,1);k=addDays(k,7);const b={date:k,start:'11:00',dur:60,client:{name:'Carmen'},serviceId:'facial-regular',serviceName:'Facial de Rostro'};
+  stDlg('Confirmación de cita','Así le llega a tu clienta.',`${stCh('ln',[[0,'Español'],[1,'Inglés']],en?1:0)}<div class="ap__msg" style="margin:0">${esc(confirmText(b,en,'mtaesthetics.org'))}</div>`,async()=>{openConfEdit(en);return false},'Cambiar el texto');stPick('ln',v=>openConfTpl(v==='1'))}
+function openConfEdit(en){const st=SET(),key=en?'confirmEn':'confirmEs',def=en?CONFIRM_EN:CONFIRM_ES;stDlg(en?'Texto en inglés':'Texto en español','Lo que va entre llaves, como {nombre}, se llena solo. Déjalo así.',`<textarea class="inp" id="ce-t" aria-label="Mensaje" rows="11">${esc(st[key])}</textarea><button class="ap__k" type="button" id="ce-o" style="font-weight:400;color:var(--muted);justify-self:start">Volver al mensaje original</button>`,async()=>{const v=$('ce-t').value.trim()||def,miss=['{dia}','{hora}'].filter(x=>!v.includes(x));if(miss.length)return stErr(`Falta ${yL(miss)}. Sin eso no sabe cuándo es su cita.`,'ce-t');await saveSettings({[key]:v});toast('Mensaje guardado');openConfTpl(en);return false});
+  $('ce-o').onclick=()=>{$('ce-t').value=def;$('st-e').hidden=true}}
+/* --- respuestas guardadas --- */
+function openTpls(){const T=SET().templates;stDlg('Respuestas guardadas','Las usas al contestar en Redes y reseñas.',`${T.length?`<div class="k__r" style="margin:0">${T.map((x,i)=>`<button type="button" data-tpi="${i}"><span><b>${esc(x.t)}</b><span>${esc(tplText(x.m))}</span></span>${gI.r}</button>`).join('')}</div>`:''}`,async()=>{openTpl();return false},'Agregar una');$('dlg').querySelectorAll('[data-tpi]').forEach(b=>b.onclick=()=>openTpl(+b.dataset.tpi))}
+function openTpl(i){const T=SET().templates,x=T[i],m0=x?tplText(x.m):'';stDlg(x?esc(x.t):'Nueva respuesta','',`${stF('tp-t','Nombre corto',x?.t,'placeholder="Estacionamiento"')}<div class="field"><label for="tp-m">Qué dice</label><textarea class="inp" id="tp-m" rows="5">${esc(m0)}</textarea></div>`,async()=>{const t=$('tp-t').value.trim(),m=$('tp-m').value.trim();if(!t||!m)return stErr('Escribe el nombre y el texto.',t?'tp-m':'tp-t');
+    const n={t,m:x&&m===m0?x.m:m};await saveSettings({templates:x?T.map((y,j)=>j===i?n:y):[...T,n]});toast('Respuesta guardada');openTpls();return false});
+  if(x)stDel('Borrar esta respuesta',async()=>{await saveSettings({templates:T.filter((_,j)=>j!==i)});toast('Respuesta borrada');openTpls()})}
+/* borrar en dos toques */
+function stDel(l,fn){$('dform').insertAdjacentHTML('beforeend',`<button class="ap__del" type="button" id="st-del">${l}</button>`);$('st-del').onclick=e=>{const b=e.currentTarget;if(!b.dataset.s){b.dataset.s=1;b.textContent='Toca otra vez para confirmar';return}fn()}}
+function openRevUrl(){const u=SET().reviewUrl||'';stDlg('Enlace para reseñas','El que abre tu perfil de Google para dejarte una reseña.',`${stF('rv-u','Enlace',u,'type="url"')}${u?`<a class="ap__k" style="font-weight:400;color:var(--muted);justify-self:start" href="${esc(u)}" target="_blank" rel="noopener">Abrirlo para probar</a>`:''}`,async()=>{const v=$('rv-u').value.trim();if(v&&!/^https:\/\/\S+$/.test(v))return stErr('El enlace debe empezar con https://','rv-u');await saveSettings({reviewUrl:v});toast('Enlace guardado')})}
+function openGoal(){stDlg('Meta del mes','Lo que quieres que entre cada mes. Finanzas te dice cuánto falta.',stF('mg-v','Cuánto',SET().monthlyGoal,stN),async()=>{const v=stNum('mg-v');if(!v)return stErr('Escribe tu meta.','mg-v');await saveSettings({monthlyGoal:v});toast('Meta guardada')})}
+function openRef(){const r=SET().referral;stDlg('Clientas que traen a otra','',`${stF('rf-g','Crédito para quien la trajo',r.giver,stN)}${stF('rf-r','Descuento para la clienta nueva',r.receiver,stN)}`,async()=>{const g=stNum('rf-g'),v=stNum('rf-r');if(g===null||v===null)return stErr('Escribe las dos cantidades. Si no das nada, pon 0.');await saveSettings({referral:{giver:g,receiver:v}});toast('Guardado')})}
+function openTax(){stDlg('Impuesto en productos','Se suma cuando vendes un producto. En la ciudad de New York es 8.875%.',stF('tx-v','Porcentaje',r2(SET().taxRate*1e5)/1000,stN+' step="0.001"'),async()=>{const v=$('tx-v').value;if(v===''||!(+v>=0&&+v<=20))return stErr('Revisa el porcentaje.','tx-v');await saveSettings({taxRate:+v/100});toast('Impuesto guardado')})}
+/* --- equipo --- */
+function openTeam(){const L=SET().staff;stDlg('Equipo','',`<div class="k__r" style="margin:0">${L.map(s=>`<button type="button" data-sfi="${s.id}"><span><b>${esc(s.name)}</b><span>${esc(s.role||'')}${s.id!=='mt'?` · ${s.commission}% de comisión`:''}</span></span>${gI.r}</button>`).join('')}</div>`,async()=>{openStaff();return false},'Agregar a alguien');$('dlg').querySelectorAll('[data-sfi]').forEach(b=>b.onclick=()=>openStaff(b.dataset.sfi))}
+function openStaff(id){const L=SET().staff,s=L.find(x=>x.id===id),me=id==='mt',R=[...new Set(['Esteticista','Masajista','Recepción',...(s&&!me&&s.role?[s.role]:[])])];
+  stDlg(s?esc(s.name):'Nueva persona','',`${stF('sf-n','Nombre',s?.name)}${me?'':`<div class="field"><label>Qué hace</label>${stCh('sr',R.map(x=>[x,x]),s?.role||R[0])}</div>${stF('sf-c','Comisión (%)',s?.commission??40,stN)}`}`,async()=>{const n=$('sf-n').value.trim(),c=me?s.commission:stNum('sf-c');if(!n)return stErr('Escribe el nombre.','sf-n');if(c===null||c>100)return stErr('La comisión va de 0 a 100.','sf-c');
+    const v={...(s||{id:'st-'+uid()}),name:n,role:me?s.role:stVal('sr'),commission:c};await saveSettings({staff:s?L.map(x=>x.id===id?v:x):[...L,v]});toast('Guardado');openTeam();return false});stPick('sr');
+  if(s&&!me)stDel('Quitar del equipo',async()=>{await saveSettings({staff:L.filter(x=>x.id!==id)});toast('Ya no está en el equipo');openTeam()})}
+/* --- este aparato --- */
+function openColors(){stDlg('Colores','Solo cambia en este aparato.',stCh('th',[['light','Claro'],['dark','Oscuro'],['auto','Como el teléfono']],lsGet('mt-theme','light'),1));stPick('th',v=>{lsSet('mt-theme',v);applyTheme();render()})}
+function openWho(){stDlg('Quién lo usa aquí','Si lo usa tu asistente, no ve Finanzas ni lo que ganas. Solo cambia en este aparato y no lleva clave: ella misma podría volver a cambiarlo.',stCh('ro',[['Dueña','Yo'],['Asistente','Mi asistente']],OS.role));stPick('ro',v=>{OS.role=v;lsSet('mt-role',v);render()})}
+function openAuto(){const g=(t,L)=>`<div><h3 class="t__l" style="font-size:19px;margin-bottom:8px">${t}</h3>${L.map(x=>`<p class="ap__l" style="margin:0 0 6px;color:var(--ink)">${x}</p>`).join('')}</div>`;stDlg('Qué hace solo y qué haces tú','',`<div class="ap__f" style="margin:0;gap:24px">${g('Lo hace el programa',['Recibe las reservas de tu página','Aparta la hora mientras llega el depósito','Escribe los mensajes por ti'])}${g('Lo haces tú',['Ver en tu banco si llegó el Zelle','Tocar Enviar en WhatsApp','Pegar las respuestas en Instagram y Google'])}${g('Todavía no está conectado',['Correos y mensajes de texto automáticos'])}</div>`)}
+function openCopy(){stDlg('Copia de seguridad','Se descarga un archivo con todo: citas, clientas, ventas y ajustes. Guárdalo en un lugar privado, porque lleva datos de tus clientas.','');$('dform').insertAdjacentHTML('beforeend','<div class="ap__go"><button class="btn btn--pri" type="button" data-exp="json">Descargar la copia</button></div>')}
+function openWipe(){const n=COLS.reduce((a,c)=>a+(c==='settings'?0:D[c].filter(x=>x.example).length),0);stDlg('Borrar los ejemplos',`Se borran ${n} datos inventados. Lo que tú guardaste se queda.`,'');stDel('Borrar los ejemplos',async()=>{for(const c of COLS)if(c!=='settings')for(const x of D[c].filter(x=>x.example))await store.del(c,x.id);$('dlg').hidden=true;toast('Listo, solo quedan tus datos')})}
+function openPin(){const has=!!lsGet('mt-pin','');stDlg(has?'Quitar el PIN':'Poner un PIN',has?'':'Al abrir el programa en este aparato, lo pide antes de mostrar nada.',stF('pin-v',has?'Tu PIN de ahora':'De 4 a 6 números','','type="password" inputmode="numeric" maxlength="6"'),async()=>{const v=$('pin-v').value.trim();if(!/^\d{4,6}$/.test(v))return stErr('Usa de 4 a 6 números.','pin-v');const h=await hashPin(v);
+    if(has){if(h!==lsGet('mt-pin',''))return stErr('Ese no es tu PIN.','pin-v');lsSet('mt-pin','')}else lsSet('mt-pin',h);toast(has?'PIN quitado':'PIN puesto');render()},has?'Quitar':'Guardar')}
 
 /* =====================================================================
    EVENTOS DEL PANEL
@@ -2836,7 +2867,8 @@ RENDER.ajustes=()=>{const st=SET();const own=isOwnerView();const pinOn=!!lsGet('
 $('main').addEventListener('click',async e=>{
   const t=e.target.closest('button,tr[data-client],[data-exopen]');if(!t)return;
   if(t.dataset.ventab!==undefined&&!t.dataset.goto){OS.venTab=t.dataset.ventab;render();scrollTo({top:0});return}
-  if(t.dataset.openday){const d=+t.dataset.openday,c=[0,1,2,3,4,5,6].filter(x=>!HOURS[x]),n=c.includes(d)?c.filter(x=>x!==d):[...c,d];if(n.length===7){toast('Deja al menos un día abierto.');return}await saveSettings({closedDays:n});const has=D.bookings.filter(b=>b.date>=today()&&parseYmd(b.date).getDay()===d&&effStatus(b)==='confirmed').length;toast(n.includes(d)?(has?`Cerrado. Ojo: ya tienes ${has} cita${has>1?'s':''} ese día`:'Cerrado. Ya no se puede reservar ese día'):'Abierto. Ya se puede reservar ese día');render();return}
+  if(t.dataset.ajtab){OS.ajTab=t.dataset.ajtab;render();return}
+  if(t.dataset.aj){AJ[t.dataset.aj]();return}
   if(t.dataset.memb){openMemb(t.dataset.memb);return}
   if(t.dataset.wlopen){openWait(t.dataset.wlopen);return}
   if(t.dataset.pkprice){openPkPrice(t.dataset.pkprice);return}
@@ -2874,28 +2906,17 @@ $('main').addEventListener('click',async e=>{
     if(!found){toast('No hay horarios libres en 2 semanas.');return}
     await addFU({type:'waitlist',due:today(),clientName:w.name,waitlistId:w.id,channel:'sms',message:`Hola ${first(w.name)}, tenemos un horario para tu ${s.name}: ${longDate(found[0])} a las ${hm12(found[1])}. Resérvalo aquí: mtaesthetics.org`});
     await store.patch('waitlist',w.id,{status:'avisada',notifiedAt:nowIso()});go('seguimiento');OS.segTab='pendientes';const nf=D.followups.filter(f=>f.waitlistId===w.id&&f.status==='pending').pop();if(nf)openFu(nf.id);return}
-  if(t.dataset.delstaff){const st=SET();await saveSettings({staff:st.staff.filter(s=>s.id!==t.dataset.delstaff)});return}
-  if(t.dataset.deltpl!==undefined){const st=SET();await saveSettings({templates:st.templates.filter((_,i)=>i!==+t.dataset.deltpl)});return}
   const x=t.dataset.x;
   const X={'toggle-online':()=>{const on=SET().onlineBooking!==false;saveSettings({onlineBooking:!on});toast(on?'Reservas en línea apagadas':'Reservas en línea encendidas');setTimeout(render,50)},
     'toggle-gcpromo':()=>{const on=SET().gcPromo!==false;saveSettings({gcPromo:!on});toast(on?'Bono de fiestas apagado':'Bono de fiestas encendido');setTimeout(render,50)},'toggle-dep':()=>{const on=depOn();saveSettings({depositOn:!on});toast(on?'Ya no se pide depósito':'Se pedirá depósito por Zelle');setTimeout(render,50)},'copy-link':async()=>{try{await navigator.clipboard.writeText('https://mtaesthetics.org');toast('Enlace copiado')}catch{toast('mtaesthetics.org')}},manual:()=>openManual(t.dataset.cid),block:openBlock,newclient:openNewClient,campaign:()=>openCampaign(),product:openProduct,expense:()=>openExpense(),'ask-brief':()=>brief(),
     sell:()=>openSell(t.dataset.cid),sellpkg:()=>openSellPkg(t.dataset.cid,t.dataset.pkg),sellmemb:()=>openSellMemb(t.dataset.cid),sellgift:openSellGift,
-    bdays:birthdays,mkorders:makeOrders,close:openClose,export:openExport,post:()=>openPostNew(),powk:poWeek,pin:openPin,staff:openStaff,tpl:openTpl,wipe:openWipe};
+    bdays:birthdays,mkorders:makeOrders,close:openClose,export:openExport,post:()=>openPostNew(),powk:poWeek,pin:()=>openPin()};
   if(x&&X[x])return X[x]();
   try{
     if(t.dataset.act){await doAct(t.dataset.act,t.dataset.id)}
   }catch(err){toast('No se pudo guardar el cambio')}
 });
 $('main').addEventListener('input',e=>{if(e.target.id==='cli-q'){OS.cliQ=e.target.value;clearTimeout(OS._q);OS._q=setTimeout(()=>{const l=$('cli-l');if(l)l.innerHTML=cliList()},120)}});
-$('main').addEventListener('change',async e=>{const el=e.target;
-  if(el.id==='st-theme'){lsSet('mt-theme',el.value);applyTheme();el.blur();toast('Colores actualizados')}
-  if(el.id==='st-role'){OS.role=el.value;lsSet('mt-role',el.value);el.blur();toast('Viendo como '+el.value);render()}
-});
-$('main').addEventListener('submit',async e=>{e.preventDefault();
-  if(e.target.id==='msgform'){await saveSettings({reviewUrl:$('st-rev').value.trim(),address:$('st-adr').value.trim()||DEFAULT_SETTINGS.address,confirmEs:$('st-ces').value.trim()||CONFIRM_ES,confirmEn:$('st-cen').value.trim()||CONFIRM_EN});document.activeElement?.blur();toast('Mensaje guardado')}
-  if(e.target.id==='rules'){const n=id=>+$(id).value;await saveSettings({deposit:n('st-dep'),monthlyGoal:n('st-goal'),refundHours:n('st-ref'),fullPayAfterNoShows:Math.max(1,n('st-ns')),referral:{giver:n('st-rg'),receiver:n('st-rr')},taxRate:n('st-tax')/100,autoBrief:$('st-auto').checked,depositOn:$('st-depon').checked,zellePhone:$('st-zp').value.trim()||'(347) 479-5229',zelleName:$('st-zn').value.trim()||'María Teresa'});document.activeElement?.blur();toast('Reglas guardadas')}
-});
-
 /* =====================================================================
    DIÁLOGOS GENERALES
    ===================================================================== */
@@ -2920,7 +2941,7 @@ function dialog(html,onSubmit,wide){
   $('dform').onsubmit=async e=>{e.preventDefault();const btn=e.submitter;if(btn)btn.disabled=true;try{const f=e.target,ok=await onSubmit();if(ok!==false&&$('dform')===f)d.hidden=true}catch(err){toast('No se pudo guardar')}finally{if(btn)btn.disabled=false}};
   const f=d.querySelector('input:not([type=checkbox]):not([type=file]),select');f&&wide!=='s'&&f.focus({preventScroll:true});
 }
-const timeOptions=sel=>{let o='';for(let t=OPEN;t<=CLOSE;t+=STEP)o+=`<option value="${toHM(t)}" ${toHM(t)===sel?'selected':''}>${hm12(t)}</option>`;return o};
+const timeOptions=sel=>{let o='';const W=Object.values(HOURS).filter(Boolean),z=Math.max(CLOSE,...W.map(H=>H[1]));for(let t=Math.min(OPEN,...W.map(H=>H[0]));t<=z;t+=STEP)o+=`<option value="${toHM(t)}" ${toHM(t)===sel?'selected':''}>${hm12(t)}</option>`;return o};
 function openManual(cid,opt={}){const c=cid?byId('clients',cid):null;const w=opt.wl;const st=SET();
   dialog(`${AP_X}<h2 class="ap__n">Nueva cita</h2><div class="ap__f">
     <div class="field"><label for="m-svc">Servicio</label><select class="inp" id="m-svc">${SERVICES.map(s=>`<option value="${s.id}" ${w?.serviceId===s.id?'selected':''}>${esc(svcLabel(s))}${/\d min/.test(s.name)?'':` · ${s.dur} min`}</option>`).join('')}</select></div>
@@ -2992,28 +3013,6 @@ function openExpense(id){const e=id&&byId('expenses',id);let c=e?.category||'';
       const v={date:$('x-date').value||today(),category:c,desc:$('x-desc').value.trim()||c,amount:a};if(e)await store.patch('expenses',id,v);else await store.put('expenses','e-'+uid(),v);toast('Gasto guardado')},'s');
   $('x-cat').onclick=ev=>{const b=ev.target.closest('[data-xc]');if(!b)return;c=b.dataset.xc;$('x-cat').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
   if($('x-del'))$('x-del').onclick=async()=>{await store.del('expenses',id);$('dlg').hidden=true;toast('Gasto borrado')}}
-function openStaff(){dialog(`<div class="dlg__h"><h2>Persona del equipo</h2><button type="button" data-close aria-label="Cerrar">×</button></div>
-  <div class="row3"><div class="field"><label for="sf-n">Nombre</label><input class="inp" id="sf-n"></div><div class="field"><label for="sf-r">Rol</label><select class="inp" id="sf-r"><option>Esteticista</option><option>Masajista</option><option>Recepción</option></select></div><div class="field"><label for="sf-c">Comisión %</label><input class="inp" id="sf-c" type="number" min="0" max="100" value="40"></div></div>
-  <button class="btn btn--pri btn--block" type="submit">Agregar</button>`,async()=>{const n=$('sf-n').value.trim();if(!n){toast('Escribe el nombre.');return false}const st=SET();await saveSettings({staff:[...st.staff,{id:'st-'+uid(),name:n,role:$('sf-r').value,commission:+$('sf-c').value||0}]});toast('Agregada al equipo')})}
-function openTpl(){dialog(`<div class="dlg__h"><h2>Respuesta guardada</h2><button type="button" data-close aria-label="Cerrar">×</button></div>
-  <div class="field"><label for="tp-t">Nombre</label><input class="inp" id="tp-t" placeholder="Ej. Estacionamiento"></div><div class="field"><label for="tp-m">Texto</label><textarea class="inp" id="tp-m" rows="4"></textarea></div>
-  <button class="btn btn--pri btn--block" type="submit">Guardar</button>`,async()=>{const tt=$('tp-t').value.trim(),m=$('tp-m').value.trim();if(!tt||!m){toast('Completa nombre y texto.');return false}await saveSettings({templates:[...SET().templates,{t:tt,m}]});toast('Respuesta guardada')})}
-function openWipe(){
-  dialog(`<div class="dlg__h"><h2>Empezar con datos reales</h2><button type="button" data-close aria-label="Cerrar">×</button></div>
-    <p>Esto borra <b>todas</b> las citas, clientas, ventas, mensajes y demás datos de ejemplo. Los ajustes se quedan.</p><p class="small muted">Antes, si quieres, descarga un respaldo desde “Exportar”.</p>
-    <div class="field"><label for="wp">Escribe BORRAR para confirmar</label><input class="inp" id="wp" autocomplete="off"></div>
-    <button class="btn btn--pri btn--block" type="submit">Borrar todo</button>`,
-    async()=>{if($('wp').value.trim().toUpperCase()!=='BORRAR'){toast('Escribe BORRAR para confirmar.');return false}
-      let n=0;for(const c of COLS){if(c==='settings')continue;for(const d of [...D[c]]){await store.del(c,d.id);n++}}toast(`Listo: ${n} registros borrados`)});
-}
-function openPin(){const has=!!lsGet('mt-pin','');
-  dialog(`<div class="dlg__h"><h2>${has?'Quitar PIN':'Poner PIN'}</h2><button type="button" data-close aria-label="Cerrar">×</button></div>
-    <p class="small muted">El PIN protege el programa en este dispositivo: al abrirlo, lo pide antes de mostrar nada.</p>
-    <div class="field"><label for="pin-v">${has?'PIN actual':'Nuevo PIN (4 a 6 números)'}</label><input class="inp" id="pin-v" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></div>
-    <button class="btn btn--pri btn--block" type="submit">${has?'Quitar':'Guardar PIN'}</button>`,
-    async()=>{const v=$('pin-v').value.trim();if(!/^\d{4,6}$/.test(v)){toast('Usa de 4 a 6 números.');return false}const h=await hashPin(v);
-      if(has){if(h!==lsGet('mt-pin','')){toast('PIN incorrecto.');return false}lsSet('mt-pin','');toast('PIN quitado')}else{lsSet('mt-pin',h);toast('PIN activado en este dispositivo')}render()});
-}
 function showLock(){const h=lsGet('mt-pin','');if(!h)return;const L=$('lock');
   L.innerHTML=`<form class="lock__p" id="lockf"><div class="brand" style="font-size:30px;justify-content:center"><b>mt aesthetics</b></div><p class="muted">Escribe tu PIN</p><input class="inp" id="lock-v" type="password" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="PIN"><p class="err" id="lock-e" hidden>PIN incorrecto</p><button class="btn btn--pri btn--block" type="submit">Entrar</button></form>`;
   L.hidden=false;$('lock-v').focus();
