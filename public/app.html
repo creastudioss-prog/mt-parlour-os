@@ -804,7 +804,7 @@ textarea.ap__msg{display:block;width:100%;border:0;font-family:var(--sans);resiz
 
 /* reservas y servicios */
 .v__2{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:56px;align-items:start;margin-top:30px}
-.v__c{display:grid;gap:34px;min-width:0}
+.v__c{display:grid;grid-template-columns:minmax(0,1fr);gap:34px;min-width:0}
 .v__sw{display:grid;gap:8px}
 .v__sw>div{background:var(--oat);border-radius:6px;padding:17px 18px;display:flex;align-items:center;justify-content:space-between;gap:18px}
 .v__sw b{display:block;font-weight:500;font-size:16.5px}
@@ -848,6 +848,7 @@ textarea.ap__msg{display:block;width:100%;border:0;font-family:var(--sans);resiz
 .n__w .on i{background:var(--rosa)}
 .n__a{width:48px;height:48px;border:0;background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center}
 .n__a svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:359px){.k__2{grid-template-columns:1fr!important}}
 .k__r .lo{color:var(--bad)}
 .po__g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 14px}
 .po__g button{border:0;background:transparent;padding:0;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
@@ -862,7 +863,7 @@ textarea.ap__msg{display:block;width:100%;border:0;font-family:var(--sans);resiz
 .ai{position:fixed;inset:0;z-index:150;background:rgba(10,14,11,.45);display:grid;justify-items:end}
 .ai[hidden]{display:none}
 .ai__p{width:min(460px,100%);height:100vh;height:100dvh;background:var(--cream);display:grid;grid-template-rows:auto minmax(0,1fr) auto;position:relative;color:var(--ink)}
-.ai__h{padding:calc(26px + env(safe-area-inset-top,0px)) 24px 12px;display:flex;align-items:baseline;gap:16px}
+.ai__h{padding:calc(20px + env(safe-area-inset-top,0px)) 70px 12px 24px;display:flex;align-items:center;gap:16px}
 .ai__h h2{font-family:var(--display);font-weight:300;font-variation-settings:"SOFT" 100;font-size:30px;line-height:1.1;margin:0}
 .ai__h .ap__k{font-weight:400;color:var(--muted);font-size:15px;margin:0;padding:6px 0}
 .ai .ap__x{top:calc(18px + env(safe-area-inset-top,0px))}
@@ -895,7 +896,11 @@ textarea.ap__msg{display:block;width:100%;border:0;font-family:var(--sans);resiz
 /* ícono flotante: el asistente, en cualquier pantalla */
 .fab{position:fixed;right:18px;bottom:calc(94px + env(safe-area-inset-bottom,0px));z-index:29;width:62px;height:62px;border:0;border-radius:50%;background:#D4A5A0;color:#1A1A1A;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 8px 24px rgba(21,33,26,.2);transition:transform .18s}
 .fab:active{transform:scale(.95)}
-.fab svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.fab{overflow:hidden}.fab svg{width:100%;height:100%}
+/* la silueta: crema sobre rosa, como en Instagram */
+.mz{display:block;width:100%;height:100%;fill:none;stroke:#F4EFE6;stroke-width:29;stroke-linecap:round;stroke-linejoin:round}.mz__l path{opacity:0}
+.ai__a{flex:none;width:52px;height:52px;border-radius:50%;background:#D4A5A0;overflow:hidden;transition:width .5s cubic-bezier(.3,.7,.2,1),height .5s cubic-bezier(.3,.7,.2,1)}
+.ai__h.big .ai__a{width:112px;height:112px}.ai__h p{margin:3px 0 0;font-size:15.5px;color:var(--muted)}
 .fab[hidden]{display:none}
 .dlg,.sheet{z-index:200!important}.toast{z-index:210!important;top:calc(16px + env(safe-area-inset-top,0px));bottom:auto!important;font-size:16px!important;padding:14px 20px!important;border-radius:8px!important}
 .main{padding-bottom:180px!important}
@@ -1019,7 +1024,7 @@ textarea.ap__msg{display:block;width:100%;border:0;font-family:var(--sans);resiz
 <nav class="tabbar" id="tabbar" aria-label="Módulos"></nav>
 <div id="more" class="more" hidden></div>
 <div id="sheet" class="sheet" hidden></div>
-<button class="fab" id="fab" type="button" aria-label="Asistente"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5c-1.2 0-2.4-.3-3.4-.8L4 20l1.7-4.6A7.5 7.5 0 1 1 20 11.5z"/><path d="M9.2 11.6v.1M12.6 11.6v.1M16 11.6v.1" stroke-width="2"/></svg></button>
+<button class="fab" id="fab" type="button" aria-label="Asistente"></button>
 <div id="ai" class="ai" hidden></div>
 <div id="dlg" class="dlg" hidden></div>
 <div id="lock" class="lock" hidden></div>
@@ -2713,7 +2718,7 @@ function aiPlan(x){
   }no('Eso todavía no lo sé hacer.')}
 
 /* ----- la ventana del chat ----- */
-function closeAI(){$('ai').hidden=true;voice?.abort?.()}
+function closeAI(){$('ai').hidden=true;voice?.abort?.();mzWake()}
 function aiHints(){const out=[],t=today(),T=homeTodo().now[0],nx=D.bookings.filter(b=>b.date>=t&&effStatus(b)==='confirmed'&&!isOver(b)).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start))[0];
   out.push(dayAppts(addDays(t,1)).length?'¿Qué tengo mañana?':'¿Qué horas tengo libres esta semana?');
   if(nx)out.push(`Escríbele a ${first(nx.client?.name)} que la espero`);else out.push('¿Quién no ha vuelto hace tiempo?');
@@ -2725,17 +2730,54 @@ const aiCard=id=>{const a=OS.actions.find(x=>x.id===id);if(!a)return '';
   if(a.state==='done')return `<div class="ai__c ok"><b>${esc(a.p.wa||a.p.win?a.p.t:'Listo: '+a.p.t)}</b>${a.p.undo?`<button class="ap__k" data-ai-undo="${a.id}">Deshacer</button>`:a.p.win?`<button class="ap__k" data-ai-ok="${a.id}">Abrir otra vez</button>`:''}</div>`;
   return `<div class="ai__c"><b>${esc(a.p.t)}</b>${a.p.d?`<p>${esc(a.p.d)}</p>`:''}<div class="btns">${a.p.wa?`<a class="btn y" href="${esc(a.p.wa)}" target="_blank" rel="noopener" data-ai-ok="${a.id}">${esc(a.p.si)}</a>`:`<button class="btn y" data-ai-ok="${a.id}">${esc(a.p.si)}</button>`}<button class="btn" data-ai-no="${a.id}">No</button></div></div>`};
 function aiLog(){const l=$('ai-l');if(!l)return;
-  l.innerHTML=OS.chat.length?OS.chat.map(m=>(m.wait?'<div class="ai__m ai__w" aria-label="Escribiendo"><i></i><i></i><i></i></div>':m.content?`<div class="ai__m${m.role==='user'?' u':''}">${esc(m.content)}</div>`:'')+(m.actions||[]).map(aiCard).join('')).join('')
-    :`<div class="ai__e"><div class="ai__m">${sample?'Hola, María Teresa. Pídeme lo que necesites, escrito o hablado. Yo lo preparo y tú lo confirmas.':'Todavía no estoy activado. Muy pronto podrás pedirme aquí lo que necesites.'}</div>${sample?`<div class="ai__s"><p>Por ejemplo:</p>${aiHints().map(h=>`<button data-ai-say="${esc(h)}">${esc(h)}</button>`).join('')}</div>`:''}</div>`;
-  const nw=$('ai-new');if(nw)nw.hidden=!OS.chat.length;l.scrollTop=l.scrollHeight}
+  l.innerHTML=OS.chat.length?'<button class="ap__k" id="ai-new" style="font-weight:400;color:var(--muted);font-size:15px;margin:0;align-self:center">Empezar de nuevo</button>'+OS.chat.map(m=>(m.wait?'<div class="ai__m ai__w" aria-label="Escribiendo"><i></i><i></i><i></i></div>':m.content?`<div class="ai__m${m.role==='user'?' u':''}">${esc(m.content)}</div>`:'')+(m.actions||[]).map(aiCard).join('')).join('')
+    :`<div class="ai__e"><div class="ai__m">${sample?'Hola, María Teresa. Pídeme lo que necesites, escrito o hablado. Yo lo preparo y tú lo confirmas.':'Muy pronto podrás pedirme aquí lo que necesites.'}</div>${sample?`<div class="ai__s"><p>Por ejemplo:</p>${aiHints().map(h=>`<button data-ai-say="${esc(h)}">${esc(h)}</button>`).join('')}</div>`:''}</div>`;
+  $('ai-h')?.classList.toggle('big',!OS.chat.length);aiMood();l.scrollTop=l.scrollHeight}
+/* =====================================================================
+   LA SILUETA, ASISTENTE DE MT
+   Los seis trazos del logo (su línea central, con el grosor del ícono).
+   El dibujo no cambia: solo se mueve. Los pies no se despegan del suelo.
+   calma: respira · escucha: se inclina y crece con la voz · piensa: una luz
+   recorre los trazos · listo: se estira y suelta
+   ===================================================================== */
+const SIL=[[44.9,-0.6,63.5,15.6,78.4,35.2,89.3,57.3,96.9,80.8,102.1,104.9,105.8,129.4,109,153.8,112.3,178.3],[122.3,45.2,129.6,61.7,137.5,78,145.4,94.3,153,110.7,160,127.5,165.8,144.6,170.1,162.2,172.3,180.1],[46.1,50.8,33.2,60.3,17.8,65.5,4.3,74.1,0,89.4,3.1,105.2,10,119.9,18.9,133.4,28.8,146.3,39.3,158.6,50.4,170.4,62.4,181.3,75.4,191,89.4,199.1,104.3,205.6,119.8,210.2,135.8,212.8],[30.8,317.7,49.5,301.7,68.2,285.8,86.8,269.7,105,253.2,122.5,236,140.2,219,160.3,204.9,183.6,199,200.6,215.3,208.8,238.4,213.1,262.6,215.8,287,218.7,311.4,223.8,335.5,231.9,358.6,242.6,380.7,255.2,401.8,269.2,422],[68.5,239.3,60,260.4,47.9,279.8,34.9,298.5,23,318,14.6,339.2,11.5,361.7,14.6,384.2,22.9,405.4],[154.5,254.1,151.8,275.8,152.5,297.6,156.2,319.2,162.8,340,172,359.9,183.5,378.5,197.2,395.6,212.5,411.2]];
+const Mz={mood:'calma',list:new Set(),t:0,raf:0,last:0,awake:0,kick:0,voz:0,p:{amp:1,lean:0,sway:0,dim:0,vel:1},ph:0};
+const MZ_TO={calma:{amp:1,lean:0,sway:0,dim:0,vel:1},escucha:{amp:.7,lean:-7,sway:0,dim:0,vel:1.3},piensa:{amp:.8,lean:0,sway:3.2,dim:1,vel:1.15}};
+const mzQuiet=matchMedia('(prefers-reduced-motion:reduce)');
+function mzD(P,o){const n=P.length/2,X=[],Y=[];for(let i=0;i<n;i++){let x=P[2*i],y=P[2*i+1];const w=Math.max(0,(225-y)/225),e=w*w*(3-2*Math.min(w,1));
+    const up=o.up*w,ch=1+o.ch*e;x=150+(x-150)*ch;y-=up;const a=o.rot*w*Math.PI/180,dx=x-160,dy=y-225;X[i]=160+dx*Math.cos(a)-dy*Math.sin(a);Y[i]=225+dx*Math.sin(a)+dy*Math.cos(a)}
+  const f=v=>v.toFixed(1);let s=`M${f(X[0])} ${f(Y[0])}`;for(let i=0;i<n-1;i++){const a=Math.max(i-1,0),b=i+1,c=Math.min(i+2,n-1);s+=`C${f(X[i]+(X[b]-X[a])/6)} ${f(Y[i]+(Y[b]-Y[a])/6)} ${f(X[b]-(X[c]-X[i])/6)} ${f(Y[b]-(Y[c]-Y[i])/6)} ${f(X[b])} ${f(Y[b])}`}return s}
+const mzSvg=()=>{const L=SIL.map(P=>mzD(P,{up:0,ch:0,rot:0}));return `<svg class="mz" viewBox="-172 -96 620 620" aria-hidden="true"><g class="mz__b">${L.map(d=>`<path d="${d}"/>`).join('')}</g><g class="mz__l">${L.map(d=>`<path d="${d}" pathLength="1"/>`).join('')}</g></svg>`};
+function mzAdd(el){const s=el.querySelector('.mz');if(!s)return;Mz.list.add({s,b:[...s.querySelectorAll('.mz__b path')],l:[...s.querySelectorAll('.mz__l path')],g:s.querySelector('.mz__b')});mzWake()}
+function mzWake(){Mz.awake=performance.now();if(!Mz.raf&&!mzQuiet.matches&&!document.hidden){Mz.last=0;Mz.raf=requestAnimationFrame(mzTick)}}
+function mzMood(m){if(Mz.mood!==m){Mz.mood=m;Mz.ph=0}mzWake()}
+const mzListo=()=>{Mz.kick=performance.now();mzWake()},mzVoz=()=>{Mz.voz=1;mzWake()};
+function mzTick(now){Mz.raf=0;if(document.hidden)return;const dt=Mz.last?Math.min(.06,(now-Mz.last)/1000):.016;
+  // en calma descansa después de un rato sin tocar nada; así no gasta batería
+  const calm=Mz.mood==='calma'&&now-Mz.awake>45000,q=Mz.p,to=MZ_TO[Mz.mood],k=1-Math.exp(-dt*4.5);
+  for(const i in q)q[i]+=((calm&&i==='amp'?0:to[i])-q[i])*k;
+  if(Mz.last&&now-Mz.last<30){Mz.raf=requestAnimationFrame(mzTick);return}Mz.last=now;
+  Mz.t+=dt*q.vel;Mz.ph+=dt;Mz.voz*=Math.exp(-dt*3.2);
+  const s=(now-Mz.kick)/1100,est=Mz.kick&&s<1?Math.sin(Math.PI*Math.pow(s,.7))*(1-s*.25):0,r=(1-Math.cos(Mz.t*Math.PI*2/4.6))/2;
+  const o={up:q.amp*13*r+est*26+Mz.voz*15,ch:q.amp*.045*r+Mz.voz*.05-est*.05,rot:q.lean+q.sway*Math.sin(Mz.t*Math.PI*2/3.4)};
+  for(const m of Mz.list){if(!m.s.isConnected){Mz.list.delete(m);continue}if(!m.s.getClientRects().length)continue;
+    const L=SIL.map(P=>mzD(P,o));m.b.forEach((e,i)=>e.setAttribute('d',L[i]));m.g.style.opacity=(1-.58*q.dim).toFixed(3);
+    m.l.forEach((e,i)=>{if(q.dim<.02){e.style.opacity=0;return}const c=(Mz.ph/2.1-[0,.1,.05,.24,.42,.42][i]+4)%1,u=c/.52;if(u>=1){e.style.opacity=0;return}
+      e.setAttribute('d',L[i]);const v=u*1.5-.5,a=Math.max(0,v),z=Math.min(1,v+.5);e.setAttribute('stroke-dasharray',`${Math.max(.001,z-a).toFixed(3)} 3`);e.setAttribute('stroke-dashoffset',(-a).toFixed(3));e.style.opacity=(q.dim*Math.min(1,u*5,(1-u)*5)).toFixed(3)})}
+  if(calm&&q.amp<.01){Mz.last=0;return}
+  if(Mz.list.size)Mz.raf=requestAnimationFrame(mzTick)}
+document.addEventListener('visibilitychange',mzWake);addEventListener('pointerdown',mzWake,{passive:true});
+/* cómo está ahora, y la frase que lo dice */
+function aiMood(){const m=OS.busy?'piensa':voice?'escucha':'calma';mzMood(m);const h=$('ai-st');if(h){const t={piensa:'Déjame ver…',escucha:'Te escucho',calma:sample?'Dime, yo te ayudo':'Todavía no estoy activa'}[m];if(h.textContent!==t)h.textContent=t}}
 function openAI(){const A=$('ai');A.hidden=false;$('more').hidden=true;
-  A.innerHTML=`<div class="ai__p" role="dialog" aria-label="Asistente"><div class="ai__h"><h2>Asistente</h2><button class="ap__k" id="ai-new" hidden>Empezar de nuevo</button>${AP_X}</div><div class="ai__l" id="ai-l" aria-live="polite"></div>
+  A.innerHTML=`<div class="ai__p" role="dialog" aria-label="Asistente"><div class="ai__h" id="ai-h"><span class="ai__a">${mzSvg()}</span><div><h2>Asistente</h2><p id="ai-st" role="status"></p></div>${AP_X}</div><div class="ai__l" id="ai-l" aria-live="polite"></div>
     <form class="ai__f" id="ai-f"><textarea id="ai-t" rows="1" placeholder="Escribe o habla" aria-label="Escribe o habla"></textarea><button type="submit" id="ai-b"></button></form></div>`;
   const ta=$('ai-t'),b=$('ai-b');
   const sync=()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,150)+'px';const m=!ta.value.trim();b.innerHTML=`<svg viewBox="0 0 24 24">${m?MIC:SEND}</svg>`;b.setAttribute('aria-label',m?'Hablar':'Enviar')};
   ta._sync=sync;ta.oninput=sync;ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('ai-f').requestSubmit()}};
   $('ai-f').onsubmit=e=>{e.preventDefault();const v=ta.value.trim();if(voice){voice.stop();return}if(!v){listen();return}ta.value='';sync();ask(v)};
-  sync();aiLog()}
+  sync();mzAdd($('ai-h'));aiLog()}
+$('fab').innerHTML=mzSvg();mzAdd($('fab'));
 $('fab').onclick=()=>openAI();
 $('ai').addEventListener('click',async e=>{
   if(e.target===$('ai')||e.target.closest('[data-close]')){closeAI();return}
@@ -2749,7 +2791,7 @@ $('ai').addEventListener('click',async e=>{
 async function aiDo(id){const a=OS.actions.find(x=>x.id===id);if(!a||a.busy||(a.state==='done'&&!a.p.win))return;a.busy=true;
   try{ // se revisa otra vez al confirmar: la agenda pudo cambiar mientras tanto
     if(a.state!=='done')a.p=aiPlan(a.x);
-    const nx=await a.p.run(a);a.state='done';if(nx){aiAdd(nx,OS.chat[OS.chat.length-1]);a.child=OS.actions[OS.actions.length-1].id}}
+    const nx=await a.p.run(a);a.state='done';mzListo();if(nx){aiAdd(nx,OS.chat[OS.chat.length-1]);a.child=OS.actions[OS.actions.length-1].id}}
   catch(err){OS.chat.push({role:'assistant',content:err.message&&!/fetch|unavailable/i.test(err.message)?err.message:'No se pudo guardar. Revisa tu internet e inténtalo otra vez.',local:true})}
   a.busy=false;aiLog()}
 function aiAdd(x,m){const p=aiPlan(x),a={id:uid(),x,p};OS.actions.push(a);m.actions=[...(m.actions||[]),a.id]}
@@ -2769,16 +2811,16 @@ async function ask(q){q=q.trim();if(!q||OS.busy)return;if($('ai').hidden)openAI(
     if(errs.length)m.content=[m.actions?m.content:'',...new Set(errs)].filter(Boolean).join('\n');
     if(!m.content&&!m.actions)m.content='No te entendí bien. ¿Me lo dices de otra forma?';
   }catch(err){m.content=aiErr(err)||'';m.local=true;const u=OS.chat[OS.chat.indexOf(m)-1];if(u)u.local=true}
-  m.wait=false;OS.busy=false;aiLog()}
+  m.wait=false;OS.busy=false;aiLog();if(!m.local)mzListo()}
 /* ----- hablarle ----- */
 let voice=null;
 function listen(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,ta=$('ai-t'),b=$('ai-b');
   const alt=()=>{ta.focus();toast('Toca el micrófono de tu teclado y habla')};if(!SR){alt();return}
   const v=new SR();v.lang='es-US';v.interimResults=true;v.continuous=false;let bad=false;
-  v.onresult=e=>{ta.value=[...e.results].map(r=>r[0].transcript).join('');ta._sync();b.innerHTML=`<svg viewBox="0 0 24 24">${SEND}</svg>`};
+  v.onresult=e=>{mzVoz();ta.value=[...e.results].map(r=>r[0].transcript).join('');ta._sync();b.innerHTML=`<svg viewBox="0 0 24 24">${SEND}</svg>`};
   v.onerror=e=>{bad=true;if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='language-not-supported')alt();else if(e.error==='no-speech')toast('No te escuché. Toca y habla otra vez.')};
-  v.onend=()=>{voice=null;b.classList.remove('rec');ta.placeholder='Escribe o habla';const q=ta.value.trim();if(q&&!bad&&!$('ai').hidden){ta.value='';ta._sync();ask(q)}else ta._sync()};
-  try{v.start();voice=v;b.classList.add('rec');b.setAttribute('aria-label','Terminar de hablar');ta.placeholder='Te escucho…'}catch(_){voice=null;alt()}}
+  v.onend=()=>{voice=null;aiMood();b.classList.remove('rec');ta.placeholder='Escribe o habla';const q=ta.value.trim();if(q&&!bad&&!$('ai').hidden){ta.value='';ta._sync();ask(q)}else ta._sync()};
+  try{v.start();voice=v;aiMood();b.classList.add('rec');b.setAttribute('aria-label','Terminar de hablar');ta.placeholder='Te escucho…'}catch(_){voice=null;alt()}}
 async function brief(auto){
   OS.briefText='Preparando tu resumen…';if(OS.mod==='inicio'){$('brief')&&($('brief').hidden=false);$('brief-t')&&($('brief-t').textContent=OS.briefText)}
   if(!sample){OS.briefText='El resumen con AI funciona dentro de Claude.';scheduleRender();return}
