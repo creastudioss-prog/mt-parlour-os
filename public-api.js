@@ -259,6 +259,7 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
       let cid = findClient(phone, email);
       if (cid) { const c = col('clients')[cid]; if (email && !c.email) c.email = email; if (flags.length) c.flags = [...new Set([...(c.flags || []), ...flags])]; }
       else { cid = 'c-' + uid(); col('clients')[cid] = { name, phone, email, ig: '', birthday: '', skinType: '', flags, notes: '', tags: [], source: 'web', referredBy: '', credit: 0, marketingOk: false, createdAt: new Date().toISOString() }; }
+      if (b.lang === 'en') col('clients')[cid].lang = 'en';   // reservó en inglés: los mensajes de María le salen en inglés
       const tk = ensureToken(cid), S = settings(), bid = 'b-' + uid();
       const dep = depositOn();
       const booking = { serviceId: s.id, serviceName: s.name, category: s.cat, dur: s.dur, priceFrom: s.price, date: b.date, start: b.start, clientId: cid, client: { name: col('clients')[cid].name, phone, email }, flags, note: str(b.note, 500), status: dep ? 'hold' : 'confirmed', holdUntil: dep ? new Date(Date.now() + HOLD_MIN * 60e3).toISOString() : null, deposit: dep ? +S.deposit : 0, depositPaid: false, depositStatus: dep ? 'esperando' : null, depositMethod: dep ? 'Zelle' : '', releaseKey: token(), source: 'web', staffId: 'mt', createdAt: new Date().toISOString(), log: [{ at: new Date().toISOString(), by: 'web', text: dep ? `Reserva web apartada ${HOLD_MIN} min · esperando el depósito por Zelle` : 'Reserva web confirmada' }] };
