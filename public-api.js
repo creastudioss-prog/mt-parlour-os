@@ -12,7 +12,7 @@ function loadCatalog(appFile) {
   const src = fs.readFileSync(appFile, 'utf8');
   const a = src.indexOf('const OPEN='), b = src.indexOf('/* Ventas */');
   if (a < 0 || b < 0) throw new Error('No se encontró el catálogo en app.html');
-  const code = src.slice(a, b) + '\n;({OPEN,CLOSE,STEP,HOURS,CATS,SERVICES,SVC,HEALTH,CONTRA,CONSENT_SVCS,REBOOK_DAYS,contraFor,needsConsent,consentText,applyCatalog,applyHours});';
+  const code = src.slice(a, b) + '\n;({OPEN,CLOSE,STEP,HOURS,CATS,SERVICES,SVC,HEALTH,CONTRA,CONSENT_SVCS,REBOOK_DAYS,contraFor,needsConsent,consentText,consentTextEn,applyCatalog,applyHours});';
   return vm.runInNewContext(code, {});
 }
 
@@ -23,6 +23,15 @@ const AFTERCARE = {
   'Wax · Hombres': ['Nada de sol, sauna, piscina ni ejercicio intenso por 24 horas.', 'No uses cremas perfumadas en la zona por 24 horas.', 'Exfolia suavemente a partir del tercer día para evitar vellos encarnados.'],
   'HIFU': ['Es normal sentir la zona sensible o un poco hinchada por unos días.', 'Usa protector solar diario.', 'Evita calor intenso (sauna, vapor) por 3 días.', 'Los resultados se ven poco a poco en las siguientes semanas.'],
   'Consulta': ['Trae a tu próxima cita la lista de productos que usas.']
+};
+
+const WAX_CARE_EN = ['No sun, sauna, pool or intense exercise for 24 hours.', 'Keep scented creams off the area for 24 hours.', 'From the third day, exfoliate gently to help prevent ingrown hairs.', 'Wear loose clothing today.'];
+const AFTERCARE_EN = {
+  'Faciales': ['Avoid direct sun for 48 hours and wear SPF 30 or higher every day.', 'Skip retinol, acids and scrubs for 3 days.', 'Moisturize morning and night.', 'If redness hasn’t settled after 48 hours, message María.'],
+  'Masajes': ['Drink plenty of water for the rest of the day.', 'Avoid very hot showers for a few hours.', 'Rest and skip intense exercise today.'],
+  'Wax · Mujeres': WAX_CARE_EN, 'Wax · Hombres': WAX_CARE_EN.slice(0, 3),
+  'HIFU': ['It’s normal for the area to feel tender or slightly swollen for a few days.', 'Wear sunscreen every day.', 'Avoid intense heat (sauna, steam) for 3 days.', 'Results show gradually over the following weeks.'],
+  'Consulta': ['Bring a list of the products you use to your next appointment.']
 };
 
 const pad = n => String(n).padStart(2, '0');
@@ -148,27 +157,32 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
     const t0 = ymdNY(), S = settings();
     const all = Object.entries(col('bookings')).filter(([, b]) => b.clientId === id).map(([bid, b]) => ({ bid, ...b })).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
     const consents = Object.values(col('consents')).filter(x => x.clientId === id);
-    const upcoming = all.filter(b => b.date >= t0 && ['confirmed', 'hold'].includes(eff(b))).map(b => ({
+    const live = all.filter(b => b.date >= t0 && ['confirmed', 'hold'].includes(eff(b)));
+    // se venció el tiempo del depósito: se le explica en vez de que la cita desaparezca
+    const lapsed = all.filter(b => eff(b) === 'expired' && !b.released && !b.depositPaid && b.date >= t0 && Date.now() - Date.parse(b.holdUntil || 0) < 48 * 3600e3 && !live.some(x => (x.createdAt || '') > (b.createdAt || ''))).slice(-1);
+    const upcoming = [...lapsed, ...live].map(b => ({
       id: b.bid, serviceName: label(cat.SVC[b.serviceId]) || b.serviceName, serviceId: b.serviceId, category: b.category, date: b.date, start: b.start, dur: b.dur, status: eff(b),
       canChange: hoursUntil(b) >= (S.refundHours || 24), depositPaid: !!b.depositPaid && !b.depositRefunded, deposit: b.deposit,
-      depositStatus: b.deposit ? (b.depositPaid ? 'recibido' : (b.depositStatus || 'esperando')) : null, releaseKey: b.releaseKey || '',
+      depositStatus: b.deposit ? (b.depositPaid ? 'recibido' : (b.depositStatus || 'esperando')) : null, releaseKey: b.releaseKey || '', holdUntil: eff(b) === 'hold' && b.depositStatus !== 'enviado' ? b.holdUntil : null,
+      stillFree: eff(b) !== 'expired' || (hoursUntil(b) > 0 && slots(b.date, b.dur, b.bid).includes(b.start)),
       needsConsent: cat.needsConsent(b.serviceId), consentSigned: !!b.consentId || consents.some(x => x.bookingId === b.bid)
     }));
     const visits = all.filter(b => ['done', 'paid'].includes(b.status));
-    const history = visits.slice().reverse().map(b => ({ serviceName: label(cat.SVC[b.serviceId]) || b.serviceName, category: b.category, date: b.date }));
+    const history = visits.slice().reverse().map(b => ({ serviceId: b.serviceId, serviceName: label(cat.SVC[b.serviceId]) || b.serviceName, category: b.category, date: b.date }));
     const last = visits[visits.length - 1];
     let rebook = null;
-    if (last && !upcoming.length && cat.SVC[last.serviceId] && !cat.SVC[last.serviceId].off && cat.SVC[last.serviceId].web) { const days = cat.REBOOK_DAYS[last.category] || 30; rebook = { serviceId: last.serviceId, serviceName: label(cat.SVC[last.serviceId]) || last.serviceName, due: addDays(last.date, days) }; }
+    if (last && !live.length && cat.SVC[last.serviceId] && !cat.SVC[last.serviceId].off && cat.SVC[last.serviceId].web) { const days = cat.REBOOK_DAYS[last.category] || 30; rebook = { serviceId: last.serviceId, serviceName: label(cat.SVC[last.serviceId]) || last.serviceName, due: addDays(last.date, days) }; }
     const photos = Object.values(col('photos')).filter(p => p.clientId === id && p.shared).map(p => ({ src: p.data, kind: p.kind, date: (p.at || p.createdAt || '').slice(0, 10) }));
     const pkgs = Object.values(col('cpackages')).filter(p => p.clientId === id && p.used < p.sessions).map(p => ({ name: p.name, used: p.used, sessions: p.sessions }));
     const mb = Object.values(col('memberships')).find(m => m.clientId === id && m.status === 'activa');
-    const careCat = (upcoming[0] && null) || (last && last.category);
+    const careCat = last && last.category;
     return {
-      client: { name: c.name, first: (c.name || '').split(' ')[0], email: c.email || '', phone: c.phone || '', since: (c.createdAt || '').slice(0, 10) },
+      client: { name: c.name, first: (c.name || '').split(' ')[0], email: c.email || '', phone: c.phone || '', since: (c.createdAt || '').slice(0, 10), lang: c.lang === 'en' ? 'en' : 'es', flags: (c.flags || []).filter(f => cat.HEALTH.includes(f)) },
+      address: S.address || '171 W 230th St, Suite 107, Bronx, NY 10463', today: t0,
       upcoming, history, rebook, photos, packages: pkgs,
-      membership: mb ? { name: 'Membresía Parlour', perks: '1 Facial Regular al mes + 10% en productos', usedThisMonth: mb.lastUsedMonth === t0.slice(0, 7) } : null,
+      membership: mb ? { name: 'Membresía Parlour', perks: '1 Facial de Rostro al mes y 10% en productos', perksEn: '1 signature facial a month and 10% off products', usedThisMonth: mb.lastUsedMonth === t0.slice(0, 7) } : null,
       note: c.sharedNote || '',
-      aftercare: careCat && AFTERCARE[careCat] ? { service: label(cat.SVC[last.serviceId]) || last.serviceName, date: last.date, items: AFTERCARE[careCat] } : null,
+      aftercare: careCat && AFTERCARE[careCat] ? { serviceId: last.serviceId, itemsEn: AFTERCARE_EN[careCat], service: label(cat.SVC[last.serviceId]) || last.serviceName, date: last.date, items: AFTERCARE[careCat] } : null,
       policy: { refundHours: S.refundHours || 24, deposit: depositOn() ? +S.deposit : 0, zelle: zelle() },
       whatsapp: '13474795229'
     };
@@ -225,7 +239,7 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
       let b; try { b = JSON.parse(await readBody(req, 2000)); } catch { return send(res, 400, { error: 'bad_request' }); }
       const bk = col('bookings')[b.b];
       if (bk && bk.status === 'hold' && !bk.depositPaid && keyOk(bk, b.k)) {
-        bk.status = 'expired'; bk.holdUntil = new Date().toISOString();
+        bk.status = 'expired'; bk.released = true; bk.holdUntil = new Date().toISOString();
         bk.log = [...(bk.log || []), { at: new Date().toISOString(), by: 'web', text: 'La clienta soltó la hora sin mandar el depósito' }];
         skipReminders(b.b); commit();
       }
@@ -297,24 +311,30 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
         const sig = str(body.signature, 80);
         if (sig.length < 3 || !body.agree) return send(res, 400, { error: 'Escribe tu nombre completo y marca la casilla.' });
         const xid = 'x-' + uid(), s = cat.SVC[bk.serviceId];
-        col('consents')[xid] = { clientId: id, clientName: c.name, bookingId: body.bookingId, serviceId: s.id, serviceName: s.name, text: cat.consentText(s, c.name), signature: sigSvg(sig), typedName: sig, signedAt: new Date().toISOString(), via: 'app de la clienta', medicalAuth: !!body.medicalAuth };
+        col('consents')[xid] = { clientId: id, clientName: c.name, bookingId: body.bookingId, serviceId: s.id, serviceName: s.name, text: body.lang === 'en' ? cat.consentTextEn(s, c.name) : cat.consentText(s, c.name), lang: body.lang === 'en' ? 'en' : 'es', signature: sigSvg(sig), typedName: sig, signedAt: new Date().toISOString(), via: 'app de la clienta', medicalAuth: !!body.medicalAuth };
         bk.consentId = xid; commit();
         return send(res, 200, profile(id, c));
       }
       if (action === '/consenttext') {
         if (!mine) return send(res, 400, { error: 'bad_request' });
-        return send(res, 200, { text: cat.consentText(cat.SVC[bk.serviceId], c.name) });
+        return send(res, 200, { text: (body.lang === 'en' ? cat.consentTextEn : cat.consentText)(cat.SVC[bk.serviceId], c.name) });
       }
-      if (action === '/book') {   // reservar de nuevo desde la app
+      if (action === '/lang') { c.lang = body.lang === 'en' ? 'en' : 'es'; commit(); return send(res, 200, profile(id, c)); }   // los mensajes de María le salen en ese idioma
+      if (action === '/book') {   // reservar desde la app: ya sabemos quién es
+        if (settings().onlineBooking === false) return send(res, 403, { error: 'Las reservas en línea están en pausa. Escríbele a María por WhatsApp para agendar.' });
         const s = cat.SVC[body.serviceId];
         if (s && (s.off || !s.web)) return send(res, 409, { error: 'Ese servicio ya no está disponible. Escoge otro o escríbele a María.' });
         if (!s || !isDate(body.date) || !isHM(body.start)) return send(res, 400, { error: 'Falta el día o la hora.' });
-        const cf = cat.contraFor(s.id, c.flags || []);
-        if (cf.block.length) return send(res, 409, { error: `Este servicio no se puede reservar en línea: ${cf.block[0].why}. Escríbele a María.` });
+        // ella ve lo que ya había marcado y lo corrige: vale lo que diga hoy, y lo que quitó queda anotado para María
+        const was = (c.flags || []).filter(f => cat.HEALTH.includes(f)), now = Array.isArray(body.flags) ? body.flags.filter(f => cat.HEALTH.includes(f)) : was, off = was.filter(f => !now.includes(f));
+        const cf = cat.contraFor(s.id, now);
+        if (cf.block.length) return send(res, 409, { error: `Por tu salud, este servicio no se puede reservar en línea: ${cf.block[0].why}. Escríbele a María por WhatsApp y te recomienda una alternativa.`, contra: true });
         if (!slots(body.date, s.dur).includes(body.start)) return send(res, 409, { error: 'Ese horario se acaba de ocupar.' });
         const bid = 'b-' + uid(), S = settings();
         const dep = depositOn();
-        const booking = { serviceId: s.id, serviceName: s.name, category: s.cat, dur: s.dur, priceFrom: s.price, date: body.date, start: body.start, clientId: id, client: { name: c.name, phone: c.phone, email: c.email }, flags: c.flags || [], note: '', status: dep ? 'hold' : 'confirmed', holdUntil: dep ? new Date(Date.now() + HOLD_MIN * 60e3).toISOString() : null, deposit: dep ? +S.deposit : 0, depositPaid: false, depositStatus: dep ? 'esperando' : null, depositMethod: dep ? 'Zelle' : '', releaseKey: token(), source: 'app', staffId: 'mt', createdAt: new Date().toISOString(), log: [{ at: new Date().toISOString(), by: 'app', text: dep ? `Reserva desde su app apartada ${HOLD_MIN} min · esperando el depósito por Zelle` : 'Reserva desde su app confirmada' }] };
+        const booking = { serviceId: s.id, serviceName: s.name, category: s.cat, dur: s.dur, priceFrom: s.price, date: body.date, start: body.start, clientId: id, client: { name: c.name, phone: c.phone, email: c.email }, flags: now, note: '', status: dep ? 'hold' : 'confirmed', holdUntil: dep ? new Date(Date.now() + HOLD_MIN * 60e3).toISOString() : null, deposit: dep ? +S.deposit : 0, depositPaid: false, depositStatus: dep ? 'esperando' : null, depositMethod: dep ? 'Zelle' : '', releaseKey: token(), source: 'app', staffId: 'mt', createdAt: new Date().toISOString(), log: [{ at: new Date().toISOString(), by: 'app', text: dep ? `Reserva desde su app apartada ${HOLD_MIN} min · esperando el depósito por Zelle` : 'Reserva desde su app confirmada' }] };
+        if (off.length) booking.log.push({ at: new Date().toISOString(), by: 'app', text: `Dice que ya no le aplica: ${off.join(', ')}` });
+        c.flags = [...(c.flags || []).filter(f => !cat.HEALTH.includes(f)), ...now];
         col('bookings')[bid] = booking; addReminders(bid, booking); commit();
         notify(dep ? 'apartada' : 'booked', c, booking);
         return send(res, 200, { ...profile(id, c), deposit: dep ? { ...depositPublic(booking), key: booking.releaseKey, bookingId: bid } : null });

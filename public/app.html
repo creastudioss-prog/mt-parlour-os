@@ -1154,7 +1154,18 @@ function consentText(s,name){
     s.id==='microdermoabrasion'?'enrojecimiento y sensibilidad por 24–48 horas; mayor sensibilidad al sol':
     s.id==='masaje-postquirurgico'?'molestia o sensibilidad en la zona operada. REQUIERE autorización escrita de tu médico':
     s.cat.startsWith('Wax')?'enrojecimiento, irritación, vellos encarnados y, en piel sensible, pequeñas lesiones':'enrojecimiento o sensibilidad temporal';
-  return `CONSENTIMIENTO INFORMADO · ${s.name.toUpperCase()}\nMT Aesthetics · The Parlour\n\nYo, ${name||'la clienta'}, autorizo a Maria Teresa a realizarme el tratamiento “${s.name}”.\n\n1. Me explicaron en qué consiste el tratamiento y los resultados esperados. Entiendo que los resultados varían de persona a persona.\n2. Posibles efectos: ${risk}.\n3. Declaro que la información de salud que di es verdadera y completa. Avisaré de cualquier cambio (embarazo, medicamentos, cirugías).\n4. Seguiré las indicaciones de cuidado posterior.\n5. Puedo detener el tratamiento en cualquier momento.\n\nTexto de ejemplo. Debe revisarlo un profesional antes de usarlo con clientas.`;
+  return `CONSENTIMIENTO INFORMADO · ${s.name.toUpperCase()}\nMT Aesthetics · The Parlour\n\nYo, ${name||'la clienta'}, autorizo a María Teresa a realizarme el tratamiento “${s.name}”.\n\n1. Me explicaron en qué consiste el tratamiento y los resultados esperados. Entiendo que los resultados varían de persona a persona.\n2. Posibles efectos: ${risk}.\n3. Declaro que la información de salud que di es verdadera y completa. Avisaré de cualquier cambio (embarazo, medicamentos, cirugías).\n4. Seguiré las indicaciones de cuidado posterior.\n5. Puedo detener el tratamiento en cualquier momento.`;
+}
+/* el mismo texto en inglés, punto por punto */
+const CONS_EN={'microdermoabrasion':'Microdermabrasion','radiofrecuencia-facial':'Radiofrequency Facial','reductor-cavitacion':'Cavitation Body Contouring','facial-intima':'Intimate Area Facial','masaje-postquirurgico':'Post-Surgical Massage','wax-m-brazilian':'Brazilian Wax','wax-h-brazilian':'Brazilian Wax','hifu-rostro':'HIFU Face','hifu-intima-mujer':'HIFU Intimate Area','hifu-corporal':'HIFU Body'};
+function consentTextEn(s,name){const n=CONS_EN[likeId(s.id)]&&s.id===likeId(s.id)?CONS_EN[s.id]:s.name;
+  const risk=s.cat==='HIFU'?'redness, tenderness or slight swelling for a few hours or days; in rare cases, discomfort in the area or temporary changes in sensation':
+    s.id==='radiofrecuencia-facial'?'warmth, temporary redness and, in rare cases, small superficial burns':
+    s.id==='reductor-cavitacion'?'redness, thirst, a need to urinate and mild discomfort; results depend on several sessions, diet and exercise':
+    s.id==='microdermoabrasion'?'redness and sensitivity for 24–48 hours; increased sensitivity to the sun':
+    s.id==='masaje-postquirurgico'?'discomfort or tenderness in the operated area. REQUIRES written authorization from your doctor':
+    s.cat.startsWith('Wax')?'redness, irritation, ingrown hairs and, on sensitive skin, small lesions':'temporary redness or sensitivity';
+  return `INFORMED CONSENT · ${n.toUpperCase()}\nMT Aesthetics · The Parlour\n\nI, ${name||'the client'}, authorize María Teresa to perform the “${n}” treatment on me.\n\n1. The treatment and its expected results were explained to me. I understand that results vary from person to person.\n2. Possible effects: ${risk}.\n3. I declare that the health information I gave is true and complete. I will report any change (pregnancy, medication, surgery).\n4. I will follow the aftercare instructions.\n5. I can stop the treatment at any time.`;
 }
 
 /* Ventas */
