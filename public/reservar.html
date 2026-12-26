@@ -172,7 +172,7 @@ function render(){
     const list=CAT.services.filter(s=>s.cat===S.cat);
     a.innerHTML=steps()+`${S.notice?`<div class="warn" role="status" style="margin:0 0 18px">${esc(S.notice)}</div>`:''}<h1>¿Qué te gustaría?</h1><p class="lede">Una clienta a la vez. Todo se confirma en tu consulta de piel.</p>
     <div class="tabs" role="group" aria-label="Categorías">${cats.map(c=>`<button class="tab" data-cat="${esc(c)}" aria-pressed="${c===S.cat}">${esc(c==='Consulta'?'Consulta de piel':NAME(c))}</button>`).join('')}</div>
-    <div class="list">${list.map(s=>`<button class="svc" data-svc="${s.id}" aria-pressed="${S.svc&&S.svc.id===s.id}"><span><b>${esc(s.name)}</b><small>${s.dur} min</small></span><span class="pr">${s.priceFrom?'desde $'+s.priceFrom:'sin costo'}</span></button>`).join('')}</div>
+    <div class="list">${list.map(s=>`<button class="svc" data-svc="${s.id}" aria-pressed="${S.svc&&S.svc.id===s.id}"><span><b>${esc(s.name)}</b><small>${s.dur} min</small></span><span class="pr">${s.priceFrom?'$'+s.priceFrom:'gratis'}</span></button>`).join('')}</div>
     <p class="foot">¿Primera vez o tienes dudas? Escríbele a María por <a href="https://wa.me/13474795229?text=${encodeURIComponent('Hola María Teresa, quiero información para reservar.')}">WhatsApp</a>.</p>`;
     bar(`<button class="btn" id="next" ${S.svc?'':'disabled'}>${S.svc?'Continuar · '+esc(S.svc.name):'Elige un servicio'}</button>`);
   }
