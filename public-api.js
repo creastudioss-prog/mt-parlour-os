@@ -113,7 +113,7 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
   // cavitación: médicos). Las citas que ya existen se siguen viendo, moviendo y cancelando igual.
   const paused = s => !!s && (s.cat === 'Masajes' || s.cat === 'HIFU' || s.id === 'radiofrecuencia-facial'
     // no venían en la lista de María (dic 2026): se agendan por dentro, no en la página
-    || ['facial-acne', 'facial-axilas', 'wax-m-piernas-completa'].includes(s.id) || (s.cat === 'Wax · Hombres' && s.id !== 'wax-h-espalda'));
+    || ['facial-intima', 'facial-acne', 'facial-axilas', 'wax-m-piernas-completa'].includes(s.id) || (s.cat === 'Wax · Hombres' && s.id !== 'wax-h-espalda'));
   const label = s => !s ? '' : s.cat === 'HIFU' ? 'HIFU · ' + s.name : s.cat.startsWith('Wax') ? 'Depilación ' + (s.cat.includes('Hombres') ? 'hombre' : 'mujer') + ' · ' + s.name : s.name;
   const svcPublic = s => ({ id: s.id, cat: s.cat, name: s.name, dur: s.dur, priceFrom: s.price, consent: cat.needsConsent(s.id) });
 
