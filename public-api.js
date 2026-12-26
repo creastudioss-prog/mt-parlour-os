@@ -193,7 +193,7 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
     if (m) return send(res, 200, { name: 'MT Aesthetics', short_name: 'MT Parlour', start_url: `/c/${m[1]}`, scope: `/c/${m[1]}`, display: 'standalone', background_color: '#F4EFE6', theme_color: '#1F2D24', icons: [{ src: '/pub/app-icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/pub/app-icon-512.png', sizes: '512x512', type: 'image/png' }] }, 'application/manifest+json');
 
     if (p === '/api/public/catalog') {
-      return send(res, 200, { cats: cat.CATS, services: cat.SERVICES.filter(s => s.id !== 'consulta').map(svcPublic).concat([svcPublic(cat.SVC['consulta'])]), health: cat.HEALTH, hours: cat.HOURS, policy: { deposit: settings().deposit, refundHours: settings().refundHours, daysAhead: BOOK_DAYS_AHEAD }, deposit: depositOn() ? { amount: +settings().deposit, zelle: zelle(), policy: POLICY(settings()), minutes: HOLD_MIN } : null, open: settings().onlineBooking !== false, today: ymdNY() });
+      return send(res, 200, { cats: cat.CATS.filter(c => cat.SERVICES.some(s => s.cat === c)), services: cat.SERVICES.filter(s => s.id !== 'consulta').map(svcPublic).concat([svcPublic(cat.SVC['consulta'])]), health: cat.HEALTH, hours: cat.HOURS, policy: { deposit: settings().deposit, refundHours: settings().refundHours, daysAhead: BOOK_DAYS_AHEAD }, deposit: depositOn() ? { amount: +settings().deposit, zelle: zelle(), policy: POLICY(settings()), minutes: HOLD_MIN } : null, open: settings().onlineBooking !== false, today: ymdNY() });
     }
     if (p === '/api/public/slots') {
       const s = cat.SVC[url.searchParams.get('service')], date = url.searchParams.get('date') || '';

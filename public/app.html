@@ -1060,8 +1060,9 @@ const SVC=Object.fromEntries(SERVICES.map(s=>[s.id,s]));
 /* Cambios que hace María en "Servicios y precios" (settings.main.services). SERVICES queda solo con lo que ofrece;
    SVC conserva todo, para que las citas viejas sigan teniendo nombre. Un servicio nuevo sigue las reglas de salud,
    consentimiento e inventario de uno parecido (like). Lo usan igual el programa y el servidor. */
-/* No venían en la lista que mandó María el 25 dic 2026: quedan apagados hasta que ella confirme. */
-const BASE_OFF=['facial-acne','facial-axilas','reflexologia','masaje-postquirurgico','reductor-cavitacion','correccion-postura','wax-m-piernas-completa','wax-h-brazilian','wax-h-axilas','wax-h-abdomen','wax-h-muslo','wax-h-piernas-media','wax-h-piernas-completa','hifu-intima-mujer'];
+/* Apagados: los que piden una licencia que falta (masajes, HIFU, radiofrecuencia, cavitación) y los que no venían
+   en la lista que mandó María el 25 dic 2026. */
+const BASE_OFF=['masaje-30','masaje-espalda','masaje-relajacion-60','masaje-relajacion-90','radiofrecuencia-facial','hifu-rostro','hifu-corporal','facial-acne','facial-axilas','reflexologia','masaje-postquirurgico','reductor-cavitacion','correccion-postura','wax-m-piernas-completa','wax-h-brazilian','wax-h-axilas','wax-h-abdomen','wax-h-muslo','wax-h-piernas-media','wax-h-piernas-completa','hifu-intima-mujer'];
 const BASE_SVC=SERVICES.map(s=>({...s,off:BASE_OFF.includes(s.id)})),SVC_LIKE={'Faciales':'facial-regular','Masajes':'masaje-relajacion-60','Wax · Mujeres':'wax-m-piernas-media','Wax · Hombres':'wax-h-espalda','HIFU':'hifu-corporal'};
 const likeId=id=>(SVC[id]&&SVC[id].like)||id;
 let svcKey='';
@@ -1131,7 +1132,7 @@ const CONFIRM_EN='Hi {nombre}, this is María Teresa from MT Aesthetics. Your ap
 const DEFAULT_SETTINGS={confirmEs:CONFIRM_ES,confirmEn:CONFIRM_EN,address:'171 W 230th St, Suite 107, Bronx, NY 10463',deposit:25,depositOn:true,zelleName:'María Teresa',zellePhone:'(347) 479-5229',monthlyGoal:6000,taxRate:0.08875,fullPayAfterNoShows:2,refundHours:24,
   referral:{giver:15,receiver:10},staff:[{id:'mt',name:'María Teresa',commission:0,role:'Dueña'}],
   channels:{email:'simulado',sms:'pendiente A2P',whatsapp:'en espera',pana:'simulado',meta:'simulado',google:'simulado',zelle:'activo',quickbooks:'pendiente'},
-  templates:[{t:'Precios',m:'¡Hola! El facial de rostro está en $120 y los masajes van desde $50. Cada servicio se confirma en tu consulta de piel. Reserva aquí: mtaesthetics.org/reservas'},
+  templates:[{t:'Precios',m:'¡Hola! El facial de rostro está en $120. Cada servicio se confirma en tu consulta de piel. Reserva aquí: mtaesthetics.org/reservas'},
     {t:'Horario',m:'Atendemos de lunes a sábado de 10am a 6pm y domingos de 10am a 2pm, solo con cita. Una clienta a la vez. Reserva en mtaesthetics.org/reservas'},
     {t:'Ubicación',m:'Estamos en New York. Te enviamos la dirección exacta al confirmar tu cita.'},
     {t:'Gracias',m:'¡Gracias por tus palabras! Nos alegra muchísimo. Te esperamos pronto en el parlour 🤍'}],
