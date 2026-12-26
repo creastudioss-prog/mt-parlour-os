@@ -624,6 +624,7 @@ body{background:var(--cream)}
 .tog[aria-checked=true]{background:var(--euca)}.tog[aria-checked=true]::after{transform:translateX(20px)}
 .r-link{display:flex;gap:8px}
 a.btn{text-decoration:none!important;color:var(--euca)}
+a.btn--pri{color:var(--on-cta)}
 .r-link input{flex:1;min-width:0;border:1px solid var(--line);background:var(--paper);border-radius:3px;padding:12px;font:inherit;font-size:14px;color:var(--euca)}
 .r-list{display:grid}
 .r-row{display:flex;justify-content:space-between;gap:12px;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 0;text-align:left;font-size:14px;color:var(--euca)}
@@ -721,7 +722,8 @@ a.btn{text-decoration:none!important;color:var(--euca)}
   const merge=(a,b)=>{const o={...(a||{})};for(const k in b){o[k]=isObj(b[k])&&isObj(o[k])?merge(o[k],b[k]):b[k]}return o};
   async function write(op,c,id,data){cache[c]=cache[c]||{};
     if(op==='set')cache[c][id]=data;if(op==='update')cache[c][id]=merge(cache[c][id],data);if(op==='delete')delete cache[c][id];emit();
-    const r=await api('/api/db',{op,c,id,data});if(r&&typeof r.rev==='number')rev=r.rev}
+    const r=await api('/api/db',{op,c,id,data});// si el servidor avanzó más de un paso, otra persona cambió algo (una reserva nueva): se vuelve a leer todo
+    if(r&&typeof r.rev==='number'){if(r.rev===rev+1)rev=r.rev;else if(r.rev>rev)pull()}}
   const db={collection(c){return {onSnapshot(next){const s={c,next};subs.push(s);start();if(rev>=0)next(snap(c));return()=>{subs=subs.filter(x=>x!==s)}},
     doc(id){return {set:d=>write('set',c,id,d),update:d=>write('update',c,id,d),delete:()=>write('delete',c,id)}}}}};
   const sample=async(input,opts={})=>{let r;
@@ -820,7 +822,10 @@ const MEMB={id:'parlour',name:'Membresía Parlour',price:79,serviceId:'facial-re
 const FU_TYPES={reminder24:'Recordatorio 24 horas',reminder2:'Recordatorio 2 horas',postcare:'Cuidados post-tratamiento',survey:'Encuesta de satisfacción',review:'Pedir reseña en Google',rebook:'Recordatorio para volver',lead:'Contactar clienta potencial',winback:'Te extrañamos',waitlist:'Horario liberado (lista de espera)',recovery:'Llamar: clienta insatisfecha',birthday:'Cumpleaños'};
 const EXP_CATS=['Productos','Renta','Servicios','Marketing','Equipos','Comisiones','Impuestos','Otros'];
 const SOURCES=['web','Instagram','Facebook','Google','Referida','WhatsApp','Pana (llamada)','Caminando','Teléfono','En persona','TikTok'];
-const DEFAULT_SETTINGS={deposit:25,depositOn:true,zelleName:'María Teresa',zellePhone:'(347) 479-5229',monthlyGoal:6000,taxRate:0.08875,fullPayAfterNoShows:2,refundHours:24,
+/* Mensaje de confirmación que María manda desde su teléfono. Se edita en Ajustes. */
+const CONFIRM_ES='Hola {nombre}, soy María Teresa, de MT Aesthetics. Tu cita quedó confirmada: {servicio}, el {dia} a las {hora}.\n\nTe espero en {direccion}.\n\n{cambios}\n\nAquí puedes ver tu cita: {enlace}\n\n¡Nos vemos pronto!';
+const CONFIRM_EN='Hi {nombre}, this is María Teresa from MT Aesthetics. Your appointment is confirmed: {servicio}, {dia} at {hora}.\n\nI’ll see you at {direccion}.\n\n{cambios}\n\nYou can view your appointment here: {enlace}\n\nSee you soon!';
+const DEFAULT_SETTINGS={confirmEs:CONFIRM_ES,confirmEn:CONFIRM_EN,address:'171 W 230th St, Suite 107, Bronx, NY 10463',deposit:25,depositOn:true,zelleName:'María Teresa',zellePhone:'(347) 479-5229',monthlyGoal:6000,taxRate:0.08875,fullPayAfterNoShows:2,refundHours:24,
   referral:{giver:15,receiver:10},staff:[{id:'mt',name:'María Teresa',commission:0,role:'Dueña'}],
   channels:{email:'simulado',sms:'pendiente A2P',whatsapp:'en espera',pana:'simulado',meta:'simulado',google:'simulado',zelle:'activo',quickbooks:'pendiente'},
   templates:[{t:'Precios',m:'¡Hola! Nuestros precios van desde $85 el facial. Cada servicio se confirma en tu consulta de piel. Reserva aquí: mtaesthetics.org/reservas'},
@@ -896,6 +901,7 @@ async function saveSettings(patch){const cur=byId('settings','main');if(cur)awai
 function effStatus(b){ if(b.status==='hold'&&b.holdUntil&&Date.parse(b.holdUntil)<Date.now()) return 'expired'; return b.status }
 /* ----- depósito por Zelle ----- */
 const depOn=()=>SET().depositOn!==false&&+SET().deposit>0;
+const depAmt=b=>+b.deposit||(depOn()?+SET().deposit:0);
 const depSent=b=>!b.depositPaid&&b.depositStatus==='enviado';                 // la clienta dice que ya lo mandó
 const toVerify=()=>D.bookings.filter(b=>depSent(b)&&!['cancelled','noshow'].includes(b.status)&&b.date>=today())
   .sort((a,b)=>(a.depositSentAt||'').localeCompare(b.depositSentAt||''));
@@ -957,8 +963,9 @@ async function upsertClient(data){
 }
 async function addFU(f){await store.put('followups','f-'+uid(),{status:'pending',channel:'email',createdAt:nowIso(),...f})}
 async function scheduleReminders(b){
-  const nm=first(b.client?.name),when=`${longDate(b.date)} a las ${hm12(toMin(b.start))}`;
-  if(b.date>today()) await addFU({type:'reminder24',due:addDays(b.date,-1),clientId:b.clientId,clientName:b.client?.name,bookingId:b.id,message:`Hola ${nm}, te esperamos mañana ${when} para tu ${b.serviceName}. Si necesitas cambiar la hora, avísanos con 24 horas para devolverte el depósito. — MT Aesthetics`});
+  const nm=first(b.client?.name);
+  await skipFUsFor(b.id);   // la reserva web ya los creó: así nunca quedan dobles
+  if(b.date>today()) await addFU({type:'reminder24',due:addDays(b.date,-1),clientId:b.clientId,clientName:b.client?.name,bookingId:b.id,message:`Hola ${nm}, te esperamos mañana a las ${hm12(toMin(b.start))} para tu ${b.serviceName}. Si te surge algo, escríbenos cuanto antes. MT Aesthetics`});
   await addFU({type:'reminder2',due:b.date,clientId:b.clientId,clientName:b.client?.name,bookingId:b.id,message:`${nm}, en 2 horas es tu ${b.serviceName} (${hm12(toMin(b.start))}). Ven con la piel limpia, sin maquillaje en la zona. ¡Nos vemos!`});
 }
 async function skipFUsFor(bid){for(const f of D.followups.filter(x=>x.bookingId===bid&&x.status==='pending'))await store.patch('followups',f.id,{status:'skipped'})}
@@ -1234,7 +1241,7 @@ RENDER.inicio=()=>{
   </div></div>`;
 };
 function feed(n){const ev=[];
-  D.bookings.forEach(b=>(b.log||[]).forEach(l=>ev.push({t:l.t,text:`${b.client?.name||'Clienta'} · ${l.text}`})));
+  D.bookings.forEach(b=>(b.log||[]).forEach(l=>ev.push({t:l.t||l.at,text:`${b.client?.name||'Clienta'} · ${l.text}`})));
   D.followups.filter(f=>f.sentAt).forEach(f=>ev.push({t:f.sentAt,text:`${f.clientName} · ${FU_TYPES[f.type]} enviado`}));
   D.followups.filter(f=>f.answeredAt).forEach(f=>ev.push({t:f.answeredAt,text:`${f.clientName} calificó su visita: ${f.rating}/5`}));
   D.social.forEach(s=>ev.push({t:s.at,text:`${PLAT[s.platform]||s.platform} · ${s.platform==='google'?'★'.repeat(s.rating||0)+' ':''}${s.authorName||'@'+s.author}: “${String(s.text).slice(0,60)}${s.text.length>60?'…':''}”`}));
@@ -1272,7 +1279,12 @@ function apptRow(b){
     if(depSent(b))linkBox=`<div class="warnbox"><b>Dice que mandó ${money(b.deposit)} por Zelle</b> ${esc(sinceTxt(b.depositSentAt))}. Búscalo en ${esc(z)} a nombre de <b>${esc(b.client?.name)}</b> y confírmalo aquí.</div>`;
     else linkBox=`<div class="note small">Todavía no avisa que mandó el Zelle. La hora se suelta sola si no lo hace.</div>`;
   }
-  if(st==='confirmed')act=`<button class="btn btn--sm btn--pri" data-act="finish" data-id="${b.id}">Terminar y cobrar</button>${cons&&!b.consentId?`<button class="btn btn--sm btn--cu" data-act="consent" data-id="${b.id}">Firmar consentimiento</button>`:''}<button class="btn btn--sm" data-act="move" data-id="${b.id}">Mover</button><button class="btn btn--sm" data-act="noshow" data-id="${b.id}">No llegó</button><button class="btn btn--sm btn--ghost btn--danger" data-act="cancel" data-id="${b.id}">Cancelar</button>`;
+  const canMsg=st==='confirmed'&&b.date>=today(),msgFirst=canMsg&&!b.confirmSentAt&&b.date>today();
+  const msgBtn=canMsg?`<button class="btn btn--sm${msgFirst?' btn--pri':''}" data-act="msg" data-id="${b.id}">${b.confirmSentAt?'Reenviar confirmación':'Enviar confirmación'}</button>`:'';
+  const depBtn=st!=='confirmed'||b.fullPrepaid||b.depositRefunded?'':b.depositPaid?`<button class="btn btn--sm btn--ghost" data-act="depfix" data-id="${b.id}">Corregir depósito</button>`
+    :depAmt(b)?`<button class="btn btn--sm" data-act="depok" data-id="${b.id}">El depósito sí llegó</button>`:'';
+  if(st==='confirmed'&&b.confirmSentAt)linkBox=`<p class="small muted" style="margin:0">Confirmación abierta en ${esc(b.confirmSentVia||'WhatsApp')} ${esc(sinceTxt(b.confirmSentAt))}</p>`;
+  if(st==='confirmed')act=`${msgFirst?msgBtn:''}<button class="btn btn--sm${msgFirst?'':' btn--pri'}" data-act="finish" data-id="${b.id}">Terminar y cobrar</button>${msgFirst?'':msgBtn}${depBtn}${cons&&!b.consentId?`<button class="btn btn--sm btn--cu" data-act="consent" data-id="${b.id}">Firmar consentimiento</button>`:''}<button class="btn btn--sm" data-act="move" data-id="${b.id}">Mover</button><button class="btn btn--sm" data-act="noshow" data-id="${b.id}">La clienta no vino</button><button class="btn btn--sm btn--ghost btn--danger" data-act="cancel" data-id="${b.id}">Cancelar</button>`;
   if(st==='done')act=`<button class="btn btn--sm btn--pri" data-act="clientpays" data-id="${b.id}">Cobrar ${money(b.finalAmount)}</button>`;
   if(st==='paid'&&(b.sessionNotes||D.photos.some(p=>p.bookingId===b.id)))act=`<button class="btn btn--sm btn--ghost" data-client="${b.clientId}">Ver sesión en la ficha</button>`;
   const m1=st==='paid'?`Total ${money((b.depositPaid&&!b.depositRefunded?b.deposit:0)+(b.finalAmount||0))}${b.tip?' + propina '+money(b.tip):''}${b.covered?' · '+esc(b.covered):''}`:st==='done'?`Resta ${money(b.finalAmount)}`:b.depositPaid?`${b.fullPrepaid?'Pagado completo':'Depósito'} ${money(b.deposit)}${b.depositMethod?' por '+esc(b.depositMethod):''}${b.depositRefunded?' (devuelto)':''}`:depSent(b)?`Zelle de ${money(b.deposit)} por verificar`:st==='hold'?`Esperando ${money(b.deposit)} por Zelle`:'Sin depósito';
@@ -1304,6 +1316,62 @@ function openDepNo(b){
       if(wa&&b.client?.phone)open(`https://wa.me/1${String(b.client.phone).replace(/\D/g,'').slice(-10)}?text=${encodeURIComponent(`Hola ${first(b.client?.name)}, soy María Teresa de MT Aesthetics. No me llegó el depósito por Zelle, así que solté tu hora del ${shortD(b.date)}. Si todavía quieres venir, mándame el comprobante y te la guardo. ¡Gracias!`)}`,'_blank');
       toast('Hora liberada');
     },false);
+}
+
+/* ----- Confirmar: primero se pregunta por el depósito, para no equivocarse ----- */
+const apptLine=b=>`<p class="muted">${esc(b.client?.name)} · ${esc(b.serviceName)} · ${shortD(b.date)} ${hm12(toMin(b.start))}</p>`;
+function openConfirmAsk(b){
+  dialog(`<div class="dlg__h"><div><span class="eyebrow">Confirmar cita</span><h2>¿Ya te llegó su depósito?</h2></div><button type="button" data-close aria-label="Cerrar">×</button></div>
+    ${apptLine(b)}
+    <button class="btn btn--pri btn--block" type="button" data-act="depok" data-id="${b.id}">Sí, me llegaron los ${money(depAmt(b))}</button>
+    <button class="btn btn--block" type="button" data-act="confirmno" data-id="${b.id}">No, confirmar sin depósito</button>
+    <p class="small muted">Si después llega, lo registras desde la misma cita.</p>`,async()=>{});
+}
+function openDepUndo(b){
+  dialog(`<div class="dlg__h"><div><span class="eyebrow">Depósito por Zelle</span><h2>¿No llegó el depósito?</h2></div><button type="button" data-close aria-label="Cerrar">×</button></div>
+    ${apptLine(b)}<p class="small muted">La cita sigue confirmada, pero sin depósito. Al terminar se cobra el servicio completo.</p>
+    <button class="btn btn--pri btn--block" type="button" data-act="depundo" data-id="${b.id}">No llegó, corregirlo</button>
+    <button class="btn btn--block" type="button" data-close>Dejarlo como está</button>`,async()=>{});
+}
+
+/* ----- Mensaje de confirmación: se abre en el teléfono de María ya escrito ----- */
+const SVC_EN={'consulta':'Skin Consultation','facial-regular':'Classic Facial','facial-acne':'Acne Facial','microdermoabrasion':'Microdermabrasion','radiofrecuencia-facial':'Radiofrequency Facial','facial-espalda':'Back Facial','facial-axilas':'Underarm Facial','facial-intima':'Intimate Area Facial',
+  'masaje-relajacion-60':'Relaxation Massage, 60 min','masaje-relajacion-90':'Relaxation Massage, 90 min','masaje-espalda':'Back Massage','reflexologia':'Reflexology','masaje-postquirurgico':'Post-Surgical Massage','reductor-cavitacion':'Cavitation Body Contouring','correccion-postura':'Posture Correction Massage',
+  'hifu-rostro':'HIFU Face','hifu-intima-mujer':'HIFU Intimate Area','hifu-corporal':'HIFU Body'};
+const WAX_EN={'axilas':'Underarm','brazilian':'Brazilian','piernas-media':'Half Leg','piernas-completa':'Full Leg','cejas':'Eyebrow','bigote':'Upper Lip','muslo':'Thigh','espalda':'Back','abdomen':'Abdomen'};
+function svcMsg(b,en){const s=SVC[b.serviceId];if(!s)return b.serviceName;
+  if(s.cat.startsWith('Wax')){const k=s.id.replace(/^wax-[mh]-/,'');return en&&WAX_EN[k]?WAX_EN[k]+' Wax':`Cera · ${s.name}`}
+  if(en&&SVC_EN[s.id])return SVC_EN[s.id];
+  return s.cat==='HIFU'?'HIFU · '+s.name:s.cat==='Masajes'&&s.name.startsWith('Relajación')?'Masaje de relajación'+s.name.slice(10):s.name}
+function confirmText(b,en,url){const st=SET(),h=st.refundHours||24,early=hoursUntil(b)>=h,d=parseYmd(b.date);
+  const v={nombre:first(b.client?.name),servicio:svcMsg(b,en),hora:hm12(toMin(b.start)),direccion:st.address,enlace:url,
+    dia:en?d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}):longDate(b.date).toLowerCase(),
+    cambios:en?(early?`If you need to change it, please let me know at least ${h} hours before.`:'If anything comes up, please let me know as soon as possible.')
+      :(early?`Si necesitas cambiarla, avísame al menos ${h} horas antes.`:'Si te surge algo, avísame lo antes posible.')};
+  return (en?st.confirmEn:st.confirmEs).replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m).replace(/a las 1:/g,'a la 1:')}
+async function ensurePortal(cid){const c=byId('clients',cid);if(!c)return '';let t=c.portalToken;
+  if(!t){const a=new Uint8Array(18);crypto.getRandomValues(a);t=btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');await store.patch('clients',cid,{portalToken:t})}
+  return location.origin+'/c/'+t}
+async function openConfirmMsg(b){
+  const c=byId('clients',b.clientId),url=await ensurePortal(b.clientId)||'mtaesthetics.org';
+  const ph=digits(b.client?.phone||c?.phone),ok=ph.length===10;let en=c?.lang==='en';
+  const s0=toMin(b.start),clash=D.bookings.find(x=>x.id!==b.id&&x.date===b.date&&ACTIVE.has(effStatus(x))&&toMin(x.start)<s0+b.dur&&toMin(x.start)+x.dur>s0);
+  dialog(`<div class="dlg__h"><div><span class="eyebrow">Cita confirmada</span><h2>Avísale a ${esc(first(b.client?.name))}</h2></div><button type="button" data-close aria-label="Cerrar">×</button></div>
+    ${clash?`<div class="badbox"><b>Ojo:</b> a esa hora también está ${esc(clash.client?.name)}. Mueve una de las dos antes de avisarle. <button class="btn btn--sm" type="button" data-act="move" data-id="${b.id}">Mover esta</button></div>`:''}
+    <div class="seg" role="group" aria-label="Idioma del mensaje"><button type="button" data-lang="es">Español</button><button type="button" data-lang="en">English</button></div>
+    <div class="field"><label for="cm-t">Mensaje <em>(lo puedes cambiar)</em></label><textarea class="inp" id="cm-t" rows="11"></textarea></div>
+    ${ok?`<a class="btn btn--pri btn--block" id="cm-wa" target="_blank" rel="noopener">Abrir en WhatsApp</a><a class="btn btn--block" id="cm-sms">Abrir en mensaje de texto</a>`:'<div class="warnbox">Esta clienta no tiene un teléfono válido. Copia el mensaje o agrega su número en su ficha.</div>'}
+    <button class="btn btn--ghost btn--block" type="button" id="cm-copy">Copiar mensaje</button>
+    ${ok?`<p class="small muted">Va al ${esc(b.client?.phone||c?.phone)}. Se abre ya escrito y tú tocas enviar.</p>`:''}`,async()=>false);
+  const ta=$('cm-t'),btns=[...$('dform').querySelectorAll('[data-lang]')];
+  const links=()=>{if(!ok)return;const q=encodeURIComponent(ta.value);$('cm-wa').href=`https://wa.me/1${ph}?text=${q}`;
+    $('cm-sms').href=`sms:+1${ph}${/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)?'&':'?'}body=${q}`};
+  const fill=()=>{ta.value=confirmText(b,en,url);btns.forEach(x=>x.setAttribute('aria-pressed',(x.dataset.lang==='en')===en));links()};
+  btns.forEach(x=>x.onclick=()=>{en=x.dataset.lang==='en';fill();if(c)store.patch('clients',c.id,{lang:en?'en':'es'})});
+  ta.oninput=links;fill();
+  const mark=via=>{setTimeout(()=>{$('dlg').hidden=true},400);addLog(b,`Confirmación abierta en ${via}`,{confirmSentAt:nowIso(),confirmSentVia:via})};
+  if(ok){$('cm-wa').onclick=()=>mark('WhatsApp');$('cm-sms').onclick=()=>mark('mensaje de texto')}
+  $('cm-copy').onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);toast('Mensaje copiado')}catch(_){ta.select();toast('Selecciona el texto para copiarlo')}};
 }
 
 /* ----- Cancelar con política ----- */
@@ -1341,6 +1409,7 @@ function attentionList(){
   const due=D.bookings.filter(b=>b.status==='done');if(due.length)add('',`${due.length===1?`<b>${esc(first(due[0].client?.name))}</b> te debe`:`${due.length} clientas te deben`} ${money(due.reduce((a,b)=>a+(b.finalAmount||0),0))}`,'agenda','Ver',`data-day="${due[0].date}"`);
   const tv=toVerify();if(tv.length)add('bad',tv.length===1?`<b>${esc(first(tv[0].client?.name))}</b> dice que mandó su depósito por Zelle · revísalo`:`${tv.length} depósitos por Zelle esperando que los verifiques`,'reservas','Verificar');
   const holds=D.bookings.filter(b=>effStatus(b)==='hold'&&!depSent(b));if(holds.length)add('',`${holds.length} reserva${holds.length>1?'s':''} sin mandar el depósito todavía`,'agenda','Ver',`data-day="${holds[0].date}"`);
+  D.bookings.filter(b=>b.status==='confirmed'&&b.confirmedAt&&!b.confirmSentAt&&b.date>=t).forEach(b=>add('bad',`Avísale a <b>${esc(first(b.client?.name))}</b> que su cita quedó confirmada (${shortD(b.date)})`,'agenda','Avisar',`data-appt="${b.id}"`));
   const fuDue=D.followups.filter(f=>f.status==='pending'&&f.due<=t&&f.type!=='recovery');if(fuDue.length)add('',`${fuDue.length} mensaje${fuDue.length>1?'s':''} listo${fuDue.length>1?'s':''} para enviar`,'seguimiento','Enviar');
   const socNew=D.social.filter(s=>s.status==='new'&&s.intent!=='spam');if(socNew.length){const leads=socNew.filter(s=>s.intent==='reservar').length;add(socNew.some(s=>s.platform==='google'&&s.rating<=3)?'bad':'',`${socNew.length} mensaje${socNew.length>1?'s':''} en redes${leads?` · ${leads} quiere${leads>1?'n':''} reservar`:''}`,'redes','Responder')}
   const low=D.products.filter(p=>(p.stock||0)<=(p.min||0));if(low.length)add('',`${low.length} producto${low.length>1?'s':''} por acabarse`,'inventario','Pedir');
@@ -1466,9 +1535,16 @@ function openAppt(id){const b=byId('bookings',id);if(!b)return;
     <div class="panel" style="overflow:hidden">${apptRow(b)}</div>`,async()=>{});
 }
 async function doAct(a,id){const b=byId('bookings',id);if(!b)return;
-  if(a==='confirm'){await addLog(b,'Confirmada por María Teresa sin depósito',{status:'confirmed',holdUntil:null,depositStatus:'sin depósito'});await scheduleReminders(b);toast('Cita confirmada')}
-  if(a==='depok'){await addLog(b,`Depósito de ${money(b.deposit)} recibido por Zelle · verificado por María · cita confirmada`,{status:'confirmed',depositPaid:true,depositStatus:'recibido',depositMethod:'Zelle',depositPaidAt:nowIso(),holdUntil:null});await scheduleReminders(b);toast('Depósito confirmado · cita lista')}
-  if(a==='depno')openDepNo(b);
+  if(a==='confirm')openConfirmAsk(b);
+  if(a==='confirmno'){await addLog(b,'Confirmada por María Teresa sin depósito',{status:'confirmed',confirmedAt:nowIso(),holdUntil:null,depositStatus:'sin depósito'});await scheduleReminders(b);await openConfirmMsg(b)}
+  if(a==='depok'){const amt=depAmt(b),ya=b.status==='confirmed';
+    await addLog(b,ya?`Corregido: el depósito de ${money(amt)} por Zelle sí llegó`:`Depósito de ${money(amt)} recibido por Zelle · verificado por María · cita confirmada`,{status:'confirmed',confirmedAt:b.confirmedAt||nowIso(),deposit:amt,depositPaid:true,depositStatus:'recibido',depositMethod:'Zelle',depositPaidAt:nowIso(),holdUntil:null});
+    if(!ya)await scheduleReminders(b);
+    if(!b.confirmSentAt&&b.date>=today())await openConfirmMsg(b);else toast(ya?'Depósito registrado':'Depósito recibido · cita confirmada')}
+  if(a==='msg')await openConfirmMsg(b);
+  if(a==='depfix')openDepUndo(b);
+  if(a==='depundo'){await addLog(b,`Corregido: el depósito de ${money(b.deposit)} no ha llegado · la cita sigue confirmada`,{depositPaid:false,depositStatus:'sin depósito',depositPaidAt:null});toast('Corregido · la cita sigue confirmada')}
+  if(a==='depno'){if(b.status==='confirmed')openDepUndo(b);else openDepNo(b)}
   if(a==='cancel')openCancel(b,false);
   if(a==='noshow')openCancel(b,true);
   if(a==='finish')openFinish(b);
@@ -1577,8 +1653,8 @@ function openMove(b){const s=SVC[b.serviceId];
     async()=>{const d=$('mv-d').value,t=toMin($('mv-t').value),e=$('mv-err');
       const busy=busyOn(d).filter(([a,z])=>!(a===toMin(b.start)&&d===b.date));
       {const H=HOURS[parseYmd(d).getDay()];if(!H||t<H[0]||t+s.dur>H[1]){e.textContent='Fuera del horario de ese día.';e.hidden=false;return false}}if(busy.some(([a,z])=>t<z&&t+s.dur>a)){e.textContent='Ese horario no está libre.';e.hidden=false;return false}
-      await addLog(b,`Movida de ${shortD(b.date)} ${hm12(toMin(b.start))} a ${shortD(d)} ${hm12(t)}`,{date:d,start:toHM(t)});
-      await skipFUsFor(b.id);await scheduleReminders({...b,date:d,start:toHM(t)});
+      await addLog(b,`Movida de ${shortD(b.date)} ${hm12(toMin(b.start))} a ${shortD(d)} ${hm12(t)}`,{date:d,start:toHM(t),confirmSentAt:null});
+      await scheduleReminders({...b,date:d,start:toHM(t)});
       await addFU({type:'reminder24',due:today(),clientId:b.clientId,clientName:b.client?.name,bookingId:b.id,message:`Hola ${first(b.client?.name)}, tu cita de ${b.serviceName} quedó para el ${longDate(d)} a las ${hm12(t)}. ¡Te esperamos!`});
       OS.day=d;toast('Cita movida · aviso listo en Seguimiento')});
 }
@@ -1633,9 +1709,8 @@ function openClient(cid){const c=byId('clients',cid);if(!c)return;const s=client
       flags:[...document.querySelectorAll('.cl-flag:checked')].map(i=>i.value),notes:$('cl-notes').value.trim(),sharedNote:$('cl-share').value.trim(),marketingOk:$('cl-mkt').checked});toast('Ficha guardada')},true);
 }
 /* Enlace personal de la app de la clienta (lo usa la página /c/<token> del servidor) */
-async function portalLink(cid,mode){const c=byId('clients',cid);if(!c)return;let t=c.portalToken;
-  if(!t){const a=new Uint8Array(18);crypto.getRandomValues(a);t=btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');await store.patch('clients',cid,{portalToken:t})}
-  const url=location.origin+'/c/'+t;
+async function portalLink(cid,mode){const c=byId('clients',cid);if(!c)return;
+  const url=await ensurePortal(cid);
   if(mode==='copy'){try{await navigator.clipboard.writeText(url);toast('Enlace copiado')}catch(e){prompt('Enlace de la clienta:',url)}return}
   const ph=digits(c.phone);const msg=`Hola ${first(c.name)}, esta es tu app de MT Aesthetics: ahí ves tus citas, reservas, firmas tu consentimiento y tienes tus cuidados en casa. Guárdala en tu pantalla de inicio: ${url}`;
   window.open('https://wa.me/'+(ph.length===10?'1'+ph:ph)+'?text='+encodeURIComponent(msg),'_blank')}
@@ -2143,6 +2218,12 @@ RENDER.ajustes=()=>{const st=SET();const own=isOwnerView();const pinOn=!!lsGet('
   </div><div class="stack">
     <div class="panel"><div class="panel__h"><h3>Conexiones</h3></div>${chan.map(([k,l])=>`<div class="chanrow"><span>${l}</span><span class="chip ${cls(st.channels[k])}">${esc(st.channels[k])}</span></div>`).join('')}
       <div class="panel__b"><p class="mini">“Simulado” funciona dentro del programa con datos de ejemplo. Para conectarlas de verdad hace falta la versión con servidor propio (cuentas de Meta, Google y Twilio a nombre de MT). Zelle y las reservas en línea ya están funcionando de verdad.</p></div></div>
+    <div class="panel"><div class="panel__h"><h3>Mensaje de confirmación</h3></div><div class="panel__b"><form id="msgform" class="form">
+      <div class="field"><label for="st-adr">Dirección</label><input class="inp" id="st-adr" value="${esc(st.address)}"></div>
+      <div class="field"><label for="st-ces">En español</label><textarea class="inp" id="st-ces" rows="9">${esc(st.confirmEs)}</textarea></div>
+      <div class="field"><label for="st-cen">En inglés</label><textarea class="inp" id="st-cen" rows="9">${esc(st.confirmEn)}</textarea></div>
+      <p class="mini">Lo que va entre llaves se llena solo: {nombre}, {servicio}, {dia}, {hora}, {direccion}, {cambios} y {enlace}. Si borras un cuadro completo, vuelve el mensaje original.</p>
+      <button class="btn btn--pri" type="submit">Guardar mensaje</button></form></div></div>
     <div class="panel"><div class="panel__h"><h3>Respuestas guardadas</h3><button class="btn btn--sm" data-x="tpl">+ Respuesta</button></div><div class="rows">${st.templates.map((x,i)=>`<div style="display:grid;gap:4px"><div class="ln"><b>${esc(x.t)}</b><button class="btn btn--sm btn--ghost" data-deltpl="${i}" aria-label="Borrar">×</button></div><span class="small muted">${esc(x.m)}</span></div>`).join('')}</div></div>
     <div class="panel"><div class="panel__h"><h3>Reglas de salud</h3></div><div class="panel__b"><p class="small">Contraindicaciones que el sistema revisa en cada reserva (reglas de ejemplo; María Teresa debe confirmarlas):</p>
       ${Object.entries(CONTRA).map(([f,r])=>`<p class="small"><b>${esc(f)}</b>: ${r.block.length?'no permite '+esc(r.block.map(id=>svcLabel(SVC[id])).join(', ')):''}${r.block.length&&r.warn.length?'; ':''}${r.warn.length&&r.warn.length<20?'revisar '+esc(r.warn.map(id=>svcLabel(SVC[id])).join(', ')):r.warn.length?'revisar en todos los servicios':''}</p>`).join('')}
@@ -2217,6 +2298,7 @@ $('main').addEventListener('change',async e=>{const el=e.target;
 });
 $('main').addEventListener('submit',async e=>{e.preventDefault();
   if(e.target.id==='chatform'){if(OS.busy){chatCtl?.abort();return}const v=$('chatin').value;$('chatin').value='';$('chatin').blur();ask(v)}
+  if(e.target.id==='msgform'){await saveSettings({address:$('st-adr').value.trim()||DEFAULT_SETTINGS.address,confirmEs:$('st-ces').value.trim()||CONFIRM_ES,confirmEn:$('st-cen').value.trim()||CONFIRM_EN});document.activeElement?.blur();toast('Mensaje guardado')}
   if(e.target.id==='rules'){const n=id=>+$(id).value;await saveSettings({deposit:n('st-dep'),monthlyGoal:n('st-goal'),refundHours:n('st-ref'),fullPayAfterNoShows:Math.max(1,n('st-ns')),referral:{giver:n('st-rg'),receiver:n('st-rr')},taxRate:n('st-tax')/100,autoBrief:$('st-auto').checked,depositOn:$('st-depon').checked,zellePhone:$('st-zp').value.trim()||'(347) 479-5229',zelleName:$('st-zn').value.trim()||'María Teresa'});document.activeElement?.blur();toast('Reglas guardadas')}
 });
 

@@ -134,8 +134,8 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
   }
   function addReminders(bid, b) {
     const first = (b.client.name || '').split(' ')[0];
-    const fu = col('followups');
-    if (b.date > ymdNY()) fu['f-' + uid()] = { type: 'reminder24', due: addDays(b.date, -1), clientId: b.clientId, clientName: b.client.name, bookingId: bid, status: 'pending', channel: 'email', createdAt: new Date().toISOString(), message: `Hola ${first}, te esperamos mañana a las ${b.start} para tu ${b.serviceName}. Si necesitas cambiar la hora, avísanos con 24 horas. — MT Aesthetics` };
+    const fu = col('followups'), t = toMin(b.start), h12 = `${(Math.floor(t / 60) + 11) % 12 + 1}:${pad(t % 60)} ${t >= 720 ? 'pm' : 'am'}`;
+    if (b.date > ymdNY()) fu['f-' + uid()] = { type: 'reminder24', due: addDays(b.date, -1), clientId: b.clientId, clientName: b.client.name, bookingId: bid, status: 'pending', channel: 'email', createdAt: new Date().toISOString(), message: `Hola ${first}, te esperamos mañana a las ${h12} para tu ${b.serviceName}. Si te surge algo, escríbenos cuanto antes. MT Aesthetics` };
     fu['f-' + uid()] = { type: 'reminder2', due: b.date, clientId: b.clientId, clientName: b.client.name, bookingId: bid, status: 'pending', channel: 'email', createdAt: new Date().toISOString(), message: `${first}, en 2 horas es tu ${b.serviceName}. Ven con la piel limpia, sin maquillaje en la zona. ¡Nos vemos!` };
   }
   function skipReminders(bid) { for (const f of Object.values(col('followups'))) if (f.bookingId === bid && f.status === 'pending') f.status = 'skipped'; }
@@ -282,7 +282,7 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
         if (!mine || !['confirmed', 'hold'].includes(eff(bk))) return send(res, 400, { error: 'No se encontró esa cita.' });
         if (hoursUntil(bk) < (settings().refundHours || 24)) return send(res, 409, { error: `Faltan menos de ${settings().refundHours || 24} horas. Para cambiarla, escríbele a María por WhatsApp.` });
         if (!isDate(body.date) || !isHM(body.start) || !slots(body.date, bk.dur, body.bookingId).includes(body.start)) return send(res, 409, { error: 'Ese horario no está libre.' });
-        bk.rescheduledFrom = `${bk.date} ${bk.start}`; bk.date = body.date; bk.start = body.start; skipReminders(body.bookingId); addReminders(body.bookingId, bk); commit(); notify('rescheduled', c, bk);
+        bk.rescheduledFrom = `${bk.date} ${bk.start}`; bk.date = body.date; bk.start = body.start; bk.confirmSentAt = null; skipReminders(body.bookingId); addReminders(body.bookingId, bk); commit(); notify('rescheduled', c, bk);
         return send(res, 200, profile(id, c));
       }
       if (action === '/slots') {

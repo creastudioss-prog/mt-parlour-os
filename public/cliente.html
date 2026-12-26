@@ -139,6 +139,7 @@ function depBox(b){
   const z=(P.policy&&P.policy.zelle)||{};
   if(b.depositStatus==='recibido')return `<div><span class="tag">Depósito de $${b.deposit} recibido</span></div>`;
   if(b.depositStatus==='enviado')return `<div><span class="tag tag--todo">María está confirmando tu depósito</span></div>`;
+  if(b.status==='confirmed')return '';   // María ya la confirmó: no se le pide nada
   return `<div class="zpend"><b>Falta tu depósito de $${b.deposit}</b>
     <p class="zpend__n">${esc(z.phone||'(347) 479-5229')}</p>
     <p class="zpend__s">por Zelle a ${esc(z.name||'María Teresa')}</p>
