@@ -1,5 +1,5 @@
 <!doctype html><html lang="es" data-tono="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex"><meta name="theme-color" content="#1F2D24"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/pub/favicon.svg" type="image/svg+xml"><link rel="icon" href="/pub/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#F2EDE4"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/pub/favicon.svg" type="image/svg+xml"><link rel="icon" href="/pub/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MT Parlour"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.h-dep{background:var(--rosa,#D4A5A0);color:#1A1A1A;border-radius:4px;padding:24px 24px 20px;margin-bottom:16px}
 .h-dep .h-lbl{color:rgba(26,26,26,.6);margin:0 0 8px}
@@ -542,7 +542,7 @@ em.rn{font-family:var(--display);font-style:italic;text-transform:none;letter-sp
 :root{--rosa:#D4A5A0;--avena-2:#E6D6BE}
 body{background:var(--cream)}
 .bar__new{margin-left:auto}
-@media (min-width:861px){.bar{display:none}.os{min-height:100vh}.nav{top:0;height:100vh}}
+html{background:var(--cream)}.os{min-height:100vh}.nav{top:0;height:100vh}
 .nav{width:auto;padding:26px 16px}
 .nav__logo{height:20px;width:auto;margin:0 10px 30px;align-self:flex-start}
 .nav__grp{font-size:12px;letter-spacing:.04em;text-transform:none;color:var(--nav-mut);padding:22px 12px 6px;border-top:1px solid rgba(244,239,230,.12);margin-top:14px}
@@ -1009,9 +1009,8 @@ textarea.ap__msg{display:block;width:100%;border:0;font-family:var(--sans);resiz
 @media (max-width:640px) and (prefers-reduced-motion:no-preference){.dlg__p--s{animation:apup .26s cubic-bezier(.2,.8,.2,1)}@keyframes apup{from{transform:translateY(40px);opacity:0}}}
 </style>
 
-<header class="bar">
-  <div class="bar__in">
-    <div class="brand"><b>mt aesthetics</b></div>
+<header hidden>
+  <div>
     <span hidden><button id="m-os"></button><button id="m-web"></button></span>
   </div>
 </header>
@@ -2886,7 +2885,7 @@ RENDER.ajustes=()=>{const st=SET(),own=isOwnerView(),T=[['reservas','Reservas'],
     <div class="k__f" style="margin-top:20px;gap:4px 20px">${T.map(([k,l])=>`<button data-ajtab="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')}</div>
     <div class="k__r" style="margin-top:24px">${R[tab]().filter(Boolean).join('')}</div>
     ${tab==='programa'&&window.MT_HOSTED?'<div style="margin-top:26px;font-size:15.5px"><a class="ap__k" style="font-weight:400;color:var(--muted);margin:0" href="/logout">Cerrar sesión</a></div>':''}</section>`};
-const AJ={dias:()=>openHours(),dep:openDep,cambios:openRules,dir:openAddr,salud:openHealth,conf:()=>openConfTpl(false),resp:openTpls,resena:openRevUrl,meta:openGoal,ref:openRef,tax:openTax,equipo:openTeam,pin:()=>openPin(),color:openColors,quien:openWho,solo:openAuto,copia:openCopy,ejemplos:()=>openWipe()};
+const AJ={dias:()=>openHours(),dep:openDep,cambios:openRules,dir:openAddr,salud:openHealth,conf:()=>openConfTpl(false),resp:openTpls,resena:openRevUrl,meta:openGoal,ref:openRef,tax:openTax,equipo:openTeam,pin:()=>openPin(),color:openColors,quien:openRole,solo:openAuto,copia:openCopy,ejemplos:()=>openWipe()};
 /* --- horario: un renglón por día --- */
 function openHours(){stDlg('Días y horas','Toca un día para cambiarlo. Tu página de reservas cambia al momento.',`<div class="k__r" style="margin:0">${WEEK.map(d=>`<button type="button" data-wd="${d}" style="padding:12px 18px"><span style="display:flex;justify-content:space-between;gap:12px"><b>${DAYN[d]}</b><span style="margin:0">${hTxt(HOURS[d])}</span></span>${gI.r}</button>`).join('')}</div><button class="ap__k" type="button" id="hr-b" style="font-weight:400;color:var(--muted);justify-self:start">¿Es solo por un día? Bloquéalo aquí</button>`);
   $('dlg').querySelectorAll('[data-wd]').forEach(b=>b.onclick=()=>openWeekday(+b.dataset.wd));$('hr-b').onclick=()=>openBlock()}
@@ -2930,7 +2929,7 @@ function openStaff(id){const L=SET().staff,s=L.find(x=>x.id===id),me=id==='mt',R
   if(s&&!me)stDel('Quitar del equipo',async()=>{await saveSettings({staff:L.filter(x=>x.id!==id)});toast('Ya no está en el equipo');openTeam()})}
 /* --- este aparato --- */
 function openColors(){stDlg('Colores','Solo cambia en este aparato.',stCh('th',[['light','Claro'],['dark','Oscuro'],['auto','Como el teléfono']],lsGet('mt-theme','light'),1));stPick('th',v=>{lsSet('mt-theme',v);applyTheme();render()})}
-function openWho(){stDlg('Quién lo usa aquí','Si lo usa tu asistente, no ve Finanzas ni lo que ganas. Solo cambia en este aparato y no lleva clave: ella misma podría volver a cambiarlo.',stCh('ro',[['Dueña','Yo'],['Asistente','Mi asistente']],OS.role));stPick('ro',v=>{OS.role=v;lsSet('mt-role',v);render()})}
+function openRole(){stDlg('Quién lo usa aquí','Si lo usa tu asistente, no ve Finanzas ni lo que ganas. Solo cambia en este aparato y no lleva clave: ella misma podría volver a cambiarlo.',stCh('ro',[['Dueña','Yo'],['Asistente','Mi asistente']],OS.role));stPick('ro',v=>{OS.role=v;lsSet('mt-role',v);render()})}
 function openAuto(){const g=(t,L)=>`<div><h3 class="t__l" style="font-size:19px;margin-bottom:8px">${t}</h3>${L.map(x=>`<p class="ap__l" style="margin:0 0 6px;color:var(--ink)">${x}</p>`).join('')}</div>`;stDlg('Qué hace solo y qué haces tú','',`<div class="ap__f" style="margin:0;gap:24px">${g('Lo hace el programa',['Recibe las reservas de tu página','Aparta la hora mientras llega el depósito','Escribe los mensajes por ti'])}${g('Lo haces tú',['Ver en tu banco si llegó el Zelle','Tocar Enviar en WhatsApp','Pegar las respuestas en Instagram y Google'])}${g('Todavía no está conectado',['Correos y mensajes de texto automáticos'])}</div>`)}
 function openCopy(){stDlg('Copia de seguridad','Se descarga un archivo con todo: citas, clientas, ventas y ajustes. Guárdalo en un lugar privado, porque lleva datos de tus clientas.','');$('dform').insertAdjacentHTML('beforeend','<div class="ap__go"><button class="btn btn--pri" type="button" data-exp="json">Descargar la copia</button></div>')}
 function openWipe(){const n=COLS.reduce((a,c)=>a+(c==='settings'?0:D[c].filter(x=>x.example).length),0);stDlg('Borrar los ejemplos',`Se borran ${n} datos inventados. Lo que tú guardaste se queda.`,'');stDel('Borrar los ejemplos',async()=>{for(const c of COLS)if(c!=='settings')for(const x of D[c].filter(x=>x.example))await store.del(c,x.id);$('dlg').hidden=true;toast('Listo, solo quedan tus datos')})}
