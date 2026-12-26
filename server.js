@@ -92,7 +92,7 @@ function serveFile(res, file, cache = 'public, max-age=86400') {
   });
 }
 const loginPage = (err = '') => `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>mt aesthetics · Entrar</title><meta name="theme-color" content="#1F2D24"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<title>mt aesthetics · Entrar</title><meta name="theme-color" content="#1F2D24"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/pub/favicon.svg" type="image/svg+xml"><link rel="icon" href="/pub/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MT Parlour">
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=synonym@400,500&display=swap">
 <style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;grid-template-columns:1fr;background:#F4EFE6;color:#1F2D24;font:15px 'Synonym',system-ui,sans-serif}
