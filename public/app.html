@@ -1077,9 +1077,9 @@ const SVC=Object.fromEntries(SERVICES.map(s=>[s.id,s]));
    SVC conserva todo, para que las citas viejas sigan teniendo nombre. Un servicio nuevo sigue las reglas de salud,
    consentimiento e inventario de uno parecido (like). Lo usan igual el programa y el servidor. */
 /* Solo en el programa: María los agenda y los cobra, pero no salen en la página de reservas (web:false). */
-const BASE_INT=['masaje-30','masaje-espalda','masaje-relajacion-60','masaje-relajacion-90','radiofrecuencia-facial','hifu-rostro','hifu-corporal','hifu-intima-mujer','reflexologia','masaje-postquirurgico','reductor-cavitacion','correccion-postura','facial-acne','facial-axilas','wax-m-piernas-completa','wax-h-brazilian','wax-h-axilas','wax-h-abdomen','wax-h-muslo','wax-h-piernas-media','wax-h-piernas-completa'];
+const BASE_INT=['facial-intima','masaje-30','masaje-espalda','masaje-relajacion-60','masaje-relajacion-90','radiofrecuencia-facial','hifu-rostro','hifu-corporal','hifu-intima-mujer','reflexologia','masaje-postquirurgico','reductor-cavitacion','correccion-postura','facial-acne','facial-axilas','wax-m-piernas-completa','wax-h-brazilian','wax-h-axilas','wax-h-abdomen','wax-h-muslo','wax-h-piernas-media','wax-h-piernas-completa'];
 /* Aviso, no bloqueo: servicios que en Nueva York piden una licencia distinta a la de estética. */
-const licNote=x=>!x?'':x.cat==='HIFU'||['radiofrecuencia-facial','reductor-cavitacion'].includes(x.id)?'En Nueva York este servicio pide licencia médica.':x.cat==='Masajes'?'En Nueva York este servicio pide licencia de masajes.':'';
+const licNote=x=>!x?'':x.cat==='HIFU'||['radiofrecuencia-facial','reductor-cavitacion'].includes(x.id)?'En Nueva York este servicio pide licencia médica.':x.cat==='Masajes'?'En Nueva York este servicio pide licencia de masajes.':x.id==='facial-intima'?'Falta confirmar con el estado si tu licencia lo cubre.':'';
 const BASE_SVC=SERVICES.map(s=>({...s,off:false,web:!BASE_INT.includes(s.id)})),SVC_LIKE={'Faciales':'facial-regular','Masajes':'masaje-relajacion-60','Wax · Mujeres':'wax-m-piernas-media','Wax · Hombres':'wax-h-espalda','HIFU':'hifu-corporal'};
 const likeId=id=>(SVC[id]&&SVC[id].like)||id;
 let svcKey='';
