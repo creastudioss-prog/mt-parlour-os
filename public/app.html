@@ -3,7 +3,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MT Parlour"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.h-dep{background:var(--rosa,#D4A5A0);color:#1A1A1A;border-radius:4px;padding:24px 24px 20px;margin-bottom:16px}
 .h-dep .h-lbl{color:rgba(26,26,26,.6);margin:0 0 8px}
-.h-dep h2{font-family:var(--serif,Georgia),serif;font-weight:300;font-size:clamp(23px,3.4vw,28px);line-height:1.12;margin:0 0 4px;color:#1A1A1A}
+.h-dep h2{font-family:var(--display);font-variation-settings:"SOFT" 100;font-weight:300;font-size:clamp(23px,3.4vw,28px);line-height:1.12;margin:0 0 4px;color:#1A1A1A}
 .h-dep__z{margin:0 0 18px;font-size:14px;color:rgba(26,26,26,.66)}
 .h-dep__l{display:grid;gap:14px}
 .h-dep__r{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
@@ -684,6 +684,54 @@ a.btn--pri{color:var(--on-cta)}
 .dlg__p,.sheet__p,.more__p{border-radius:6px!important}
 @media (max-width:860px){.ag__title{font-size:18px}}
 .wk__hd.today b,.dh.today b,[class*=today] b{border-radius:3px!important}
+
+/* ventanas de la cita: una cosa a la vez */
+.dlg--s{z-index:200}
+.dlg__p--s{position:relative;width:min(440px,100%);background:var(--cream);padding:34px 32px 30px;gap:0;border-radius:10px!important;max-height:92vh;max-height:92dvh}
+.ap__x{position:absolute;top:18px;right:18px;width:44px;height:44px;border:0;background:transparent;display:grid;place-items:center;color:var(--muted);padding:0}
+.ap__x svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round}
+.ap__n{font-family:var(--display);font-weight:300;font-variation-settings:"SOFT" 100,"opsz" 96;font-size:33px;line-height:1.1;letter-spacing:-.01em;margin:0 48px 12px 0;color:var(--ink);text-wrap:balance}
+.ap__l{margin:0;font-size:16px;line-height:1.5;color:var(--ink)}
+.ap__l+.ap__l{color:var(--muted)}
+.ap__st{margin:24px 0 0;display:grid;grid-template-columns:9px minmax(0,1fr);gap:4px 11px;align-items:baseline;font-size:16px;line-height:1.45}
+.ap__st i{width:9px;height:9px;border-radius:50%;background:var(--muted);transform:translateY(-1px)}
+.ap__st i.ok{background:var(--ok)}.ap__st i.wait{background:var(--rosa)}.ap__st i.bad{background:var(--bad)}
+.ap__st b{font-weight:500}
+.ap__st span{grid-column:2;color:var(--muted);font-size:14.5px}
+.ap__a{margin:18px 0 0;padding:14px 16px;border-radius:5px;background:var(--bad-bg);color:var(--ink);font-size:14.5px;line-height:1.45;display:flex;gap:14px;align-items:center;justify-content:space-between}
+.ap__a b{font-weight:500}
+.ap__a--q{background:var(--oat)}
+.ap__k{border:0;background:transparent;padding:10px 0;margin:-10px 0;font:inherit;font-weight:500;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;white-space:nowrap;cursor:pointer}
+.ap__go{display:grid;gap:10px;margin-top:28px}
+.ap__go .btn{width:100%;min-height:54px;font-size:16px;padding:14px 18px;background:transparent;border:0}
+.ap__go .btn--pri{background:var(--cta);color:var(--on-cta)}
+.ap__go .btn--soft{background:var(--oat);color:var(--ink)}
+.ap__m{margin-top:14px}
+.ap__m summary{list-style:none;cursor:pointer;min-height:46px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:15px;color:var(--muted)}
+.ap__m summary::-webkit-details-marker{display:none}
+.ap__m summary svg{width:12px;height:12px;stroke:currentColor;stroke-width:1.6;fill:none;transition:transform .2s}
+.ap__m[open] summary svg{transform:rotate(180deg)}
+.ap__o{display:grid;background:var(--oat);border-radius:6px;padding:8px 0;margin-top:6px}
+.ap__o>*{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:0 18px;border:0;background:transparent;font:inherit;font-size:16px;text-align:left;color:var(--ink);text-decoration:none;cursor:pointer}
+.ap__o small{color:var(--muted);font-size:14px}
+.ap__del{display:block;width:100%;min-height:48px;margin-top:6px;border:0;background:transparent;font:inherit;font-size:15px;color:var(--bad);cursor:pointer}
+.ap__msg{margin:22px 0 0;background:var(--oat);border-radius:16px 16px 16px 4px;padding:17px 19px;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+textarea.ap__msg{display:block;width:100%;border:0;font-family:var(--sans);resize:none;outline:1.5px solid var(--euca)}
+.ap__ln{display:flex;gap:24px;margin:8px 0 0;font-size:14.5px}
+.ap__ln .ap__k{margin:0;font-weight:400;color:var(--muted);min-height:44px}
+.dlg__p--s .chk{border:0!important;background:transparent!important;padding:6px 0;font-size:16px;min-height:44px;display:flex;align-items:center;gap:12px;box-shadow:none!important}
+.dlg__p--s .chk input{width:22px;height:22px;flex:none}
+.lr{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:14px;align-items:baseline;width:100%;padding:17px 18px;border:0;background:transparent;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.lr b{display:block;font-family:var(--display);font-weight:400;font-size:19px;line-height:1.2}
+.lr span span{display:block;color:var(--muted);font-size:14px;margin-top:3px}
+.lr em{font-style:normal;font-size:13.5px;color:var(--muted);text-align:right}
+.lr em.wait,.lr em.bad{color:var(--ink);font-weight:500}
+@media (max-width:640px){
+  .dlg--s{padding:0;place-items:end center}
+  .dlg__p--s{width:100%;border-radius:16px 16px 0 0!important;padding:32px 24px calc(20px + env(safe-area-inset-bottom,0px))}
+  .lr{grid-template-columns:70px minmax(0,1fr);gap:4px 12px}.lr em{grid-column:2;text-align:left}
+}
+@media (max-width:640px) and (prefers-reduced-motion:no-preference){.dlg__p--s{animation:apup .26s cubic-bezier(.2,.8,.2,1)}@keyframes apup{from{transform:translateY(40px);opacity:0}}}
 </style>
 
 <header class="bar">
@@ -1269,45 +1317,65 @@ RENDER.agenda=()=>{
       :`<div class="panel__b"><div class="empty">${open?'Sin citas este día. Las reservas de la web aparecen aquí al momento, o puedes agregar una cita.':'El parlour está cerrado los domingos.'}</div></div>`}
   </div>`;
 };
-function apptRow(b){
-  const st=effStatus(b),[lab,cls]=STATUS[st]||[st,''];let act='',linkBox='';
-  const c=byId('clients',b.clientId);const cf=contraFor(b.serviceId,c?.flags||b.flags);
-  const cons=needsConsent(b.serviceId);const staff=SET().staff.find(x=>x.id===(b.staffId||'mt'));
-  if(st==='hold'||(st==='expired'&&depSent(b))){
-    const z=SET().zellePhone||'(347) 479-5229';
-    act=`<button class="btn btn--sm btn--pri" data-act="depok" data-id="${b.id}">Depósito recibido</button><button class="btn btn--sm" data-act="confirm" data-id="${b.id}">Confirmar sin depósito</button><button class="btn btn--sm btn--ghost btn--danger" data-act="depno" data-id="${b.id}">No llegó · soltar hora</button>`;
-    if(depSent(b))linkBox=`<div class="warnbox"><b>Dice que mandó ${money(b.deposit)} por Zelle</b> ${esc(sinceTxt(b.depositSentAt))}. Búscalo en ${esc(z)} a nombre de <b>${esc(b.client?.name)}</b> y confírmalo aquí.</div>`;
-    else linkBox=`<div class="note small">Todavía no avisa que mandó el Zelle. La hora se suelta sola si no lo hace.</div>`;
-  }
-  const canMsg=st==='confirmed'&&b.date>=today(),msgFirst=canMsg&&!b.confirmSentAt&&b.date>today();
-  const msgBtn=canMsg?`<button class="btn btn--sm${msgFirst?' btn--pri':''}" data-act="msg" data-id="${b.id}">${b.confirmSentAt?'Reenviar confirmación':'Enviar confirmación'}</button>`:'';
-  const depBtn=st!=='confirmed'||b.fullPrepaid||b.depositRefunded?'':b.depositPaid?`<button class="btn btn--sm btn--ghost" data-act="depfix" data-id="${b.id}">Corregir depósito</button>`
-    :depAmt(b)?`<button class="btn btn--sm" data-act="depok" data-id="${b.id}">El depósito sí llegó</button>`:'';
-  if(st==='confirmed'&&b.confirmSentAt)linkBox=`<p class="small muted" style="margin:0">Confirmación abierta en ${esc(b.confirmSentVia||'WhatsApp')} ${esc(sinceTxt(b.confirmSentAt))}</p>`;
-  if(st==='confirmed')act=`${msgFirst?msgBtn:''}<button class="btn btn--sm${msgFirst?'':' btn--pri'}" data-act="finish" data-id="${b.id}">Terminar y cobrar</button>${msgFirst?'':msgBtn}${depBtn}${cons&&!b.consentId?`<button class="btn btn--sm btn--cu" data-act="consent" data-id="${b.id}">Firmar consentimiento</button>`:''}<button class="btn btn--sm" data-act="move" data-id="${b.id}">Mover</button><button class="btn btn--sm" data-act="noshow" data-id="${b.id}">La clienta no vino</button><button class="btn btn--sm btn--ghost btn--danger" data-act="cancel" data-id="${b.id}">Cancelar</button>`;
-  if(st==='done')act=`<button class="btn btn--sm btn--pri" data-act="clientpays" data-id="${b.id}">Cobrar ${money(b.finalAmount)}</button>`;
-  if(st==='paid'&&(b.sessionNotes||D.photos.some(p=>p.bookingId===b.id)))act=`<button class="btn btn--sm btn--ghost" data-client="${b.clientId}">Ver sesión en la ficha</button>`;
-  const m1=st==='paid'?`Total ${money((b.depositPaid&&!b.depositRefunded?b.deposit:0)+(b.finalAmount||0))}${b.tip?' + propina '+money(b.tip):''}${b.covered?' · '+esc(b.covered):''}`:st==='done'?`Resta ${money(b.finalAmount)}`:b.depositPaid?`${b.fullPrepaid?'Pagado completo':'Depósito'} ${money(b.deposit)}${b.depositMethod?' por '+esc(b.depositMethod):''}${b.depositRefunded?' (devuelto)':''}`:depSent(b)?`Zelle de ${money(b.deposit)} por verificar`:st==='hold'?`Esperando ${money(b.deposit)} por Zelle`:'Sin depósito';
-  const flags=(b.flags||[]).length||b.note;
-  return `<div class="appt"><div class="appt__t">${hm12(toMin(b.start))}<small>${b.dur} min</small></div><div class="appt__m">
-    <div class="appt__top"><button class="appt__n" data-client="${b.clientId||''}">${esc(b.client?.name)}</button><span class="chip ${cls}">${esc(lab)}</span><span class="tag">${b.source==='web'?'Web':esc(b.source)}</span>${depChip(b)}${cons&&(b.consentId||['hold','confirmed'].includes(st))?`<span class="chip ${b.consentId?'c-ok':'c-bad'}">${b.consentId?'Consentimiento ✓':'Sin consentimiento'}</span>`:''}${SET().staff.length>1?`<span class="tag">${esc(staff?.name||'')}</span>`:''}${needsFullPay(c)?'<span class="chip c-warn">pago completo</span>':''}</div>
-    <div class="appt__s">${esc(b.serviceName)} · ${esc(b.client?.phone||'')} · ${m1}</div>
-    ${cf.block.length?`<div class="badbox"><b>Contraindicación:</b> ${esc(cf.block.map(x=>x.f).join(', '))}. ${esc(cf.block[0].why)}.</div>`:cf.warn.length?`<div class="warnbox"><b>Revisar:</b> ${esc(cf.warn.map(x=>x.f).join(', '))}.</div>`:''}
-    ${flags?`<div class="note">${b.flags?.length?`<b>${esc(b.flags.join(' · '))}</b>${b.note?'<br>':''}`:''}${esc(b.note||'')}</div>`:''}
-    ${linkBox}${act?`<div class="acts">${act}</div>`:''}</div></div>`;
+/* Fila de la lista: solo lo que hace falta para reconocer la cita. Todo lo demás está al tocarla. */
+function apptRow(b){const st=effStatus(b),c=byId('clients',b.clientId),live=['hold','confirmed'].includes(st);
+  const bad=live&&contraFor(b.serviceId,c?.flags||b.flags).block.length?'Revisa su salud':live&&needsConsent(b.serviceId)&&!b.consentId?'Falta su firma':'';
+  const wait=depSent(b)&&live?'Zelle por verificar':st==='hold'?'Falta el depósito':st==='done'?'Falta cobrar':st==='confirmed'&&b.confirmedAt&&!b.confirmSentAt&&b.date>=today()?'Falta avisarle':'';
+  return `<button class="lr" data-appt="${b.id}"><span class="num">${hm12(toMin(b.start))}</span><span><b>${esc(b.client?.name)}</b><span>${esc(b.serviceName)} · ${b.dur} min</span></span><em class="${bad?'bad':wait?'wait':''}">${bad||wait||(STATUS[st]||[st])[0]}</em></button>`;
+}
+/* Ventana de la cita: estado en una línea, un botón principal según el momento y el resto guardado */
+const AP_X='<button class="ap__x" type="button" data-close aria-label="Cerrar"><svg viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16"/></svg></button>';
+const apBtn=(act,b,txt,cls='')=>`<button class="btn ${cls}" type="button" data-act="${act}" data-id="${b.id}">${txt}</button>`;
+function apptView(b){
+  const st=effStatus(b),c=byId('clients',b.clientId),t=today(),fut=b.date>t,dep=b.depositPaid&&!b.depositRefunded;
+  const cf=contraFor(b.serviceId,c?.flags||b.flags),live=['hold','confirmed'].includes(st)||(st==='expired'&&depSent(b)),amt=depAmt(b);
+  let dot='',line=(STATUS[st]||[st])[0],sub='',main='',sec='';const op=[];
+  const o=(a,txt)=>op.push(`<button type="button" data-act="${a}" data-id="${b.id}">${txt}</button>`);
+  if(st==='confirmed'){
+    const unsent=!b.confirmSentAt&&b.date>=t;
+    dot='ok';line=`Confirmada · ${b.fullPrepaid&&dep?'pagada completa':dep?'depósito recibido':b.depositRefunded?'depósito devuelto':amt?'sin depósito':'sin depósito pedido'}`;
+    if(depSent(b)){dot='wait';line='Confirmada · Zelle por verificar'}
+    sub=b.confirmSentAt?`Mensaje de confirmación abierto ${esc(sinceTxt(b.confirmSentAt))}`:unsent?'Falta avisarle a la clienta':'';
+    if(!dep&&!b.depositRefunded&&amt)sub+=`${sub?'<br>':''}<button class="ap__k" type="button" data-act="depok" data-id="${b.id}" style="margin-top:0">El depósito sí llegó</button>`;
+    if(fut&&unsent)main=apBtn('msg',b,'Enviar confirmación','btn--pri');
+    else if(!fut){main=apBtn('finish',b,'Terminar y cobrar','btn--pri');if(unsent)sec=apBtn('msg',b,'Enviar confirmación','btn--soft')}
+    o('move','Mover la cita');
+    if(b.confirmSentAt&&b.date>=t)o('msg','Enviar la confirmación otra vez');
+    if(fut)o('finish','Terminar y cobrar');
+    if(dep&&!b.fullPrepaid)o('depfix','Corregir el depósito');
+    if(b.date<=t)o('noshow','La clienta no vino');
+  }else if(live){
+    dot='wait';line=depSent(b)?`Dice que mandó ${money(b.deposit)} por Zelle`:`Falta su depósito de ${money(b.deposit)}`;
+    sub=depSent(b)?`Avisó ${esc(sinceTxt(b.depositSentAt))}. Búscalo en tu banco.`:'Si no lo manda, la hora se libera sola.';
+    main=apBtn('depok',b,'Depósito recibido','btn--pri');
+    o('confirmno','Confirmar sin depósito');o('depno','No llegó, soltar la hora');
+  }else if(st==='done'){dot='wait';line=`Falta cobrar ${money(b.finalAmount)}`;main=apBtn('clientpays',b,`Cobrar ${money(b.finalAmount)}`,'btn--pri')}
+  else if(st==='paid'){dot='ok';line=`Pagada · ${money((dep?b.deposit:0)+(b.finalAmount||0))}`;sub=[b.tip?'Propina '+money(b.tip):'',b.covered?esc(b.covered):''].filter(Boolean).join(' · ')}
+  const ph=b.client?.phone||c?.phone;
+  if(ph)op.push(`<a href="tel:${esc(String(ph).replace(/[^\d+]/g,''))}">Llamar <small>${esc(ph)}</small></a>`);
+  if(b.clientId)op.push(`<button type="button" data-client="${b.clientId}">Ver su ficha</button>`);
+  const sign=live&&needsConsent(b.serviceId)&&!b.consentId;
+  const fl=(b.flags||[]).join(' · ');
+  return `${AP_X}<h2 class="ap__n">${esc(b.client?.name)}</h2>
+    <p class="ap__l">${esc(b.serviceName)}${/min/.test(b.serviceName)?'':` · ${b.dur} min`}</p><p class="ap__l">${esc(longDate(b.date))}, ${hm12(toMin(b.start))}</p>
+    <div class="ap__st"><i class="${dot}"></i><b>${line}</b>${sub?`<span>${sub}</span>`:''}</div>
+    ${live&&cf.block.length?`<div class="ap__a"><span><b>Revisa su salud antes de atenderla.</b><br>${esc(cf.block.map(x=>x.f).join(', '))}: ${esc(cf.block[0].why)}.</span></div>`
+      :live&&fl?`<div class="ap__a ap__a--q"><span><b>Ten en cuenta:</b> ${esc(fl)}</span></div>`:''}
+    ${sign?`<div class="ap__a${fut?' ap__a--q':''}"><span>Falta firmar el consentimiento</span><button class="ap__k" type="button" data-act="consent" data-id="${b.id}">Firmar</button></div>`:''}
+    ${b.note?`<div class="ap__a ap__a--q"><span>“${esc(b.note)}”</span></div>`:''}
+    ${main||sec?`<div class="ap__go">${main}${sec}</div>`:''}
+    ${op.length?`<details class="ap__m"><summary>Más opciones <svg viewBox="0 0 12 12"><path d="M2 4l4 4 4-4"/></svg></summary><div class="ap__o">${op.join('')}</div>${st==='confirmed'?`<button class="ap__del" type="button" data-act="cancel" data-id="${b.id}">Cancelar la cita</button>`:''}</details>`:''}`;
 }
 async function addLog(b,text,patch){const cur=byId('bookings',b.id)||b;await store.patch('bookings',b.id,{...patch,log:[...(cur.log||[]),logEntry(text)]})}
 
 /* ----- El depósito no llegó: soltar la hora ----- */
 function openDepNo(b){
   const wl=D.waitlist.filter(w=>w.status==='esperando'&&(!w.date||w.date===b.date));
-  dialog(`<div class="dlg__h"><div><span class="eyebrow">Depósito por Zelle</span><h2>No llegó</h2></div><button type="button" data-close aria-label="Cerrar">×</button></div>
-    <p class="muted">${esc(b.client?.name)} · ${esc(b.serviceName)} · ${shortD(b.date)} ${hm12(toMin(b.start))}</p>
-    ${depSent(b)?`<div class="warnbox">Ella dijo que lo mandó ${esc(sinceTxt(b.depositSentAt))}. Revisa bien tu banco antes de soltar la hora: si el Zelle entró con otro nombre, mejor escríbele.</div>`:'<p class="small muted">Nunca avisó que lo había mandado.</p>'}
-    <label class="chk"><input type="checkbox" id="dn-wa" checked> Abrir WhatsApp para avisarle</label>
-    ${wl.length?`<label class="chk"><input type="checkbox" id="dn-wl" checked> Avisar a ${wl.length} persona${wl.length>1?'s':''} en lista de espera</label>`:''}
-    <p class="small muted">La hora queda libre otra vez en la página de reservas.</p>
-    <button class="btn btn--pri btn--block btn--danger" type="submit">Soltar la hora</button>`,
+  dialog(`${AP_X}<h2 class="ap__n">¿Soltar su hora?</h2><p class="ap__l">${esc(b.client?.name)}</p><p class="ap__l">${shortD(b.date)}, ${hm12(toMin(b.start))}. Queda libre otra vez en la página.</p>
+    ${depSent(b)?`<div class="ap__a ap__a--q"><span>Ella avisó que lo mandó ${esc(sinceTxt(b.depositSentAt))}. Mira si entró con otro nombre.</span></div>`:''}
+    <div style="display:grid;gap:10px;margin-top:20px"><label class="chk"><input type="checkbox" id="dn-wa" checked> Avisarle por WhatsApp</label>
+    ${wl.length?`<label class="chk"><input type="checkbox" id="dn-wl" checked> Avisar a la lista de espera (${wl.length})</label>`:''}</div>
+    <div class="ap__go"><button class="btn btn--pri" type="submit">Soltar la hora</button><button class="btn btn--soft" type="button" data-close>Volver</button></div>`,
     async()=>{
       const wa=$('dn-wa')?.checked,avisar=$('dn-wl')?.checked;
       await addLog(b,'El depósito por Zelle no llegó · hora liberada por María',{status:'expired',holdUntil:nowIso(),depositStatus:'no llegó'});
@@ -1315,23 +1383,16 @@ function openDepNo(b){
       if(avisar&&wl.length)for(const w of wl)await addFU({clientId:w.clientId||'',clientName:w.name,type:'waitlist',due:today(),message:`Hola ${first(w.name)}, se liberó un horario el ${shortD(b.date)} a las ${hm12(toMin(b.start))}. Reserva aquí: mtaesthetics.org`});
       if(wa&&b.client?.phone)open(`https://wa.me/1${String(b.client.phone).replace(/\D/g,'').slice(-10)}?text=${encodeURIComponent(`Hola ${first(b.client?.name)}, soy María Teresa de MT Aesthetics. No me llegó el depósito por Zelle, así que solté tu hora del ${shortD(b.date)}. Si todavía quieres venir, mándame el comprobante y te la guardo. ¡Gracias!`)}`,'_blank');
       toast('Hora liberada');
-    },false);
+    },'s');
 }
 
 /* ----- Confirmar: primero se pregunta por el depósito, para no equivocarse ----- */
-const apptLine=b=>`<p class="muted">${esc(b.client?.name)} · ${esc(b.serviceName)} · ${shortD(b.date)} ${hm12(toMin(b.start))}</p>`;
+const askView=(b,q,sub,btns)=>`${AP_X}<h2 class="ap__n">${q}</h2><p class="ap__l">${esc(b.client?.name)}</p><p class="ap__l">${sub}</p><div class="ap__go">${btns}</div>`;
 function openConfirmAsk(b){
-  dialog(`<div class="dlg__h"><div><span class="eyebrow">Confirmar cita</span><h2>¿Ya te llegó su depósito?</h2></div><button type="button" data-close aria-label="Cerrar">×</button></div>
-    ${apptLine(b)}
-    <button class="btn btn--pri btn--block" type="button" data-act="depok" data-id="${b.id}">Sí, me llegaron los ${money(depAmt(b))}</button>
-    <button class="btn btn--block" type="button" data-act="confirmno" data-id="${b.id}">No, confirmar sin depósito</button>
-    <p class="small muted">Si después llega, lo registras desde la misma cita.</p>`,async()=>{});
+  dialog(askView(b,'¿Ya te llegó su depósito?','Si llega después, lo registras desde su cita.',apBtn('depok',b,`Sí, me llegaron los ${money(depAmt(b))}`,'btn--pri')+apBtn('confirmsin',b,'No, confirmar sin depósito','btn--soft')),async()=>false,'s');
 }
 function openDepUndo(b){
-  dialog(`<div class="dlg__h"><div><span class="eyebrow">Depósito por Zelle</span><h2>¿No llegó el depósito?</h2></div><button type="button" data-close aria-label="Cerrar">×</button></div>
-    ${apptLine(b)}<p class="small muted">La cita sigue confirmada, pero sin depósito. Al terminar se cobra el servicio completo.</p>
-    <button class="btn btn--pri btn--block" type="button" data-act="depundo" data-id="${b.id}">No llegó, corregirlo</button>
-    <button class="btn btn--block" type="button" data-close>Dejarlo como está</button>`,async()=>{});
+  dialog(askView(b,'¿El depósito no ha llegado?','La cita sigue confirmada. Al terminar se cobra el servicio completo.',apBtn('depundo',b,'No ha llegado, corregir','btn--pri')+'<button class="btn btn--soft" type="button" data-close>Dejarlo como está</button>'),async()=>false,'s');
 }
 
 /* ----- Mensaje de confirmación: se abre en el teléfono de María ya escrito ----- */
@@ -1356,39 +1417,37 @@ async function openConfirmMsg(b){
   const c=byId('clients',b.clientId),url=await ensurePortal(b.clientId)||'mtaesthetics.org';
   const ph=digits(b.client?.phone||c?.phone),ok=ph.length===10;let en=c?.lang==='en';
   const s0=toMin(b.start),clash=D.bookings.find(x=>x.id!==b.id&&x.date===b.date&&ACTIVE.has(effStatus(x))&&toMin(x.start)<s0+b.dur&&toMin(x.start)+x.dur>s0);
-  dialog(`<div class="dlg__h"><div><span class="eyebrow">Cita confirmada</span><h2>Avísale a ${esc(first(b.client?.name))}</h2></div><button type="button" data-close aria-label="Cerrar">×</button></div>
-    ${clash?`<div class="badbox"><b>Ojo:</b> a esa hora también está ${esc(clash.client?.name)}. Mueve una de las dos antes de avisarle. <button class="btn btn--sm" type="button" data-act="move" data-id="${b.id}">Mover esta</button></div>`:''}
-    <div class="seg" role="group" aria-label="Idioma del mensaje"><button type="button" data-lang="es">Español</button><button type="button" data-lang="en">English</button></div>
-    <div class="field"><label for="cm-t">Mensaje <em>(lo puedes cambiar)</em></label><textarea class="inp" id="cm-t" rows="11"></textarea></div>
-    ${ok?`<a class="btn btn--pri btn--block" id="cm-wa" target="_blank" rel="noopener">Abrir en WhatsApp</a><a class="btn btn--block" id="cm-sms">Abrir en mensaje de texto</a>`:'<div class="warnbox">Esta clienta no tiene un teléfono válido. Copia el mensaje o agrega su número en su ficha.</div>'}
-    <button class="btn btn--ghost btn--block" type="button" id="cm-copy">Copiar mensaje</button>
-    ${ok?`<p class="small muted">Va al ${esc(b.client?.phone||c?.phone)}. Se abre ya escrito y tú tocas enviar.</p>`:''}`,async()=>false);
-  const ta=$('cm-t'),btns=[...$('dform').querySelectorAll('[data-lang]')];
+  dialog(`${AP_X}<h2 class="ap__n">Avísale a ${esc(first(b.client?.name))}</h2><p class="ap__l">Su cita está confirmada.</p>
+    ${clash?`<div class="ap__a"><span>A esa hora también está <b>${esc(clash.client?.name)}</b>. Mueve una antes de avisarle.</span><button class="ap__k" type="button" data-act="move" data-id="${b.id}">Mover</button></div>`:''}
+    <div class="ap__msg" id="cm-v"></div><textarea class="ap__msg" id="cm-t" aria-label="Mensaje" hidden></textarea>
+    <div class="ap__ln"><button class="ap__k" type="button" id="cm-ed">Editar</button><button class="ap__k" type="button" id="cm-copy">Copiar</button><button class="ap__k" type="button" id="cm-lang"></button></div>
+    ${ok?`<div class="ap__go" style="margin-top:14px"><a class="btn btn--pri" id="cm-wa" target="_blank" rel="noopener">Enviar por WhatsApp</a><a class="btn btn--soft" id="cm-sms">Enviar por mensaje de texto</a></div>`:'<div class="ap__a"><span>No tiene un teléfono válido. Agrega su número en su ficha o copia el mensaje.</span></div>'}`,async()=>false,'s');
+  const ta=$('cm-t'),view=$('cm-v'),grow=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'};
   const links=()=>{if(!ok)return;const q=encodeURIComponent(ta.value);$('cm-wa').href=`https://wa.me/1${ph}?text=${q}`;
     $('cm-sms').href=`sms:+1${ph}${/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)?'&':'?'}body=${q}`};
-  const fill=()=>{ta.value=confirmText(b,en,url);btns.forEach(x=>x.setAttribute('aria-pressed',(x.dataset.lang==='en')===en));links()};
-  btns.forEach(x=>x.onclick=()=>{en=x.dataset.lang==='en';fill();if(c)store.patch('clients',c.id,{lang:en?'en':'es'})});
-  ta.oninput=links;fill();
+  const fill=()=>{ta.value=confirmText(b,en,url);view.textContent=ta.value;$('cm-lang').textContent=en?'En español':'En inglés';if(!ta.hidden)grow();links()};
+  $('cm-lang').onclick=()=>{en=!en;fill();if(c)store.patch('clients',c.id,{lang:en?'en':'es'})};
+  $('cm-ed').onclick=()=>{const ed=ta.hidden;ta.hidden=!ed;view.hidden=ed;$('cm-ed').textContent=ed?'Listo':'Editar';if(ed){grow();ta.focus()}else view.textContent=ta.value};
+  ta.oninput=()=>{links();grow()};fill();
   const mark=via=>{setTimeout(()=>{$('dlg').hidden=true},400);addLog(b,`Confirmación abierta en ${via}`,{confirmSentAt:nowIso(),confirmSentVia:via})};
   if(ok){$('cm-wa').onclick=()=>mark('WhatsApp');$('cm-sms').onclick=()=>mark('mensaje de texto')}
-  $('cm-copy').onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);toast('Mensaje copiado')}catch(_){ta.select();toast('Selecciona el texto para copiarlo')}};
+  $('cm-copy').onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);toast('Mensaje copiado')}catch(_){toast('Mantén presionado el mensaje para copiarlo')}};
 }
 
 /* ----- Cancelar con política ----- */
 function openCancel(b,noshow){const h=hoursUntil(b),st=SET();const early=h>=st.refundHours;const paid=b.depositPaid&&!b.depositRefunded;
   const wl=D.waitlist.filter(w=>w.status==='esperando'&&(!w.date||w.date===b.date));
-  dialog(`<div class="dlg__h"><h2>${noshow?'No llegó':'Cancelar cita'}</h2><button type="button" data-close aria-label="Cerrar">×</button></div>
-    <p class="muted">${esc(b.client?.name)} · ${esc(b.serviceName)} · ${shortD(b.date)} ${hm12(toMin(b.start))}</p>
-    ${paid?(noshow?`<div class="warnbox">Según la política, el depósito de ${money(b.deposit)} se queda como cargo.</div>`:early?`<div class="warnbox">El depósito de ${money(b.deposit)} no es reembolsable. Si la clienta prefiere, cámbiale la fecha y lo conserva. Solo devuélvelo como excepción.</div>`:`<div class="warnbox">Cancela con menos de ${st.refundHours} horas: el depósito de ${money(b.deposit)} se queda como cargo.</div>`):'<p class="small muted">No había depósito pagado.</p>'}
-    ${paid?`<label class="chk"><input type="checkbox" id="cx-ref"> Devolver el depósito (excepción)</label>`:''}
-    ${noshow?`<p class="small muted">${clientStats(b.clientId).noshows+1>=st.fullPayAfterNoShows?`Con esta ya son ${clientStats(b.clientId).noshows+1} faltas: sus próximas reservas se pagarán completas por adelantado.`:'Si vuelve a faltar, sus reservas se pagarán completas por adelantado.'}</p>`:''}
-    ${!noshow&&wl.length?`<label class="chk"><input type="checkbox" id="cx-wl" checked> Avisar a ${wl.length} persona${wl.length>1?'s':''} en lista de espera</label>`:''}
-    <button class="btn btn--pri btn--block" type="submit">${noshow?'Marcar que no llegó':'Cancelar cita'}</button>`,
+  const faltas=noshow?clientStats(b.clientId).noshows+1:0;
+  dialog(`${AP_X}<h2 class="ap__n">${noshow?'¿La clienta no vino?':'¿Cancelar la cita?'}</h2><p class="ap__l">${esc(b.client?.name)}</p><p class="ap__l">${esc(b.serviceName)}, ${shortD(b.date)} a las ${hm12(toMin(b.start))}</p>
+    <div class="ap__a ap__a--q"><span>${paid?(noshow||!early?`El depósito de ${money(b.deposit)} se queda como cargo.`:`El depósito de ${money(b.deposit)} no se devuelve. Si ella prefiere, mueve la cita y lo conserva.`):'No había depósito pagado.'}${noshow&&faltas>=st.fullPayAfterNoShows?` Ya son ${faltas} faltas: desde ahora paga completo por adelantado.`:''}</span></div>
+    ${paid||(!noshow&&wl.length)?`<div style="display:grid;gap:10px;margin-top:20px">${paid?`<label class="chk"><input type="checkbox" id="cx-ref"> Devolverlo como excepción</label>`:''}
+    ${!noshow&&wl.length?`<label class="chk"><input type="checkbox" id="cx-wl" checked> Avisar a la lista de espera (${wl.length})</label>`:''}</div>`:''}
+    <div class="ap__go"><button class="btn btn--pri" type="submit">${noshow?'Sí, no vino':'Sí, cancelar'}</button><button class="btn btn--soft" type="button" data-close>Volver</button></div>`,
     async()=>{const ref=!!$('cx-ref')?.checked;
       await addLog(b,(noshow?'No llegó':'Cancelada')+(paid?(ref?` · depósito de ${money(b.deposit)} devuelto`:` · se retiene el depósito de ${money(b.deposit)}`):''),{status:noshow?'noshow':'cancelled',depositRefunded:paid&&ref});
       await skipFUsFor(b.id);
       if($('cx-wl')?.checked){for(const w of wl){await addFU({type:'waitlist',due:today(),clientName:w.name,waitlistId:w.id,channel:'sms',message:`Hola ${first(w.name)}, se liberó un horario el ${longDate(b.date)} a las ${hm12(toMin(b.start))}. Si lo quieres, resérvalo aquí antes de que se ocupe: mtaesthetics.org/reservas`});await store.patch('waitlist',w.id,{status:'avisada',notifiedAt:nowIso()})}
-        toast(`Horario liberado · se avisó a ${wl.length} de la lista de espera`)}else toast(noshow?'Marcada como no llegó':'Cita cancelada · horario liberado')});
+        toast(`Horario liberado · se avisó a ${wl.length} de la lista de espera`)}else toast(noshow?'Anotado: no vino':'Cita cancelada · horario liberado')},'s');
 }
 /* =====================================================================
    v5 · INICIO SIMPLE + AGENDA VISUAL
@@ -1531,12 +1590,11 @@ RENDER.agenda=()=>{
   </div><div>${v==='lista'?list:grid}</div></div>`;
 };
 function openAppt(id){const b=byId('bookings',id);if(!b)return;
-  dialog(`<div class="dlg__h"><div><span class="eyebrow">${esc(longDate(b.date))}</span><h2>${hm12(toMin(b.start))} · ${esc(b.serviceName)}</h2></div><button type="button" data-close aria-label="Cerrar">×</button></div>
-    <div class="panel" style="overflow:hidden">${apptRow(b)}</div>`,async()=>{});
+  dialog(apptView(b),async()=>false,'s');
 }
 async function doAct(a,id){const b=byId('bookings',id);if(!b)return;
-  if(a==='confirm')openConfirmAsk(b);
-  if(a==='confirmno'){await addLog(b,'Confirmada por María Teresa sin depósito',{status:'confirmed',confirmedAt:nowIso(),holdUntil:null,depositStatus:'sin depósito'});await scheduleReminders(b);await openConfirmMsg(b)}
+  if(a==='confirmno')openConfirmAsk(b);
+  if(a==='confirmsin'){await addLog(b,'Confirmada por María Teresa sin depósito',{status:'confirmed',confirmedAt:nowIso(),holdUntil:null,depositStatus:'sin depósito'});await scheduleReminders(b);await openConfirmMsg(b)}
   if(a==='depok'){const amt=depAmt(b),ya=b.status==='confirmed';
     await addLog(b,ya?`Corregido: el depósito de ${money(amt)} por Zelle sí llegó`:`Depósito de ${money(amt)} recibido por Zelle · verificado por María · cita confirmada`,{status:'confirmed',confirmedAt:b.confirmedAt||nowIso(),deposit:amt,depositPaid:true,depositStatus:'recibido',depositMethod:'Zelle',depositPaidAt:nowIso(),holdUntil:null});
     if(!ya)await scheduleReminders(b);
@@ -1647,16 +1705,15 @@ function openConsent(b){const s=SVC[b.serviceId];let pad;
   pad=sigPad($('cs-pad'));
 }
 function openMove(b){const s=SVC[b.serviceId];
-  dialog(`<div class="dlg__h"><h2>Mover cita</h2><button type="button" data-close aria-label="Cerrar">×</button></div><p class="muted">${esc(b.client?.name)} · ${esc(b.serviceName)}</p>
-    <div class="row2"><div class="field"><label for="mv-d">Nuevo día</label><input class="inp" id="mv-d" type="date" value="${b.date}"></div><div class="field"><label for="mv-t">Hora</label><select class="inp" id="mv-t">${timeOptions(b.start)}</select></div></div>
-    <p class="err" id="mv-err" hidden></p><button class="btn btn--pri btn--block" type="submit">Mover y avisar a la clienta</button>`,
+  dialog(`${AP_X}<h2 class="ap__n">Mover la cita</h2><p class="ap__l">${esc(b.client?.name)}</p><p class="ap__l">Ahora: ${shortD(b.date)}, ${hm12(toMin(b.start))}</p>
+    <div class="row2" style="margin-top:24px"><div class="field"><label for="mv-d">Nuevo día</label><input class="inp" id="mv-d" type="date" value="${b.date}"></div><div class="field"><label for="mv-t">Hora</label><select class="inp" id="mv-t">${timeOptions(b.start)}</select></div></div>
+    <p class="err" id="mv-err" hidden></p><div class="ap__go"><button class="btn btn--pri" type="submit">Mover y escribirle</button></div>`,
     async()=>{const d=$('mv-d').value,t=toMin($('mv-t').value),e=$('mv-err');
       const busy=busyOn(d).filter(([a,z])=>!(a===toMin(b.start)&&d===b.date));
       {const H=HOURS[parseYmd(d).getDay()];if(!H||t<H[0]||t+s.dur>H[1]){e.textContent='Fuera del horario de ese día.';e.hidden=false;return false}}if(busy.some(([a,z])=>t<z&&t+s.dur>a)){e.textContent='Ese horario no está libre.';e.hidden=false;return false}
       await addLog(b,`Movida de ${shortD(b.date)} ${hm12(toMin(b.start))} a ${shortD(d)} ${hm12(t)}`,{date:d,start:toHM(t),confirmSentAt:null});
       await scheduleReminders({...b,date:d,start:toHM(t)});
-      await addFU({type:'reminder24',due:today(),clientId:b.clientId,clientName:b.client?.name,bookingId:b.id,message:`Hola ${first(b.client?.name)}, tu cita de ${b.serviceName} quedó para el ${longDate(d)} a las ${hm12(t)}. ¡Te esperamos!`});
-      OS.day=d;toast('Cita movida · aviso listo en Seguimiento')});
+      OS.day=d;await openConfirmMsg({...b,date:d,start:toHM(t)});return false},'s');
 }
 
 /* =====================================================================
@@ -2306,7 +2363,7 @@ $('main').addEventListener('submit',async e=>{e.preventDefault();
    DIÁLOGOS GENERALES
    ===================================================================== */
 function dialog(html,onSubmit,wide){
-  const d=$('dlg');d.innerHTML=`<form class="dlg__p${wide?' wide':''}" id="dform" novalidate>${html}</form>`;d.hidden=false;
+  const d=$('dlg');d.classList.toggle('dlg--s',wide==='s');d.innerHTML=`<form class="dlg__p${wide==='s'?' dlg__p--s':wide?' wide':''}" id="dform" novalidate>${html}</form>`;d.hidden=false;
   d.onclick=e=>{if(e.target===d||e.target.closest('[data-close]')){d.hidden=true;return}
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.x==='manual'){d.hidden=true;openManual(b.dataset.cid);return}
