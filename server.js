@@ -22,6 +22,9 @@ if (!PASSWORD) console.warn('ATENCIÓN: falta APP_PASSWORD. Nadie podrá entrar 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 let store = { rev: 1, data: {} };
 try {
+  // una sola vez: copia de los datos tal como estaban antes del rediseño de diciembre 2026
+  const antes = path.join(DATA_DIR, 'db-antes-del-rediseno.json');
+  if (fs.existsSync(DB_FILE) && !fs.existsSync(antes)) try { fs.copyFileSync(DB_FILE, antes); } catch (e) { console.error('Sin copia:', e.message); }
   if (fs.existsSync(DB_FILE)) store = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
   else if (process.env.DEMO === '1' && fs.existsSync(path.join(__dirname, 'seed.json'))) store = { rev: 1, data: JSON.parse(fs.readFileSync(path.join(__dirname, 'seed.json'), 'utf8')) };
 } catch (e) { console.error('No se pudo leer la base de datos:', e); }
