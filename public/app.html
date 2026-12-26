@@ -719,8 +719,88 @@ a.btn--pri{color:var(--on-cta)}
 textarea.ap__msg{display:block;width:100%;border:0;font-family:var(--sans);resize:none;outline:1.5px solid var(--euca)}
 .ap__ln{display:flex;gap:24px;margin:8px 0 0;font-size:14.5px}
 .ap__ln .ap__k{margin:0;font-weight:400;color:var(--muted);min-height:44px}
+.ap__f{display:grid;gap:16px;margin-top:12px}
+.dlg__p--s .field label{font-size:14px!important}
+.dlg__p--s .inp{background:var(--oat);border:1px solid transparent;min-height:50px;font-size:16px;border-radius:5px!important}
+.dlg__p--s .inp:focus{border-color:var(--ink);outline:none}
 .dlg__p--s .chk{border:0!important;background:transparent!important;padding:6px 0;font-size:16px;min-height:44px;display:flex;align-items:center;gap:12px;box-shadow:none!important}
 .dlg__p--s .chk input{width:22px;height:22px;flex:none}
+/* agenda: el día es el título, un solo nivel de controles */
+.g{display:grid;gap:0}
+.g__bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.g__bar>div{display:flex;align-items:center;gap:4px}
+.g__b{border:0;background:transparent;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer;padding:0 10px;border-radius:4px}
+.g__b:hover{background:var(--oat)}
+.g__b svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.g__mon{padding-left:0;color:var(--muted)}.g__mon:hover{background:transparent;color:var(--ink)}
+.g__mon svg{width:12px;transition:transform .2s}.g__mon[aria-expanded="true"] svg{transform:rotate(180deg)}
+.g__h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:6px 0 0}
+.g__h h1{font-family:var(--display);font-weight:300;font-variation-settings:"SOFT" 100;font-size:clamp(34px,3.4vw,44px);line-height:1.05;letter-spacing:-.01em;margin:0}
+.g__sub{margin:9px 0 0;color:var(--muted);font-size:15.5px;line-height:1.45}
+.g__v{display:flex;gap:18px;flex:none}
+.g__v button{border:0;background:transparent;padding:10px 0 5px;font:inherit;font-size:15.5px;color:var(--muted);cursor:pointer;border-bottom:1.5px solid transparent}
+.g__v button[aria-pressed="true"]{color:var(--ink);font-weight:500;border-color:var(--ink)}
+.g__wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:26px 0 0;touch-action:pan-y}
+.g__wk button{border:0;background:transparent;border-radius:5px;padding:10px 0 13px;display:grid;justify-items:center;gap:5px;font:inherit;color:var(--ink);cursor:pointer;position:relative}
+.g__wk span{font-size:13px;color:var(--muted)}
+.g__wk b{font-family:var(--display);font-weight:400;font-size:21px;line-height:1.1}
+.g__wk i{position:absolute;bottom:6px;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.75}
+.g__wk .t b{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1.5px}
+.g__wk button[aria-pressed="true"]{background:var(--euca);color:var(--on-euca)}
+.g__wk button[aria-pressed="true"] span{color:inherit;opacity:.75}
+.g__wk button[aria-pressed="true"] b{text-decoration:none}
+.g__cal{background:var(--oat);border-radius:6px;padding:16px 14px 12px;margin:10px 0 6px}
+.g__cal .mcal__d{border-radius:4px!important;font-size:16px;color:var(--ink);max-width:44px}
+.g__cal .mcal__d::after{display:none}
+.g__cal .mcal__d.has::before{content:"";position:absolute;bottom:5px;left:50%;margin-left:-2px;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7}
+.g__cal .mcal__d.today{font-weight:500;text-decoration:underline;text-underline-offset:4px}
+.g__cal .mcal__d[aria-pressed="true"]{background:var(--euca);color:var(--on-euca);text-decoration:none}
+.g__cal .mcal__dw{text-transform:none;letter-spacing:0;font-size:13px}
+.g__day{display:grid;gap:8px;margin:28px 0 0}
+.g__r{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;align-items:stretch}
+.g__r>span{font-size:14px;color:var(--muted);padding-top:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.g__ap{border:0;border-radius:5px;padding:16px 18px 17px;text-align:left;font:inherit;cursor:pointer;display:grid;gap:4px;align-content:start;background:var(--oat);color:var(--ink)}
+.g__ap[data-c]{box-shadow:none!important}
+.g__ap[data-c=wax],.g__ap[data-c=con]{background:var(--oat)!important;border:0!important}
+.g__ap b{font-family:var(--display);font-weight:400;font-size:21px;line-height:1.15}
+.g__ap small{font-size:15px;opacity:.78}
+.g__ap em{font-style:normal;font-weight:500;font-size:14.5px;margin-top:7px;display:flex;align-items:center;gap:8px}
+.g__ap em::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.g__ap.old{opacity:.6}
+.g__fr{border:0;background:transparent;min-height:50px;border-radius:5px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;font:inherit;font-size:15px;color:var(--muted);cursor:pointer;text-align:left;width:100%}
+.g__fr:hover{background:var(--oat)}
+.g__fr svg{width:17px;height:17px;fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;flex:none}
+.g__r--f>span{padding-top:15px;opacity:.8}
+.g__bl{min-height:50px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;font-size:15px;color:var(--muted)}
+.g__end{margin:26px 0 0;color:var(--muted);font-size:15px}
+.g__ws{display:grid;gap:8px;margin:26px 0 0}
+.g__ws>button{display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;align-items:start;border:0;background:var(--oat);border-radius:5px;padding:15px 18px;font:inherit;text-align:left;color:var(--ink);cursor:pointer}
+.g__ws>button.no{background:transparent;padding-block:8px}
+.g__ws>button.no>div{align-self:center;color:var(--muted);font-size:15px}
+.g__ws>button>span{font-size:13.5px;color:var(--muted)}
+.g__ws>button>span b{display:block;font-family:var(--display);font-weight:400;font-size:25px;line-height:1.15;color:var(--ink)}
+.g__ws p{margin:0;display:grid;grid-template-columns:74px minmax(0,1fr);font-size:15.5px;line-height:1.75}
+.g__ws p span{color:var(--muted);font-variant-numeric:tabular-nums}
+.g__gr{display:grid;grid-template-columns:54px repeat(7,minmax(0,1fr));gap:8px;margin:30px 0 0}
+.g__gd{border:0;background:transparent;font:inherit;padding:4px 0 12px;text-align:left;color:var(--muted);font-size:14px;cursor:pointer;border-radius:4px}
+.g__gd b{display:block;font-family:var(--display);font-weight:300;font-size:28px;line-height:1.1;color:var(--ink)}
+.g__gd.t b{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1.5px}
+.g__gh{position:relative}
+.g__gh span{position:absolute;left:0;font-size:13px;color:var(--muted);transform:translateY(-50%);white-space:nowrap}
+.g__gh span:first-child{transform:none}
+.g__gc{position:relative;background:var(--oat);border-radius:5px;cursor:copy}
+.g__gc .g__ap{position:absolute;left:4px;right:4px;padding:8px 10px;gap:1px;overflow:hidden;border-radius:4px;box-shadow:none}
+.g__gc .g__ap[data-c=wax],.g__gc .g__ap[data-c=con]{background:var(--cream)!important}
+.g__gc .g__ap b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g__gc .g__ap small{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g__gc .g__ap.s{padding-block:3px}.g__gc .g__ap.s b{font-size:14.5px}
+.g__gc .g__ap u{position:absolute;right:8px;top:9px;width:8px;height:8px;border-radius:50%;background:var(--bad)}
+.g__gc .g__no{position:absolute;left:4px;right:4px;border-radius:4px;background:color-mix(in srgb,var(--ink) 7%,transparent);padding:8px 10px;font-size:13px;color:var(--muted);overflow:hidden;cursor:default}
+.g__2{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:48px;align-items:start}
+.g__2 .g__cal{margin:28px 0 0}
+@media (max-width:859px){.g__2{display:block}.g__wide{display:none!important}}
+@media (min-width:860px){.g__narrow{display:none!important}.g__h{margin-top:2px}}
+@media (min-width:860px){.g__wk{max-width:none}}
 .lr{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:14px;align-items:baseline;width:100%;padding:17px 18px;border:0;background:transparent;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
 .lr b{display:block;font-family:var(--display);font-weight:400;font-size:19px;line-height:1.2}
 .lr span span{display:block;color:var(--muted);font-size:14px;margin-top:3px}
@@ -737,7 +817,6 @@ textarea.ap__msg{display:block;width:100%;border:0;font-family:var(--sans);resiz
 <header class="bar">
   <div class="bar__in">
     <div class="brand"><b>mt aesthetics</b></div>
-    <button class="btn btn--sm btn--ghost bar__new" data-x="manual">+ Nueva cita</button>
     <span hidden><button id="m-os"></button><button id="m-web"></button></span>
   </div>
 </header>
@@ -1208,7 +1287,6 @@ function renderNav(){const bd=badges();
     return `<button data-mod="${k}" ${cur?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICON[k]}</svg>${l}${dot?'<span class="dot"></span>':''}</button>`}).join('');
 }
 function go(mod){if(mod==='mas'){openMore();return}if(mod==='plus'){openPlus();return}if(mod==='cobrar'){openPlus();const c=$('more').querySelector('[data-px=cobrar]');if(c)c.click();return}if(!visibleMods().some(([k])=>k===mod))mod='inicio';OS.mod=mod;$('more').hidden=true;render();scrollTo({top:0})}
-document.querySelector('.bar__new').addEventListener('click',()=>openManual());
 $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-mod]');if(b)go(b.dataset.mod)});
 $('tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-mod]');if(b)go(b.dataset.mod)});
 function openPlus(){const m=$('more');const A=[['manual','Nueva cita','Agendar a una clienta'],['cobrar','Cobrar','Terminar una cita de hoy'],['sell','Vender','Productos, paquetes o tarjetas'],['block','Bloquear hora','Almuerzo, diligencia, día libre']];
@@ -1552,42 +1630,58 @@ RENDER.reservas=()=>{
 
 /* ---------- AGENDA (semana / día / lista) ---------- */
 function weekOf(day){const d=parseYmd(day);const dow=(d.getDay()+6)%7;const a=new Date(d);a.setDate(d.getDate()-dow);return ymd(a)}
+const gI={l:'<svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg>',r:'<svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg>',d:'<svg viewBox="0 0 12 12"><path d="M2 4l4 4 4-4"/></svg>',p:'<svg viewBox="0 0 18 18"><path d="M9 3v12M3 9h12"/></svg>'};
+const DAYN=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const catC=b=>(CATC[b.category]||'--c-con').slice(4);
+const dayAppts=k=>D.bookings.filter(b=>b.date===k&&ACTIVE.has(effStatus(b))).sort((a,b)=>a.start.localeCompare(b.start));
+const durTxt=m=>m<60?m+' min':(m%60?`${Math.floor(m/60)} h ${m%60} min`:m/60+(m===60?' hora':' horas'));
+/* lo único que se dice de cada cita en la agenda: qué le falta */
+function apptNeed(b){const st=effStatus(b),c=byId('clients',b.clientId),live=['hold','confirmed'].includes(st);
+  if(live&&contraFor(b.serviceId,c?.flags||b.flags).block.length)return 'Revisa su salud';
+  if(live&&depSent(b))return 'Zelle por verificar';if(st==='hold')return 'Falta el depósito';if(st==='done')return 'Falta cobrar';
+  if(st==='confirmed'&&b.confirmedAt&&!b.confirmSentAt&&b.date>=today())return 'Falta avisarle';
+  if(live&&needsConsent(b.serviceId)&&!b.consentId)return 'Falta su firma';return ''}
+/* huecos libres de 30 minutos o más, contando citas, bloqueos y la hora actual */
+function freeGaps(k){const H=HOURS[parseYmd(k).getDay()];if(!H||k<today())return [];
+  const n=new Date();let cur=H[0];if(k===today())cur=Math.max(cur,Math.ceil((n.getHours()*60+n.getMinutes())/STEP)*STEP);
+  const out=[];busyOn(k).sort((a,b)=>a[0]-b[0]).forEach(([a,z])=>{if(a-cur>=30)out.push([cur,a]);cur=Math.max(cur,z)});if(H[1]-cur>=30)out.push([cur,H[1]]);return out}
+function agMonth(){const [yy,mm]=OS.day.slice(0,7).split('-').map(Number),lead=(new Date(yy,mm-1,1).getDay()+6)%7,nd=new Date(yy,mm,0).getDate();
+  let h='';for(let i=0;i<lead;i++)h+='<span></span>';
+  for(let d=1;d<=nd;d++){const k=`${yy}-${pad(mm)}-${pad(d)}`;h+=`<button class="mcal__d ${dayAppts(k).length?'has':''} ${k===today()?'today':''}" data-agday="${k}" aria-pressed="${k===OS.day}" aria-label="${esc(longDate(k))}">${d}</button>`}
+  return `<div class="g__cal"><div class="g__bar"><button class="g__b" data-agmonth="-1" aria-label="Mes anterior">${gI.l}</button><b style="font-weight:500">${MONL[mm-1][0].toUpperCase()+MONL[mm-1].slice(1)} ${yy}</b><button class="g__b" data-agmonth="1" aria-label="Mes siguiente">${gI.r}</button></div><div class="mcal">${['l','m','m','j','v','s','d'].map(d=>`<span class="mcal__dw">${d}</span>`).join('')}${h}</div></div>`}
+function agDay(k){const t=today(),nowM=new Date().getHours()*60+new Date().getMinutes(),H=HOURS[parseYmd(k).getDay()];
+  if(!H)return '<p class="g__end">Este día está cerrado.</p>';
+  const rows=[...dayAppts(k).map(b=>[toMin(b.start),'a',b]),...D.blocks.filter(x=>x.date===k).map(x=>[toMin(x.start),'b',x]),...freeGaps(k).map(g=>[g[0],'f',g])].sort((a,b)=>a[0]-b[0]);
+  if(!rows.length)return `<p class="g__end">${k<t?'No hubo citas este día.':'Ya no quedan horas libres hoy.'}</p>`;
+  return `<div class="g__day">${rows.map(([m,x,o])=>{
+    if(x==='a'){const n=apptNeed(o),paid=effStatus(o)==='paid',old=k<t||(k===t&&m+o.dur<nowM&&!n);
+      return `<div class="g__r"><span>${hm12(m)}</span><button class="g__ap${old?' old':''}" data-c="${catC(o)}" data-appt="${o.id}"><b>${esc(o.client?.name)}</b><small>${esc(o.serviceName)}${/min/.test(o.serviceName)?'':' · '+durTxt(o.dur)}</small>${n?`<em>${n}</em>`:paid?'<small>Pagada</small>':''}</button></div>`}
+    if(x==='b')return `<div class="g__r g__r--f"><span>${hm12(m)}</span><div class="g__bl"><span>${esc(o.reason||'Bloqueado')} · hasta ${hm12(toMin(o.end))}</span><button class="ap__k" style="margin:0" data-unblock="${o.id}">Quitar</button></div></div>`;
+    return `<div class="g__r g__r--f"><span>${hm12(m)}</span><button class="g__fr" data-free="${toHM(m)}" aria-label="Agendar a las ${hm12(m)}"><span>${o[1]===H[1]?'Libre hasta cerrar':'Libre · '+durTxt(o[1]-o[0])}</span>${gI.p}</button></div>`}).join('')}</div>`}
 RENDER.agenda=()=>{
-  if(!OS.agView)OS.agView=innerWidth<760?'dia':'semana';
-  const v=OS.agView,t=today();
-  const ws=weekOf(OS.day);const days=v==='semana'?[0,1,2,3,4,5].map(i=>addDays(ws,i)):[OS.day];
-  const title=v==='semana'?`${shortD(days[0])} – ${shortD(days[5])} ${days[5].slice(0,4)}`:longDate(OS.day);
-  const HP=innerWidth<760?54:64;
-  const hourLabels=[];for(let h=OPEN/60;h<=CLOSE/60;h++)hourLabels.push(`<span style="top:${(h*60-OPEN)/60*HP}px">${h===12?'12 pm':h>12?(h-12)+' pm':h+' am'}</span>`);
-  const H=(CLOSE-OPEN)/60*HP;
-  const nowM=new Date().getHours()*60+new Date().getMinutes();
-  const col=k=>{const closed=!HOURS[parseYmd(k).getDay()];
-    const ev=D.bookings.filter(b=>b.date===k&&!['cancelled','noshow','expired'].includes(effStatus(b))).map(b=>{const st=effStatus(b);const c=byId('clients',b.clientId);const cf=contraFor(b.serviceId,c?.flags||b.flags);const warn=cf.block.length||(needsConsent(b.serviceId)&&!b.consentId&&['hold','confirmed'].includes(st));
-      return `<button class="ev ${st}" data-c="${(CATC[b.category]||'--c-con').slice(4)}" style="--evc:${catVar(b.category)};top:${(toMin(b.start)-OPEN)/60*HP+1}px;height:${Math.max(b.dur/60*HP-3,22)}px" data-appt="${b.id}" title="${esc(b.client?.name)} · ${esc(b.serviceName)}">${warn?'<i class="flag" aria-label="Necesita atención"></i>':''}${b.dur<=45?`<b><span class="tm">${hm12(toMin(b.start))}${st==='paid'?' ✓':''}</span> ${esc(b.client?.name)}</b>${b.dur>30?`<small>${esc(b.serviceName)}</small>`:''}`:`<span class="tm">${hm12(toMin(b.start))}${st==='paid'?' ✓':st==='done'?' · por cobrar':st==='hold'?' · sin pagar':''}</span><b>${esc(b.client?.name)}</b><small>${esc(b.serviceName)}</small>`}</button>`}).join('');
-    const bl=D.blocks.filter(x=>x.date===k).map(x=>`<div class="ev blk" style="top:${(toMin(x.start)-OPEN)/60*HP+1}px;height:${(toMin(x.end)-toMin(x.start))/60*HP-3}px"><span class="tm" style="color:var(--muted)">${hm12(toMin(x.start))}</span><b>${esc(x.reason||'Bloqueado')}</b><button class="btn btn--sm btn--ghost" data-unblock="${x.id}" style="justify-self:start;padding:1px 6px;font-size:11px">Quitar</button></div>`).join('');
-    const now=k===t&&nowM>=OPEN&&nowM<=CLOSE?`<div class="nowline" style="top:${(nowM-OPEN)/60*HP}px"></div>`:'';
-    return `<div class="wk__col ${closed?'closed':''} ${k===t?'today':''}" data-slotday="${k}" style="height:${H}px">${ev}${bl}${now}</div>`};
-  const grid=`<div class="wk"><div class="wk__scroll"><div class="wk__in" style="--cols:${days.length};--hp:${HP/2}px;${days.length===1?'min-width:0':''}">
-    <div class="wk__hd" style="cursor:default"></div>${days.map(k=>{const d=parseYmd(k);return `<div class="wk__hd ${k===t?'today':''} ${!HOURS[d.getDay()]?'closed':''}" data-dayview="${k}">${DOW[d.getDay()]}<b>${d.getDate()}</b></div>`}).join('')}
-    <div class="wk__hours" style="height:${H}px">${hourLabels.join('')}</div>${days.map(col).join('')}
-  </div></div></div>`;
-  // mini calendario del mes
-  const [yy,mm]=OS.day.slice(0,7).split('-').map(Number);const lead=(new Date(yy,mm-1,1).getDay()+6)%7,nd=new Date(yy,mm,0).getDate();
-  const mini=[];for(let i=0;i<lead;i++)mini.push('<span></span>');
-  for(let d=1;d<=nd;d++){const k=`${yy}-${pad(mm)}-${pad(d)}`;const has=D.bookings.some(b=>b.date===k&&ACTIVE.has(effStatus(b)));const inwk=v==='semana'&&days.includes(k);
-    mini.push(`<button class="mcal__d ${has?'has':''} ${inwk?'inwk':''} ${k===t?'today':''}" data-day="${k}" aria-pressed="${k===OS.day}" aria-label="${esc(longDate(k))}">${d}</button>`)}
-  const wl=D.waitlist.filter(w=>w.status==='esperando');
-  const dayItems=[...D.bookings.filter(b=>b.date===OS.day).map(b=>({k:'b',t:toMin(b.start),b})),...D.blocks.filter(k=>k.date===OS.day).map(k=>({k:'k',t:toMin(k.start),x:k}))].sort((a,b)=>a.t-b.t);
-  const list=`<div class="panel">${dayItems.length?dayItems.map(it=>it.k==='k'?`<div class="blockrow"><span><b class="num">${hm12(toMin(it.x.start))}–${hm12(toMin(it.x.end))}</b> · Bloqueado${it.x.reason?' · '+esc(it.x.reason):''}</span><button class="btn btn--sm btn--ghost" data-unblock="${it.x.id}">Quitar</button></div>`:apptRow(it.b)).join(''):`<div class="panel__b"><div class="empty">Sin citas este día.</div></div>`}</div>`;
-  return `<div class="h-head"><div><p class="h-date">Toca una cita para verla, o un espacio vacío para agendar.</p><h1 class="h-title">Agenda</h1></div></div><div class="ag__bar"><div class="ag__nav"><button class="btn btn--sm" data-agtoday>Hoy</button><button class="rnd" data-agmove="-1" aria-label="Anterior">‹</button><button class="rnd" data-agmove="1" aria-label="Siguiente">›</button><span class="ag__title">${esc(title)}</span></div>
-    <div class="ag__nav"><div class="seg" role="group" aria-label="Vista">${[['dia','Día'],['semana','Semana'],['lista','Lista']].map(([k,l])=>`<button data-agview="${k}" aria-pressed="${v===k}">${l}</button>`).join('')}</div><button class="btn" data-x="block">Bloquear</button><button class="btn btn--pri" data-x="manual">+ Cita</button></div></div>
-
-  <div class="ag"><div class="ag__side">
-    <div class="panel"><div class="panel__b mini-cal"><div class="mcal__h"><b>${MONL[mm-1]} ${yy}</b><div class="mcal__nav"><button data-agmonth="-1" aria-label="Mes anterior">‹</button><button data-agmonth="1" aria-label="Mes siguiente">›</button></div></div>
-      <div class="mcal">${['l','m','m','j','v','s','d'].map(d=>`<span class="mcal__dw">${d}</span>`).join('')}${mini.join('')}</div></div></div>
-    <div class="panel"><div class="panel__b legend">${[['Faciales','Faciales'],['Masajes','Masajes'],['Wax · Mujeres','Cera'],['HIFU','HIFU'],['Consulta','Consulta']].map(([c,l])=>`<span><i style="--lc:${catVar(c)}"></i>${l}</span>`).join('')}<span><i style="--lc:transparent;border:1px dashed var(--line-2)"></i>Esperando pago</span></div></div>
-    ${wl.length?`<button class="btn btn--cu" data-goto="ventas" data-ventab="espera">${wl.length} en lista de espera →</button>`:''}
-  </div><div>${v==='lista'?list:grid}</div></div>`;
+  if(!OS.agView)OS.agView=innerWidth<860?'dia':'semana';if(OS.agView==='lista')OS.agView='dia';
+  const v=OS.agView,t=today(),ws=weekOf(OS.day),days=[0,1,2,3,4,5,6].map(i=>addDays(ws,i)),d0=parseYmd(OS.day),L=dayAppts(OS.day);
+  const a=parseYmd(days[0]),z=parseYmd(days[6]),wkN=days.reduce((n,k)=>n+dayAppts(k).length,0);
+  const title=v==='semana'?`${a.getDate()}${a.getMonth()!==z.getMonth()?' '+MON[a.getMonth()]:''} al ${z.getDate()} ${a.getMonth()!==z.getMonth()?MON[z.getMonth()]:'de '+MONL[z.getMonth()]}`:`${DAYN[d0.getDay()]} ${d0.getDate()}`;
+  const free=freeGaps(OS.day).reduce((n,[x,y])=>n+y-x,0),rel=OS.day===t?'Hoy':OS.day===addDays(t,1)?'Mañana':OS.day===addDays(t,-1)?'Ayer':'';
+  const cn=n=>n?`${n} cita${n>1?'s':''}`:'sin citas';
+  const sub=v==='semana'?cn(wkN):[rel,cn(L.length),free?`${durTxt(free)} libre${free>60?'s':''}`:''].filter(Boolean).join(' · ');
+  const wl=D.waitlist.filter(w=>w.status==='esperando').length,isNow=v==='semana'?days.includes(t):OS.day===t;
+  const head=`<div class="g__bar"><div><button class="g__b g__mon ${v==='dia'?'g__narrow':''}" data-agcal aria-expanded="${!!OS.agCal}">${MONL[d0.getMonth()][0].toUpperCase()+MONL[d0.getMonth()].slice(1)} ${d0.getFullYear()} ${gI.d}</button></div>
+      <div>${isNow?'':'<button class="g__b" data-agtoday>Hoy</button>'}<button class="g__b" data-agmove="-1" aria-label="${v==='semana'?'Semana':'Día'} anterior">${gI.l}</button><button class="g__b" data-agmove="1" aria-label="${v==='semana'?'Semana':'Día'} siguiente">${gI.r}</button>
+      <span class="g__wide" style="display:flex;gap:8px;margin-left:16px"><button class="g__b" data-x="block">Bloquear una hora</button><button class="btn btn--pri" style="padding:0 20px;min-height:44px" data-x="manual">Nueva cita</button></span></div></div>
+    <div class="g__h"><div><h1>${title}</h1></div><div class="g__v" role="group" aria-label="Vista">${[['dia','Día'],['semana','Semana']].map(([k,l])=>`<button data-agview="${k}" aria-pressed="${v===k}">${l}</button>`).join('')}</div></div><p class="g__sub">${esc(sub[0].toUpperCase()+sub.slice(1))}</p>`;
+  const strip=`<div class="g__wk" id="g-wk">${days.map(k=>{const d=parseYmd(k);return `<button class="${k===t?'t':''}" data-agday="${k}" aria-pressed="${k===OS.day}" aria-label="${esc(longDate(k))}"><span>${DOW[d.getDay()]}</span><b>${d.getDate()}</b>${dayAppts(k).length?'<i></i>':''}</button>`}).join('')}</div>`;
+  const wait=wl?`<p class="g__end"><button class="ap__k" data-goto="ventas" data-ventab="espera">${wl} en lista de espera</button></p>`:'';
+  if(v==='dia')return `<section class="g">${head}${OS.agCal?`<div class="g__narrow">${agMonth()}</div>`:''}<div class="g__2"><div>${OS.agCal?`<div class="g__wide">${strip}</div>`:strip}${agDay(OS.day)}${wait}</div><div class="g__wide">${agMonth()}</div></div></section>`;
+  // semana: en celular, un renglón por día; en pantalla grande, columnas que miden lo que dura el día
+  const O=Math.min(...days.map(k=>(HOURS[parseYmd(k).getDay()]||[OPEN])[0])),E=CLOSE,HP=62,y=m=>(m-O)/60*HP;
+  const rows=`<div class="g__ws g__narrow">${days.map(k=>{const d=parseYmd(k),A=dayAppts(k);return `<button class="${A.length?'':'no'}" data-dayview="${k}"><span>${DOW[d.getDay()]}<b>${d.getDate()}</b></span><div>${A.length?A.map(b=>`<p><span>${hm12(toMin(b.start))}</span>${esc(b.client?.name)}</p>`).join(''):k<t?'Sin citas':'Libre'}</div></button>`}).join('')}</div>`;
+  const hrs=[];for(let h=O;h<=E;h+=120)hrs.push(`<span style="top:${y(h)}px">${h/60>12?h/60-12+' pm':h===720?'12 pm':h/60+' am'}</span>`);
+  const grid=`<div class="g__gr g__wide"><div></div>${days.map(k=>{const d=parseYmd(k);return `<button class="g__gd ${k===t?'t':''}" data-dayview="${k}">${DAYN[d.getDay()]}<b>${d.getDate()}</b></button>`}).join('')}
+    <div class="g__gh" style="height:${y(E)}px">${hrs.join('')}</div>${days.map(k=>{const H=HOURS[parseYmd(k).getDay()];if(!H)return '<div></div>';
+      return `<div class="g__gc" data-slotday="${k}" data-from="${H[0]}" data-to="${H[1]}" style="height:${y(H[1])-y(H[0])}px;margin-top:${y(H[0])}px">${dayAppts(k).map(b=>{const n=apptNeed(b),h=b.dur/60*HP-4;return `<button class="g__ap ${b.dur<60?'s':''} ${k<t&&!n?'old':''}" data-c="${catC(b)}" data-appt="${b.id}" style="top:${y(toMin(b.start))-y(H[0])+2}px;height:${Math.max(h,24)}px" title="${esc(hm12(toMin(b.start))+' · '+b.client?.name+' · '+b.serviceName+(n?' · '+n:''))}">${n?'<u></u>':''}<b>${esc(b.client?.name)}</b>${b.dur>=60?`<small>${esc(b.serviceName)}</small>`:''}</button>`}).join('')}${D.blocks.filter(x=>x.date===k).map(x=>`<div class="g__no" style="top:${y(toMin(x.start))-y(H[0])+2}px;height:${(toMin(x.end)-toMin(x.start))/60*HP-4}px">${esc(x.reason||'Bloqueado')}</div>`).join('')}</div>`}).join('')}</div>`;
+  return `<section class="g">${head}${OS.agCal?`<div style="max-width:380px">${agMonth()}</div>`:''}${rows}${grid}${wait}</section>`;
 };
 function openAppt(id){const b=byId('bookings',id);if(!b)return;
   dialog(apptView(b),async()=>false,'s');
@@ -1611,19 +1705,25 @@ async function doAct(a,id){const b=byId('bookings',id);if(!b)return;
   if(a==='copy'){try{await navigator.clipboard.writeText(b.payLink);toast('Link copiado')}catch(_){toast('Selecciona el link para copiarlo')}}
   if(a==='clientpays')openPay({amount:b.finalAmount,title:'Resto del servicio · '+b.serviceName,desc:b.client?.name||'',tip:true,onPaid:async(m,tip)=>{await addLog(b,`Pagó ${money(b.finalAmount)} por ${m}${tip?' + propina '+money(tip):''}`,{status:'paid',finalPaid:true,finalMethod:m,tip:tip||0,paidAt:nowIso()})}});
 }
+/* deslizar la semana con el dedo */
+let gx=null;$('main').addEventListener('touchstart',e=>{gx=e.target.closest('#g-wk')?e.touches[0].clientX:null},{passive:true});
+$('main').addEventListener('touchend',e=>{if(gx===null)return;const dx=e.changedTouches[0].clientX-gx;gx=null;if(Math.abs(dx)>50){OS.day=addDays(OS.day,dx<0?7:-7);render()}},{passive:true});
 $('main').addEventListener('click',e=>{
   if(e.target.closest('[data-tipok]')){lsSet('mt-tip-ag',true);e.stopImmediatePropagation();render();return}
-  const t=e.target.closest('[data-agview],[data-agmove],[data-agtoday],[data-agmonth],[data-dayview],[data-appt]');
+  const t=e.target.closest('[data-agview],[data-agmove],[data-agtoday],[data-agmonth],[data-agday],[data-agcal],[data-free],[data-dayview],[data-appt]');
   if(t){e.stopImmediatePropagation();
     if(t.dataset.appt){openAppt(t.dataset.appt);return}
     if(t.dataset.agview){OS.agView=t.dataset.agview;render();return}
     if(t.dataset.dayview){OS.day=t.dataset.dayview;OS.agView='dia';render();return}
+    if(t.dataset.agday){OS.day=t.dataset.agday;OS.agCal=false;render();return}
+    if(t.hasAttribute('data-agcal')){OS.agCal=!OS.agCal;render();return}
+    if(t.dataset.free){openManual(null,{date:OS.day,time:t.dataset.free});return}
     if(t.hasAttribute('data-agtoday')){OS.day=today();render();return}
     if(t.dataset.agmove){OS.day=addDays(OS.day,(+t.dataset.agmove)*(OS.agView==='semana'?7:1));render();return}
     if(t.dataset.agmonth){const d=parseYmd(OS.day);const n=new Date(d.getFullYear(),d.getMonth()+(+t.dataset.agmonth),1);OS.day=ymd(n);render();return}}
-  const c=e.target.closest('.wk__col');
-  if(c&&!e.target.closest('.ev')&&!c.classList.contains('closed')){e.stopImmediatePropagation();const r=c.getBoundingClientRect();const HP=innerWidth<760?54:64;
-    let m=OPEN+Math.floor((e.clientY-r.top)/HP*2)*30;m=Math.max(OPEN,Math.min(m,CLOSE-30));openManual(null,{date:c.dataset.slotday,time:toHM(m)})}
+  const c=e.target.closest('.g__gc');
+  if(c&&!e.target.closest('.g__no')){e.stopImmediatePropagation();const r=c.getBoundingClientRect(),a=+c.dataset.from,z=+c.dataset.to;
+    const m=Math.max(a,Math.min(a+Math.floor((e.clientY-r.top)/r.height*(z-a)/STEP)*STEP,z-STEP));openManual(null,{date:c.dataset.slotday,time:toHM(m)})}
 },true);
 /* =====================================================================
    TERMINAR Y COBRAR (sincroniza todo)
@@ -2380,19 +2480,18 @@ function dialog(html,onSubmit,wide){
     if(b.dataset.exp){d.hidden=true;exportData(b.dataset.exp);return}
     if(b.dataset.sigclear){const c=$(b.dataset.sigclear);c&&c.getContext('2d').clearRect(0,0,c.width,c.height);c._pad&&c._pad.clear();return}};
   $('dform').onsubmit=async e=>{e.preventDefault();const btn=e.submitter;if(btn)btn.disabled=true;try{const ok=await onSubmit();if(ok!==false)d.hidden=true}catch(err){toast('No se pudo guardar')}finally{if(btn)btn.disabled=false}};
-  const f=d.querySelector('input:not([type=checkbox]):not([type=file]),select');f&&f.focus({preventScroll:true});
+  const f=d.querySelector('input:not([type=checkbox]):not([type=file]),select');f&&wide!=='s'&&f.focus({preventScroll:true});
 }
 const timeOptions=sel=>{let o='';for(let t=OPEN;t<=CLOSE;t+=STEP)o+=`<option value="${toHM(t)}" ${toHM(t)===sel?'selected':''}>${hm12(t)}</option>`;return o};
 function openManual(cid,opt={}){const c=cid?byId('clients',cid):null;const w=opt.wl;const st=SET();
-  dialog(`<div class="dlg__h"><h2>Nueva cita</h2><button type="button" data-close aria-label="Cerrar">×</button></div>
-    <p class="muted small">${w?'Desde la lista de espera.':'Para citas que llegan por WhatsApp, Instagram, teléfono, Pana o en persona.'}</p>
+  dialog(`${AP_X}<h2 class="ap__n">Nueva cita</h2><div class="ap__f">
     <div class="field"><label for="m-svc">Servicio</label><select class="inp" id="m-svc">${SERVICES.map(s=>`<option value="${s.id}" ${w?.serviceId===s.id?'selected':''}>${esc(svcLabel(s))} · ${s.dur} min</option>`).join('')}</select></div>
     <div class="row2"><div class="field"><label for="m-date">Día</label><input class="inp" id="m-date" type="date" value="${opt.date||w?.date||(OS.day>=today()?OS.day:today())}"></div><div class="field"><label for="m-time">Hora</label><select class="inp" id="m-time">${timeOptions(opt.time||'10:00')}</select></div></div>
     <div class="row2"><div class="field"><label for="m-name">Nombre</label><input class="inp" id="m-name" value="${esc(c?.name||w?.name||'')}" list="m-cl"><datalist id="m-cl">${D.clients.map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist></div>
     <div class="field"><label for="m-phone">Teléfono</label><input class="inp" id="m-phone" type="tel" value="${esc(c?.phone||w?.phone||'')}"></div></div>
     <div class="row2"><div class="field"><label for="m-src">Llegó por</label><select class="inp" id="m-src">${['WhatsApp','Instagram','Teléfono','Pana (llamada)','En persona','Lista de espera'].map(o=>`<option ${w&&o==='Lista de espera'?'selected':''}>${o}</option>`).join('')}</select></div>
-    <div class="field"><label for="m-staff">Con</label><select class="inp" id="m-staff">${st.staff.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div></div>
-    <p id="m-warn"></p><p class="err" id="m-err" hidden></p><button class="btn btn--pri btn--block" type="submit">Guardar cita</button>`,
+    <div class="field"${st.staff.length>1?'':' hidden'}><label for="m-staff">Con</label><select class="inp" id="m-staff">${st.staff.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div></div>
+    <div id="m-warn"></div><p class="err" id="m-err" hidden></p></div><div class="ap__go"><button class="btn btn--pri" type="submit">Guardar cita</button></div>`,
     async()=>{const s=SVC[$('m-svc').value],date=$('m-date').value,start=$('m-time').value,name=$('m-name').value.trim(),err=$('m-err');
       const fail=m=>{err.textContent=m;err.hidden=false;return false};
       if(!date||!name)return fail('Falta el día o el nombre.');const HH=HOURS[parseYmd(date).getDay()];if(!HH)return fail('Ese día el parlour está cerrado.');
@@ -2404,20 +2503,20 @@ function openManual(cid,opt={}){const c=cid?byId('clients',cid):null;const w=opt
       const bid='b-'+uid();const doc={serviceId:s.id,serviceName:s.name,category:s.cat,dur:s.dur,priceFrom:s.price,date,start,clientId:id,staffId:$('m-staff').value,client:{name:cl.name||name,phone:cl.phone||$('m-phone').value.trim(),email:cl.email||''},flags:cl.flags||[],note:'',status:'confirmed',holdUntil:null,deposit:st.deposit,depositPaid:false,finalAmount:null,finalPaid:false,payLink:null,source:$('m-src').value,createdAt:nowIso(),log:[logEntry(`Cita agregada a mano (${$('m-src').value})`)]};
       await store.put('bookings',bid,doc);await scheduleReminders({...doc,id:bid});
       if(w)await store.patch('waitlist',w.id,{status:'reservó'});
-      OS.day=date;toast(needsConsent(s.id)?'Cita guardada · recuerda firmar el consentimiento':'Cita guardada')});
+      OS.day=date;toast(needsConsent(s.id)?'Cita guardada · recuerda firmar el consentimiento':'Cita guardada')},'s');
   const chk=()=>{const s=SVC[$('m-svc').value];const ex=D.clients.find(x=>x.name.toLowerCase()===$('m-name').value.trim().toLowerCase());const cf=ex?contraFor(s.id,ex.flags):{block:[],warn:[]};
     $('m-warn').innerHTML=cf.block.length?`<span class="badbox" style="display:block">No permitido: ${esc(cf.block.map(x=>x.f).join(', '))}</span>`:cf.warn.length?`<span class="warnbox" style="display:block">Revisar: ${esc(cf.warn.map(x=>x.f).join(', '))}</span>`:needsConsent(s.id)?'<span class="mini">Este tratamiento requiere consentimiento firmado.</span>':'';
     const sl=slotsFor($('m-date').value,s.dur);if(!opt.time&&sl.length&&!sl.includes(toMin($('m-time').value)))$('m-time').value=toHM(sl[0])};
   ['m-svc','m-name','m-date'].forEach(id=>$(id).addEventListener('change',chk));chk();
 }
 function openBlock(){
-  dialog(`<div class="dlg__h"><h2>Bloquear horario</h2><button type="button" data-close aria-label="Cerrar">×</button></div>
+  dialog(`${AP_X}<h2 class="ap__n">Bloquear una hora</h2><div class="ap__f">
     <div class="field"><label for="k-date">Día</label><input class="inp" id="k-date" type="date" value="${OS.day}"></div>
     <div class="row2"><div class="field"><label for="k-s">Desde</label><select class="inp" id="k-s">${timeOptions('13:00')}</select></div><div class="field"><label for="k-e">Hasta</label><select class="inp" id="k-e">${timeOptions('14:00')}</select></div></div>
     <div class="field"><label for="k-r">Motivo <em>(opcional)</em></label><input class="inp" id="k-r" placeholder="Almuerzo, diligencia, día libre…"></div>
-    <p class="err" id="k-err" hidden></p><button class="btn btn--pri btn--block" type="submit">Bloquear</button>`,
+    <p class="err" id="k-err" hidden></p></div><div class="ap__go"><button class="btn btn--pri" type="submit">Bloquear</button></div>`,
     async()=>{const s=$('k-s').value,en=$('k-e').value;if(toMin(en)<=toMin(s)){$('k-err').textContent='La hora final debe ser después de la inicial.';$('k-err').hidden=false;return false}
-      await store.put('blocks','k-'+uid(),{date:$('k-date').value,start:s,end:en,reason:$('k-r').value.trim()});OS.day=$('k-date').value;toast('Horario bloqueado')});
+      await store.put('blocks','k-'+uid(),{date:$('k-date').value,start:s,end:en,reason:$('k-r').value.trim()});OS.day=$('k-date').value;toast('Horario bloqueado')},'s');
 }
 function openNewClient(){
   dialog(`<div class="dlg__h"><h2>Nueva clienta</h2><button type="button" data-close aria-label="Cerrar">×</button></div>
