@@ -748,20 +748,20 @@ a.btn{text-decoration:none!important;color:var(--euca)}
    ===================================================================== */
 const OPEN=10*60, CLOSE=18*60, STEP=30, HOLD_MIN=45;
 /* Horario por día (0=domingo). Lo usa también el servidor para la reserva pública. */
-const HOURS={0:[10*60,14*60],1:[10*60,18*60],2:[10*60,18*60],3:[10*60,18*60],4:[10*60,18*60],5:[10*60,18*60],6:[10*60,18*60]};
+const HOURS={0:[10*60,14*60],1:[10*60,18*60],2:[10*60,18*60],3:null,4:[10*60,18*60],5:[10*60,18*60],6:null};   // miércoles y sábado cerrados por ahora
 const CATS=['Faciales','Masajes','Wax · Mujeres','Wax · Hombres','HIFU'];
 const S=(id,cat,name,dur,price)=>({id,cat,name,dur,price});
 const SERVICES=[
   S('consulta','Consulta','Consulta de piel',30,0),
-  S('facial-regular','Faciales','Facial Regular',60,85),S('facial-acne','Faciales','Facial Acné',75,95),
-  S('microdermoabrasion','Faciales','Microdermoabrasión',60,110),S('radiofrecuencia-facial','Faciales','Radiofrecuencia Facial',60,130),
-  S('facial-espalda','Faciales','Facial de Espalda',60,90),S('facial-axilas','Faciales','Facial de Axilas',45,60),S('facial-intima','Faciales','Facial Parte Íntima',45,75),
+  S('facial-regular','Faciales','Facial de Rostro',60,120),S('facial-acne','Faciales','Facial Acné',75,95),
+  S('microdermoabrasion','Faciales','Microdermoabrasión',45,100),S('radiofrecuencia-facial','Faciales','Radiofrecuencia Facial',60,130),
+  S('facial-espalda','Faciales','Facial de Espalda',60,130),S('facial-axilas','Faciales','Facial de Axilas',45,60),S('facial-intima','Faciales','Facial Parte Íntima',45,80),
   S('masaje-relajacion-60','Masajes','Relajación · 60 min',60,90),S('masaje-relajacion-90','Masajes','Relajación · 90 min',90,125),
   S('masaje-espalda','Masajes','Masaje de Espalda',45,65),S('reflexologia','Masajes','Reflexología',45,70),
   S('masaje-postquirurgico','Masajes','Post-quirúrgico',60,95),S('reductor-cavitacion','Masajes','Reductor con Cavitación',60,120),S('correccion-postura','Masajes','Corrección de Postura',60,85),
-  S('wax-m-axilas','Wax · Mujeres','Axilas',15,20),S('wax-m-brazilian','Wax · Mujeres','Brazilian',30,55),S('wax-m-piernas-media','Wax · Mujeres','Piernas · media',30,35),
-  S('wax-m-piernas-completa','Wax · Mujeres','Piernas · completa',45,60),S('wax-m-cejas','Wax · Mujeres','Cejas',15,18),S('wax-m-bigote','Wax · Mujeres','Bigote',15,12),S('wax-m-muslo','Wax · Mujeres','Muslo',30,35),
-  S('wax-h-brazilian','Wax · Hombres','Brazilian',45,65),S('wax-h-axilas','Wax · Hombres','Axilas',15,25),S('wax-h-espalda','Wax · Hombres','Espalda',30,55),
+  S('wax-m-axilas','Wax · Mujeres','Axilas',15,25),S('wax-m-brazilian','Wax · Mujeres','Brazilian',25,50),S('wax-m-piernas-media','Wax · Mujeres','Piernas · media',30,35),
+  S('wax-m-piernas-completa','Wax · Mujeres','Piernas · completa',45,60),S('wax-m-cejas','Wax · Mujeres','Cejas',15,15),S('wax-m-bigote','Wax · Mujeres','Bigote',15,15),S('wax-m-muslo','Wax · Mujeres','Muslo',30,40),
+  S('wax-h-brazilian','Wax · Hombres','Brazilian',45,65),S('wax-h-axilas','Wax · Hombres','Axilas',15,25),S('wax-h-espalda','Wax · Hombres','Espalda',30,60),
   S('wax-h-abdomen','Wax · Hombres','Abdomen',30,35),S('wax-h-muslo','Wax · Hombres','Muslo',30,40),S('wax-h-piernas-media','Wax · Hombres','Piernas · media',30,40),S('wax-h-piernas-completa','Wax · Hombres','Piernas · completa',45,70),
   S('hifu-rostro','HIFU','Rostro · 2 secciones',90,250),S('hifu-intima-mujer','HIFU','Parte Íntima · Mujer',60,300),S('hifu-corporal','HIFU','Corporal',90,280)
 ];
@@ -823,8 +823,8 @@ const SOURCES=['web','Instagram','Facebook','Google','Referida','WhatsApp','Pana
 const DEFAULT_SETTINGS={deposit:25,depositOn:true,zelleName:'María Teresa',zellePhone:'(347) 479-5229',monthlyGoal:6000,taxRate:0.08875,fullPayAfterNoShows:2,refundHours:24,
   referral:{giver:15,receiver:10},staff:[{id:'mt',name:'María Teresa',commission:0,role:'Dueña'}],
   channels:{email:'simulado',sms:'pendiente A2P',whatsapp:'en espera',pana:'simulado',meta:'simulado',google:'simulado',zelle:'activo',quickbooks:'pendiente'},
-  templates:[{t:'Precios',m:'¡Hola! Nuestros precios van desde $85 el facial. Cada servicio se confirma en tu consulta de piel. Reserva aquí: mtaesthetics.org/reservas'},
-    {t:'Horario',m:'Atendemos de lunes a sábado de 10am a 6pm y domingos de 10am a 2pm, solo con cita. Una clienta a la vez. Reserva en mtaesthetics.org/reservas'},
+  templates:[{t:'Precios',m:'¡Hola! El facial de rostro está en $120. Cada servicio se confirma en tu consulta de piel. Reserva aquí: mtaesthetics.org/reservas'},
+    {t:'Horario',m:'Atendemos lunes, martes, jueves y viernes de 10am a 6pm y domingos de 10am a 2pm, solo con cita. Una clienta a la vez. Reserva en mtaesthetics.org/reservas'},
     {t:'Ubicación',m:'Estamos en New York. Te enviamos la dirección exacta al confirmar tu cita.'},
     {t:'Gracias',m:'¡Gracias por tus palabras! Nos alegra muchísimo. Te esperamos pronto en el parlour 🤍'}],
   autoBrief:false};
