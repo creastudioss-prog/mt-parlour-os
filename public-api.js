@@ -12,7 +12,7 @@ function loadCatalog(appFile) {
   const src = fs.readFileSync(appFile, 'utf8');
   const a = src.indexOf('const OPEN='), b = src.indexOf('/* Ventas */');
   if (a < 0 || b < 0) throw new Error('No se encontró el catálogo en app.html');
-  const code = src.slice(a, b) + '\n;({OPEN,CLOSE,STEP,HOURS,CATS,SERVICES,SVC,HEALTH,CONTRA,CONSENT_SVCS,REBOOK_DAYS,contraFor,needsConsent,consentText});';
+  const code = src.slice(a, b) + '\n;({OPEN,CLOSE,STEP,HOURS,CATS,SERVICES,SVC,HEALTH,CONTRA,CONSENT_SVCS,REBOOK_DAYS,contraFor,needsConsent,consentText,applyCatalog});';
   return vm.runInNewContext(code, {});
 }
 
@@ -159,7 +159,7 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
     const history = visits.slice().reverse().map(b => ({ serviceName: label(cat.SVC[b.serviceId]) || b.serviceName, category: b.category, date: b.date }));
     const last = visits[visits.length - 1];
     let rebook = null;
-    if (last && !upcoming.length) { const days = cat.REBOOK_DAYS[last.category] || 30; rebook = { serviceId: last.serviceId, serviceName: label(cat.SVC[last.serviceId]) || last.serviceName, due: addDays(last.date, days) }; }
+    if (last && !upcoming.length && cat.SVC[last.serviceId] && !cat.SVC[last.serviceId].off) { const days = cat.REBOOK_DAYS[last.category] || 30; rebook = { serviceId: last.serviceId, serviceName: label(cat.SVC[last.serviceId]) || last.serviceName, due: addDays(last.date, days) }; }
     const photos = Object.values(col('photos')).filter(p => p.clientId === id && p.shared).map(p => ({ src: p.data, kind: p.kind, date: (p.at || p.createdAt || '').slice(0, 10) }));
     const pkgs = Object.values(col('cpackages')).filter(p => p.clientId === id && p.used < p.sessions).map(p => ({ name: p.name, used: p.used, sessions: p.sessions }));
     const mb = Object.values(col('memberships')).find(m => m.clientId === id && m.status === 'activa');
@@ -178,6 +178,7 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
   // ---- rutas ----
   const handler = async function handle(req, res, url) {
     const p = url.pathname;
+    cat.applyCatalog(settings().services);   // precios y servicios que María cambió en el programa
 
     if (p === '/reservar' || p === '/reservar/') return send(res, 200, fs.readFileSync(path.join(PUB, 'reservar.html')), 'text/html; charset=utf-8');
     if (p.startsWith('/pub/')) {
@@ -242,7 +243,7 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
       if (b.website) return send(res, 200, { ok: true });   // trampa para bots
       if (settings().onlineBooking === false) return send(res, 403, { error: 'Las reservas en línea están en pausa. Escríbele a María por WhatsApp para agendar.' });
       const s = cat.SVC[b.serviceId]; const name = str(b.name, 80), phone = str(b.phone, 30), email = str(b.email, 120);
-      if (!s || !isDate(b.date) || !isHM(b.start)) return send(res, 400, { error: 'Falta escoger el servicio, el día o la hora.' });
+      if (!s || s.off || !isDate(b.date) || !isHM(b.start)) return send(res, 400, { error: 'Falta escoger el servicio, el día o la hora.' });
       if (name.length < 2 || digits(phone).length < 10) return send(res, 400, { error: 'Escribe tu nombre y un teléfono de 10 dígitos.' });
       if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return send(res, 400, { error: 'Revisa tu correo.' });
       if (!b.agree) return send(res, 400, { error: 'Acepta la política de citas para continuar.' });
@@ -305,6 +306,7 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
       }
       if (action === '/book') {   // reservar de nuevo desde la app
         const s = cat.SVC[body.serviceId];
+        if (s && s.off) return send(res, 409, { error: 'Ese servicio ya no está disponible. Escoge otro o escríbele a María.' });
         if (!s || !isDate(body.date) || !isHM(body.start)) return send(res, 400, { error: 'Falta el día o la hora.' });
         const cf = cat.contraFor(s.id, c.flags || []);
         if (cf.block.length) return send(res, 409, { error: `Este servicio no se puede reservar en línea: ${cf.block[0].why}. Escríbele a María.` });

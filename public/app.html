@@ -812,6 +812,23 @@ textarea.ap__msg{display:block;width:100%;border:0;font-family:var(--sans);resiz
 .k__v figure{margin:0}.k__v img{width:100%;border-radius:6px;display:block}
 .k__v figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:15px;color:var(--muted);margin-top:4px;flex-wrap:wrap}
 
+/* reservas y servicios */
+.v__2{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:56px;align-items:start;margin-top:30px}
+.v__c{display:grid;gap:34px;min-width:0}
+.v__sw{display:grid;gap:8px}
+.v__sw>div{background:var(--oat);border-radius:6px;padding:17px 18px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.v__sw b{display:block;font-weight:500;font-size:16.5px}
+.v__sw p{margin:3px 0 0;font-size:15px;line-height:1.4;color:var(--muted)}
+.v__sw .tog{width:58px;height:34px;border-radius:17px}.v__sw .tog::after{width:28px;height:28px}.v__sw .tog[aria-checked=true]::after{transform:translateX(24px)}
+.v__p{display:grid;gap:32px;margin-top:28px}
+.v__p>div>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:7px}
+.v__p button.v__i{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;border:0;border-radius:6px;background:var(--oat);padding:14px 18px;font:inherit;text-align:left;color:var(--ink);cursor:pointer;min-height:64px}
+.v__i b{display:block;font-weight:500;font-size:16.5px}
+.v__i span span{display:block;font-size:15px;color:var(--muted);margin-top:2px}
+.v__i em{font-style:normal;font-family:var(--display);font-size:24px;font-weight:400;font-variant-numeric:lining-nums}
+.v__i.off{opacity:.6}
+@media (max-width:1099px){.v__2{grid-template-columns:1fr}.v__2>.r-phone{display:none}}
+
 /* asistente: una conversación, como WhatsApp */
 .ai{position:fixed;inset:0;z-index:150;background:rgba(10,14,11,.45);display:grid;justify-items:end}
 .ai[hidden]{display:none}
@@ -1027,24 +1044,36 @@ const CATS=['Faciales','Masajes','Wax · Mujeres','Wax · Hombres','HIFU'];
 const S=(id,cat,name,dur,price)=>({id,cat,name,dur,price});
 const SERVICES=[
   S('consulta','Consulta','Consulta de piel',30,0),
-  S('facial-regular','Faciales','Facial Regular',60,85),S('facial-acne','Faciales','Facial Acné',75,95),
-  S('microdermoabrasion','Faciales','Microdermoabrasión',60,110),S('radiofrecuencia-facial','Faciales','Radiofrecuencia Facial',60,130),
-  S('facial-espalda','Faciales','Facial de Espalda',60,90),S('facial-axilas','Faciales','Facial de Axilas',45,60),S('facial-intima','Faciales','Facial Parte Íntima',45,75),
-  S('masaje-relajacion-60','Masajes','Relajación · 60 min',60,90),S('masaje-relajacion-90','Masajes','Relajación · 90 min',90,125),
-  S('masaje-espalda','Masajes','Masaje de Espalda',45,65),S('reflexologia','Masajes','Reflexología',45,70),
+  S('facial-regular','Faciales','Facial de Rostro',60,120),S('facial-acne','Faciales','Facial Acné',75,95),
+  S('microdermoabrasion','Faciales','Microdermoabrasión',45,100),S('radiofrecuencia-facial','Faciales','Facial con Radiofrecuencia',90,130),
+  S('facial-espalda','Faciales','Facial de Espalda',60,130),S('facial-axilas','Faciales','Facial de Axilas',45,60),S('facial-intima','Faciales','Facial Parte Íntima',45,80),
+  S('masaje-30','Masajes','Masaje · 30 min',30,50),S('masaje-espalda','Masajes','Masaje · 45 min',45,65),
+  S('masaje-relajacion-60','Masajes','Masaje · 60 min',60,100),S('masaje-relajacion-90','Masajes','Masaje · 90 min',90,140),S('reflexologia','Masajes','Reflexología',45,70),
   S('masaje-postquirurgico','Masajes','Post-quirúrgico',60,95),S('reductor-cavitacion','Masajes','Reductor con Cavitación',60,120),S('correccion-postura','Masajes','Corrección de Postura',60,85),
-  S('wax-m-axilas','Wax · Mujeres','Axilas',15,20),S('wax-m-brazilian','Wax · Mujeres','Brazilian',30,55),S('wax-m-piernas-media','Wax · Mujeres','Piernas · media',30,35),
-  S('wax-m-piernas-completa','Wax · Mujeres','Piernas · completa',45,60),S('wax-m-cejas','Wax · Mujeres','Cejas',15,18),S('wax-m-bigote','Wax · Mujeres','Bigote',15,12),S('wax-m-muslo','Wax · Mujeres','Muslo',30,35),
-  S('wax-h-brazilian','Wax · Hombres','Brazilian',45,65),S('wax-h-axilas','Wax · Hombres','Axilas',15,25),S('wax-h-espalda','Wax · Hombres','Espalda',30,55),
+  S('wax-m-axilas','Wax · Mujeres','Axilas',15,25),S('wax-m-brazilian','Wax · Mujeres','Brazilian',25,50),S('wax-m-piernas-media','Wax · Mujeres','Piernas · media',30,35),
+  S('wax-m-piernas-completa','Wax · Mujeres','Piernas · completa',45,60),S('wax-m-cejas','Wax · Mujeres','Cejas',15,15),S('wax-m-bigote','Wax · Mujeres','Bigote',15,15),S('wax-m-muslo','Wax · Mujeres','Muslo',30,40),
+  S('wax-h-brazilian','Wax · Hombres','Brazilian',45,65),S('wax-h-axilas','Wax · Hombres','Axilas',15,25),S('wax-h-espalda','Wax · Hombres','Espalda',30,60),
   S('wax-h-abdomen','Wax · Hombres','Abdomen',30,35),S('wax-h-muslo','Wax · Hombres','Muslo',30,40),S('wax-h-piernas-media','Wax · Hombres','Piernas · media',30,40),S('wax-h-piernas-completa','Wax · Hombres','Piernas · completa',45,70),
-  S('hifu-rostro','HIFU','Rostro · 2 secciones',90,250),S('hifu-intima-mujer','HIFU','Parte Íntima · Mujer',60,300),S('hifu-corporal','HIFU','Corporal',90,280)
+  S('hifu-rostro','HIFU','Rostro',90,450),S('hifu-intima-mujer','HIFU','Parte Íntima · Mujer',60,300),S('hifu-corporal','HIFU','Corporal',90,200)
 ];
 const SVC=Object.fromEntries(SERVICES.map(s=>[s.id,s]));
+/* Cambios que hace María en "Servicios y precios" (settings.main.services). SERVICES queda solo con lo que ofrece;
+   SVC conserva todo, para que las citas viejas sigan teniendo nombre. Un servicio nuevo sigue las reglas de salud,
+   consentimiento e inventario de uno parecido (like). Lo usan igual el programa y el servidor. */
+const BASE_SVC=SERVICES.map(s=>({...s})),SVC_LIKE={'Faciales':'facial-regular','Masajes':'masaje-relajacion-60','Wax · Mujeres':'wax-m-piernas-media','Wax · Hombres':'wax-h-espalda','HIFU':'hifu-corporal'};
+const likeId=id=>(SVC[id]&&SVC[id].like)||id;
+let svcKey='';
+function applyCatalog(ov){const k=JSON.stringify(ov||{});if(k===svcKey)return false;svcKey=k;ov=ov||{};
+  const num=(v,d,max)=>Number.isFinite(+v)&&v!==null&&v!==''&&+v>=0&&+v<=max?+v:d;
+  const all=BASE_SVC.map(b=>{const o=ov[b.id]||{};return {...b,name:String(o.name||b.name).slice(0,60),price:num(o.price,b.price,9999),dur:num(o.dur,b.dur,240)||b.dur,off:!!o.off}});
+  Object.keys(ov).forEach(id=>{const o=ov[id];if(!id.startsWith('x-')||!o||!SVC_LIKE[o.cat]||!o.name)return;all.push({id,cat:o.cat,name:String(o.name).slice(0,60),price:num(o.price,0,9999),dur:num(o.dur,60,240)||60,off:!!o.off,like:SVC_LIKE[o.cat]})});
+  Object.keys(SVC).forEach(id=>delete SVC[id]);all.forEach(x=>{SVC[x.id]=x});
+  SERVICES.splice(0,SERVICES.length,...all.filter(x=>!x.off));return true}
 const svcLabel=s=>!s?'':s.cat.startsWith('Wax')?'Wax '+(s.cat.includes('Hombres')?'H':'M')+' · '+s.name:s.cat==='HIFU'?'HIFU · '+s.name:s.name;
 
 /* Inventario: qué consume cada servicio */
 const WAXG={'axilas':30,'brazilian':60,'piernas-media':120,'piernas-completa':220,'cejas':10,'bigote':8,'muslo':120,'espalda':200,'abdomen':80};
-function useFor(id){
+function useFor(id){id=likeId(id);
   const s=SVC[id]; if(!s) return [];
   const base=[['p-guantes',1],['p-sabanas',1]];
   if(s.cat==='Faciales'){const u=[['p-gel-limp',15],['p-mascarilla',1],['p-serum',3],['p-protector',1],...base];
@@ -1061,20 +1090,20 @@ const REBOOK_DAYS={'Faciales':28,'Wax · Mujeres':25,'Wax · Hombres':25,'Masaje
 const HEALTH=['Embarazada o lactando','Marcapasos o implantes metálicos','Accutane (isotretinoína) en los últimos 6 meses','Retinol o ácidos en la última semana','Cirugía reciente','Herida, quemadura o infección en la zona','Diabetes','Alergias','Piel sensible','Tratamiento reciente en otro lugar'];
 const ALL_WAX=SERVICES.filter(s=>s.cat.startsWith('Wax')).map(s=>s.id), ALL_HIFU=['hifu-rostro','hifu-intima-mujer','hifu-corporal'];
 const CONTRA={
-  'Embarazada o lactando':{block:[...ALL_HIFU,'radiofrecuencia-facial','reductor-cavitacion'],warn:['masaje-relajacion-60','masaje-relajacion-90','masaje-espalda','reflexologia','microdermoabrasion'],why:'no se recomienda durante el embarazo o la lactancia'},
+  'Embarazada o lactando':{block:[...ALL_HIFU,'radiofrecuencia-facial','reductor-cavitacion'],warn:['masaje-30','masaje-relajacion-60','masaje-relajacion-90','masaje-espalda','reflexologia','microdermoabrasion'],why:'no se recomienda durante el embarazo o la lactancia'},
   'Marcapasos o implantes metálicos':{block:[...ALL_HIFU,'radiofrecuencia-facial','reductor-cavitacion'],warn:[],why:'los equipos de energía no se usan con marcapasos o implantes metálicos'},
   'Accutane (isotretinoína) en los últimos 6 meses':{block:[...ALL_WAX,'microdermoabrasion'],warn:['facial-regular','facial-acne','facial-espalda'],why:'la piel queda muy frágil con isotretinoína'},
   'Retinol o ácidos en la última semana':{block:[],warn:['wax-m-cejas','wax-m-bigote','microdermoabrasion','facial-acne'],why:'el retinol sensibiliza la piel; conviene suspenderlo unos días antes'},
-  'Cirugía reciente':{block:['reductor-cavitacion','hifu-corporal','masaje-relajacion-60','masaje-relajacion-90','correccion-postura'],warn:['masaje-postquirurgico'],why:'después de una cirugía solo se trabaja con autorización médica'},
-  'Herida, quemadura o infección en la zona':{block:[],warn:SERVICES.map(s=>s.id),why:'no se trabaja sobre piel lastimada'},
+  'Cirugía reciente':{block:['reductor-cavitacion','hifu-corporal','masaje-30','masaje-relajacion-60','masaje-relajacion-90','correccion-postura'],warn:['masaje-postquirurgico'],why:'después de una cirugía solo se trabaja con autorización médica'},
+  'Herida, quemadura o infección en la zona':{block:[],warn:BASE_SVC.map(s=>s.id),why:'no se trabaja sobre piel lastimada'},
   'Diabetes':{block:[],warn:['wax-m-piernas-completa','wax-h-piernas-completa','wax-m-piernas-media','wax-h-piernas-media'],why:'la piel cicatriza más lento; se trabaja con más cuidado'}
 };
-function contraFor(serviceId,flags){const block=[],warn=[];
+function contraFor(serviceId,flags){serviceId=likeId(serviceId);const block=[],warn=[];
   (flags||[]).forEach(f=>{const r=CONTRA[f];if(!r)return;if(r.block.includes(serviceId))block.push({f,why:r.why});else if(r.warn.includes(serviceId))warn.push({f,why:r.why})});
   return {block,warn}}
 /* Consentimientos */
 const CONSENT_SVCS=[...ALL_HIFU,'radiofrecuencia-facial','reductor-cavitacion','microdermoabrasion','facial-intima','masaje-postquirurgico','wax-m-brazilian','wax-h-brazilian'];
-const needsConsent=id=>CONSENT_SVCS.includes(id);
+const needsConsent=id=>CONSENT_SVCS.includes(likeId(id));
 function consentText(s,name){
   const risk=s.cat==='HIFU'?'enrojecimiento, sensibilidad o leve hinchazón por unas horas o días; en raros casos, molestia en la zona o cambios de sensibilidad temporales':
     s.id==='radiofrecuencia-facial'?'calor, enrojecimiento temporal y, en raros casos, pequeñas quemaduras superficiales':
@@ -1100,7 +1129,7 @@ const CONFIRM_EN='Hi {nombre}, this is María Teresa from MT Aesthetics. Your ap
 const DEFAULT_SETTINGS={confirmEs:CONFIRM_ES,confirmEn:CONFIRM_EN,address:'171 W 230th St, Suite 107, Bronx, NY 10463',deposit:25,depositOn:true,zelleName:'María Teresa',zellePhone:'(347) 479-5229',monthlyGoal:6000,taxRate:0.08875,fullPayAfterNoShows:2,refundHours:24,
   referral:{giver:15,receiver:10},staff:[{id:'mt',name:'María Teresa',commission:0,role:'Dueña'}],
   channels:{email:'simulado',sms:'pendiente A2P',whatsapp:'en espera',pana:'simulado',meta:'simulado',google:'simulado',zelle:'activo',quickbooks:'pendiente'},
-  templates:[{t:'Precios',m:'¡Hola! Nuestros precios van desde $85 el facial. Cada servicio se confirma en tu consulta de piel. Reserva aquí: mtaesthetics.org/reservas'},
+  templates:[{t:'Precios',m:'¡Hola! El facial de rostro está en $120 y los masajes van desde $50. Cada servicio se confirma en tu consulta de piel. Reserva aquí: mtaesthetics.org/reservas'},
     {t:'Horario',m:'Atendemos de lunes a sábado de 10am a 6pm y domingos de 10am a 2pm, solo con cita. Una clienta a la vez. Reserva en mtaesthetics.org/reservas'},
     {t:'Ubicación',m:'Estamos en New York. Te enviamos la dirección exacta al confirmar tu cita.'},
     {t:'Gracias',m:'¡Gracias por tus palabras! Nos alegra muchísimo. Te esperamos pronto en el parlour 🤍'}],
@@ -1401,12 +1430,12 @@ const ICON={
   mas:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
 };
 const AI_I='<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5c-1.2 0-2.4-.3-3.4-.8L4 20l1.7-4.6A7.5 7.5 0 1 1 20 11.5z"/>';
-const NAVI={reservas:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',cobrar:'<rect x="3" y="6" width="18" height="12" rx="1"/><path d="M3 10h18"/>',inicio:ICON.inicio,agenda:ICON.agenda,clientas:ICON.clientas,asistente:AI_I,
+const NAVI={servicios:'<path d="M4 12V5a1 1 0 0 1 1-1h7l8 8-8 8z"/><path d="M8.5 8.5v.1" stroke-width="2.2"/>',reservas:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',cobrar:'<rect x="3" y="6" width="18" height="12" rx="1"/><path d="M3 10h18"/>',inicio:ICON.inicio,agenda:ICON.agenda,clientas:ICON.clientas,asistente:AI_I,
   seguimiento:'<path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>',ventas:'<path d="M4 8h16l-1.5 11h-13z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/>',
   redes:'<path d="M12 21s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/>',contenido:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-4 4 3 4-5 5 4"/>',
   inventario:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',finanzas:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   ajustes:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'};
-const MODS=[['inicio','Hoy'],['reservas','Reservas'],['agenda','Agenda'],['clientas','Clientas'],['seguimiento','Seguimiento y ofertas'],['ventas','Ventas'],['redes','Redes y reseñas'],['contenido','Contenido'],['inventario','Inventario'],['finanzas','Finanzas'],['asistente','Asistente'],['ajustes','Ajustes']];
+const MODS=[['inicio','Hoy'],['reservas','Reservas'],['servicios','Servicios y precios'],['agenda','Agenda'],['clientas','Clientas'],['seguimiento','Seguimiento y ofertas'],['ventas','Ventas'],['redes','Redes y reseñas'],['contenido','Contenido'],['inventario','Inventario'],['finanzas','Finanzas'],['asistente','Asistente'],['ajustes','Ajustes']];
 const OWNER_ONLY=new Set(['finanzas']);
 const isOwnerView=()=>OS.role!=='Asistente';
 const visibleMods=()=>MODS.filter(([k])=>isOwnerView()||!OWNER_ONLY.has(k));
@@ -1417,12 +1446,12 @@ function badges(){const t=today();
     inventario:D.products.filter(p=>!p.retail&&(p.stock||0)<=(p.min||0)||p.retail&&(p.stock||0)<=(p.min||0)).length,
     ventas:D.waitlist.filter(w=>w.status==='esperando').length}}
 function renderNav(){const bd=badges();
-  const groups=[['',['inicio','agenda','clientas','cobrar','reservas']],['Más',['seguimiento','ventas','redes','contenido','inventario','finanzas','ajustes']]];
+  const groups=[['',['inicio','agenda','clientas','cobrar','reservas']],['Más',['servicios','seguimiento','ventas','redes','contenido','inventario','finanzas','ajustes']]];
   const vis=new Set([...visibleMods().map(([k])=>k),'cobrar']),lab={...Object.fromEntries(MODS),cobrar:'Cobrar'};
   $('nav').innerHTML=`<img class="nav__logo" src="/pub/nombre-crema.svg" alt="mt aesthetics">`+groups.map(([g,ks])=>(g?`<div class="nav__grp">${g}</div>`:'')+ks.filter(k=>vis.has(k)).map(k=>`<button data-mod="${k}" ${OS.mod===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${NAVI[k]||''}</svg><span class="l">${lab[k]}</span>${bd[k]?`<span class="badge">${bd[k]}</span>`:''}</button>`).join('')).join('')+
     `<div class="nav__foot">${OS.offline?'Modo local: los cambios no se guardan.':'Sincronizado en vivo'} · <b>${esc(OS.role)}</b></div>`;
   const tb=[['inicio','Hoy'],['agenda','Agenda'],['plus','Nuevo'],['reservas','Reservas'],['mas','Más']];
-  const moreKeys=['clientas','seguimiento','ventas','redes','contenido','inventario','finanzas','ajustes'];
+  const moreKeys=['clientas','servicios','seguimiento','ventas','redes','contenido','inventario','finanzas','ajustes'];
   $('tabbar').innerHTML=tb.map(([k,l])=>{const cur=k==='mas'?moreKeys.includes(OS.mod):OS.mod===k;const dot=k==='inicio'&&!cur&&(toVerify().length||homeTodo().now.length);
     if(k==='plus')return `<button class="plus" data-mod="plus" aria-label="Nuevo"><span class="plus__c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>${l}</button>`;
     return `<button data-mod="${k}" ${cur?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICON[k]}</svg>${l}${dot?'<span class="dot"></span>':''}</button>`}).join('');
@@ -1444,6 +1473,7 @@ function openMore(){const bd=badges();const m=$('more');
   m.hidden=false;m.onclick=e=>{const b=e.target.closest('[data-mod]');if(b)go(b.dataset.mod);else if(e.target===m||e.target.closest('[data-close]'))m.hidden=true}}
 const RENDER={};
 function render(){
+  applyCatalog(byId('settings','main')?.services);
   if(MODE==='web'){ if(C.step!==3&&!C.wl) renderWeb(); return }
   renderNav();
   const ae=document.activeElement; if(ae&&$('main').contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)){ OS._dirty=true; return }
@@ -1611,14 +1641,14 @@ function openDepUndo(b){
 }
 
 /* ----- Mensaje de confirmación: se abre en el teléfono de María ya escrito ----- */
-const SVC_EN={'consulta':'Skin Consultation','facial-regular':'Classic Facial','facial-acne':'Acne Facial','microdermoabrasion':'Microdermabrasion','radiofrecuencia-facial':'Radiofrequency Facial','facial-espalda':'Back Facial','facial-axilas':'Underarm Facial','facial-intima':'Intimate Area Facial',
-  'masaje-relajacion-60':'Relaxation Massage, 60 min','masaje-relajacion-90':'Relaxation Massage, 90 min','masaje-espalda':'Back Massage','reflexologia':'Reflexology','masaje-postquirurgico':'Post-Surgical Massage','reductor-cavitacion':'Cavitation Body Contouring','correccion-postura':'Posture Correction Massage',
+const SVC_EN={'consulta':'Skin Consultation','facial-regular':'Facial','facial-acne':'Acne Facial','microdermoabrasion':'Microdermabrasion','radiofrecuencia-facial':'Radiofrequency Facial','facial-espalda':'Back Facial','facial-axilas':'Underarm Facial','facial-intima':'Intimate Area Facial',
+  'masaje-30':'30-minute Massage','masaje-espalda':'45-minute Massage','masaje-relajacion-60':'60-minute Massage','masaje-relajacion-90':'90-minute Massage','reflexologia':'Reflexology','masaje-postquirurgico':'Post-Surgical Massage','reductor-cavitacion':'Cavitation Body Contouring','correccion-postura':'Posture Correction Massage',
   'hifu-rostro':'HIFU Face','hifu-intima-mujer':'HIFU Intimate Area','hifu-corporal':'HIFU Body'};
 const WAX_EN={'axilas':'Underarm','brazilian':'Brazilian','piernas-media':'Half Leg','piernas-completa':'Full Leg','cejas':'Eyebrow','bigote':'Upper Lip','muslo':'Thigh','espalda':'Back','abdomen':'Abdomen'};
 function svcMsg(b,en){const s=SVC[b.serviceId];if(!s)return b.serviceName;
   if(s.cat.startsWith('Wax')){const k=s.id.replace(/^wax-[mh]-/,'');return en&&WAX_EN[k]?WAX_EN[k]+' Wax':`Cera · ${s.name}`}
-  if(en&&SVC_EN[s.id])return SVC_EN[s.id];
-  return s.cat==='HIFU'?'HIFU · '+s.name:s.cat==='Masajes'&&s.name.startsWith('Relajación')?'Masaje de relajación'+s.name.slice(10):s.name}
+  if(en&&SVC_EN[s.id]&&s.name===BASE_SVC.find(x=>x.id===s.id)?.name)return SVC_EN[s.id];
+  return s.cat==='HIFU'?'HIFU · '+s.name:s.name.replace(/^Masaje · (\d+) min$/,'Masaje de $1 minutos')}
 function confirmText(b,en,url){const st=SET(),h=st.refundHours||24,early=hoursUntil(b)>=h,d=parseYmd(b.date);
   const v={nombre:first(b.client?.name),servicio:svcMsg(b,en),hora:hm12(toMin(b.start)),direccion:st.address,enlace:url,
     dia:en?d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}):longDate(b.date).toLowerCase(),
@@ -1748,24 +1778,34 @@ RENDER.inicio=()=>{
 
 /* ---------- RESERVAS EN LÍNEA ---------- */
 RENDER.reservas=()=>{
-  const st=SET(),on=st.onlineBooking!==false,url='mtaesthetics.org';
-  const [w0]=weekRange();
-  const web=D.bookings.filter(b=>b.source==='web'&&(b.createdAt||'').slice(0,10)>=w0).sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
-  return `<section class="h">
-    <p class="h-date">Así ven tus clientas la página para reservar.</p><h1 class="h-title">Reservas en línea</h1>
-    <div class="r-grid"><div>
-      ${depBox()}
-      <div class="r-sw"><div><b>Recibir reservas en línea</b><p>${on?'Encendido: tus clientas pueden reservar desde la web.':'Apagado: nadie puede reservar desde la web.'}</p></div><button class="tog" role="switch" aria-checked="${on}" data-x="toggle-online" aria-label="Recibir reservas en línea"></button></div>
-      <div class="r-sw"><div><b>Pedir depósito de ${money(st.deposit)} por Zelle</b><p>${depOn()?`Encendido: la hora se aparta ${HOLD_MIN} min y tú confirmas el Zelle que entra al ${esc(st.zellePhone||'(347) 479-5229')}.`:'Apagado: las citas se confirman solas y se cobra todo en el local.'}</p></div><button class="tog" role="switch" aria-checked="${depOn()}" data-x="toggle-dep" aria-label="Pedir depósito"></button></div>
-      <p class="h-lbl" style="margin-top:26px">Tu enlace para compartir</p>
-      <div class="r-link"><input value="${url}" readonly aria-label="Enlace"><button class="btn btn--pri" data-x="copy-link">Copiar</button></div>
-      <a class="btn btn--ghost btn--block" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Reserva tu hora en MT Aesthetics: https://'+url)}">Mandar por WhatsApp</a>
-      <p class="h-lbl" style="margin-top:32px">Llegaron en línea esta semana · ${web.length}</p>
-      <div class="r-list">${web.length?web.map(b=>`<button class="r-row" data-appt="${b.id}"><b>${esc(b.client?.name)}</b><span>${esc(b.serviceName)} · ${shortD(b.date)} ${hm12(toMin(b.start))} · ${esc((STATUS[effStatus(b)]||[''])[0])}${depSent(b)?' · Zelle por verificar':b.depositPaid?' · depósito ✓':''}</span></button>`).join(''):'<p class="h-empty">Todavía ninguna esta semana.</p>'}</div>
-    </div>
-    <div class="r-phone"><div class="r-phone__s"><iframe src="/reservar?embed=1" title="Vista previa de la página de reservas" loading="lazy"></iframe></div><p class="h-lbl" style="text-align:center;margin-top:12px">Vista previa en vivo</p></div></div>
-  </section>`;
+  const st=SET(),on=st.onlineBooking!==false,url='mtaesthetics.org',[w0]=weekRange();
+  const web=D.bookings.filter(b=>['web','app'].includes(b.source)&&isoDay(b.createdAt)>=w0).sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
+  const sw=(x,v,t,d)=>`<div><span><b>${t}</b><p>${d}</p></span><button class="tog" role="switch" aria-checked="${v}" data-x="${x}" aria-label="${t}"></button></div>`;
+  return `<section class="g"><div class="t__h"><div><h1>Reservas</h1><p class="g__sub">${on?'Tus clientas pueden reservar desde la página':'Las reservas en línea están en pausa'}</p></div></div>
+    <div class="v__2"><div class="v__c">${depBox()}
+      <div class="k__r" style="margin:0"><button data-goto="servicios"><span><b>Servicios y precios</b><span>${SERVICES.filter(x=>x.price).length} servicios en tu página</span></span>${gI.r}</button></div>
+      <div class="v__sw">${sw('toggle-online',on,'Recibir reservas en línea',on?'Encendido':'En pausa, nadie puede reservar')}${sw('toggle-dep',depOn(),`Pedir ${money(st.deposit)} de depósito`,depOn()?`Te lo mandan por Zelle y tienen ${HOLD_MIN} minutos para hacerlo`:'Las citas se confirman solas')}</div>
+      <div><h3 class="t__l">Comparte tu página</h3><div class="k__2" style="margin:0"><a class="btn btn--pri" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Reserva tu hora en MT Aesthetics: https://'+url)}">Enviar por WhatsApp</a><button class="btn btn--soft" data-x="copy-link">Copiar enlace</button></div></div>
+      <div><h3 class="t__l">Reservaron esta semana</h3>${web.length?`<div class="k__r" style="margin:0">${web.map(b=>`<button data-appt="${b.id}"><span><b>${esc(b.client?.name)}</b><span>${esc(b.serviceName)}, ${relDay(b.date)} ${hm12(toMin(b.start))}${apptNeed(b)?` · ${apptNeed(b).toLowerCase()}`:''}</span></span>${gI.r}</button>`).join('')}</div>`:'<p class="t__e">Todavía ninguna.</p>'}</div>
+    </div><div class="r-phone"><div class="r-phone__s"><iframe src="/reservar?embed=1" title="Vista previa de la página de reservas" loading="lazy"></iframe></div></div></div></section>`;
 };
+/* ---------- SERVICIOS Y PRECIOS ---------- */
+const CAT_T={'Faciales':'Faciales','Masajes':'Masajes','Wax · Mujeres':'Cera, mujeres','Wax · Hombres':'Cera, hombres','HIFU':'HIFU','Consulta':'Consulta'};
+RENDER.servicios=()=>{const all=Object.values(SVC),off=all.filter(x=>x.off),row=x=>`<button class="v__i${x.off?' off':''}" data-svcedit="${x.id}"><span><b>${esc(x.name)}</b>${/\d min/.test(x.name)?'':`<span>${durTxt(x.dur)}</span>`}</span><em>${x.price?money(x.price):'Gratis'}</em></button>`;
+  return `<section class="g"><button class="k__b" style="margin:0 0 4px;justify-self:start" data-goto="reservas">${gI.l}Reservas</button><div class="t__h"><div><h1>Servicios y precios</h1><p class="g__sub">Toca uno para cambiarlo. La página de reservas se actualiza sola.</p></div><button class="btn btn--pri" style="padding:0 20px;min-height:48px;font-size:16px;flex:none" data-svcedit="">Agregar</button></div>
+    <div class="v__p">${[...CATS,'Consulta'].map(k=>[k,all.filter(x=>x.cat===k&&!x.off)]).filter(([,l])=>l.length).map(([k,l])=>`<div><h3 class="t__l">${CAT_T[k]}</h3><div>${l.map(row).join('')}</div></div>`).join('')}${off.length?`<div><h3 class="t__l">No los estás ofreciendo</h3><div>${off.map(row).join('')}</div></div>`:''}</div></section>`};
+function openSvc(id){const x=SVC[id],nw=!x,D0=[15,20,25,30,45,60,75,90,105,120,150,180],durs=x&&!D0.includes(x.dur)?[...D0,x.dur].sort((a,b)=>a-b):D0;
+  dialog(`${AP_X}<h2 class="ap__n">${nw?'Nuevo servicio':esc(x.name)}</h2>${nw?'':`<p class="ap__l">${CAT_T[x.cat]}</p>`}<div class="ap__f">
+    ${nw?`<div class="field"><label for="sv-c">Tipo</label><select class="inp" id="sv-c">${CATS.map(c=>`<option value="${c}">${CAT_T[c]}</option>`).join('')}</select></div>`:''}
+    <div class="field"><label for="sv-n">Nombre</label><input class="inp" id="sv-n" maxlength="60" value="${esc(x?.name||'')}" autocomplete="off"></div>
+    <div class="row2"><div class="field"><label for="sv-p">Precio en dólares</label><input class="inp num" id="sv-p" type="number" inputmode="decimal" min="0" max="9999" value="${x?.price??''}"></div>
+    <div class="field"><label for="sv-d">Cuánto dura</label><select class="inp" id="sv-d">${durs.map(m=>`<option value="${m}" ${m===(x?.dur||60)?'selected':''}>${durTxt(m)}</option>`).join('')}</select></div></div>
+    ${nw||id==='consulta'?'':`<label class="chk"><input type="checkbox" id="sv-on" ${x.off?'':'checked'}> Lo estoy ofreciendo</label>`}</div>
+    ${nw?'':'<p class="ap__l" style="margin-top:12px;color:var(--muted)">Las citas que ya están agendadas conservan su precio.</p>'}
+    <div class="ap__go"><button class="btn btn--pri" type="submit">Guardar</button></div>`,
+    async()=>{const name=$('sv-n').value.trim(),pv=$('sv-p').value,price=r2(+pv),dur=+$('sv-d').value;if(!name){toast('Escribe el nombre.');return false}if(pv===''||!(price>=0&&price<=9999)||(!price&&id!=='consulta')){toast('Escribe el precio.');return false}
+      await saveSettings({services:{[id||'x-'+uid()]:{name,price,dur,off:$('sv-on')?!$('sv-on').checked:false,...(nw?{cat:$('sv-c').value}:x.like?{cat:x.cat}:{})}}});toast('Guardado');render()},'s');
+}
 
 /* ---------- AGENDA (semana / día / lista) ---------- */
 function weekOf(day){const d=parseYmd(day);const dow=(d.getDay()+6)%7;const a=new Date(d);a.setDate(d.getDate()-dow);return ymd(a)}
@@ -2457,6 +2497,7 @@ Responde SOLO con JSON: {"texto":"lo que le dices","acciones":[]}. Acciones posi
 {"tipo":"producto","producto_id":"","hay":0} (corregir cuánto queda)
 {"tipo":"espera","nombre":"","telefono":"","servicio_id":"","fecha":""}
 {"tipo":"reservas","encendidas":true}
+{"tipo":"servicio","servicio_id":"","precio":0,"minutos":0,"ofrecer":true} (cambiar un servicio; pon solo lo que ella pida cambiar)
 {"tipo":"oferta","grupo":"${campaignSegs().map(([k])=>k).filter(k=>!k.includes(':')).join('|')}","nombre":"","mensaje":"Hola {nombre}, ..."}
 {"tipo":"vender","que":"productos|paquete|membresia","clienta_id":""}
 {"tipo":"abrir","pantalla":"${visibleMods().map(([k])=>k).filter(k=>k!=='asistente').join('|')}","clienta_id":"","cita_id":""} (solo cuando pide ver algo)
@@ -2499,6 +2540,11 @@ function aiPlan(x){
   case 'producto':{const p=byId('products',x.producto_id)||no('No encontré ese producto.'),n=+x.hay;if(!(n>=0))no('Dime cuánto queda.');const old=p.stock;const set=(v,w)=>store.patch('products',p.id,{stock:v,moves:[...(p.moves||[]).slice(-14),{t:nowIso(),q:r2(v-(byId('products',p.id).stock||0)),why:w}]});return {t:p.name,d:`Había ${old} ${p.unit}, quedan ${n} ${p.unit}`,si:'Sí, corregir',run:()=>set(n,'Corregido con el asistente'),undo:()=>set(old,'Se deshizo la corrección')}}
   case 'espera':{const s=SVC[x.servicio_id]||no('Dime para qué servicio.'),n=String(x.nombre||'').trim()||no('Dime su nombre.');return {t:`${n} a la lista de espera`,d:`${svcLabel(s)}\n${x.fecha?longDate(day(x.fecha)):'Cualquier día'}`,si:'Sí, anotar',run:async o=>{o.ref='w-'+uid();await store.put('waitlist',o.ref,{name:n,phone:String(x.telefono||''),email:'',serviceId:s.id,serviceName:s.name,date:x.fecha||'',status:'esperando',createdAt:nowIso()})},undo:o=>store.del('waitlist',o.ref)}}
   case 'reservas':{const on=x.encendidas!==false,set=v=>saveSettings({onlineBooking:v});return {t:on?'Encender las reservas en línea':'Pausar las reservas en línea',d:on?'Tus clientas podrán reservar desde la página':'Nadie podrá reservar desde la página hasta que las enciendas',si:on?'Sí, encender':'Sí, pausar',run:()=>set(on),undo:()=>set(!on)}}
+  case 'servicio':{const z=SVC[x.servicio_id]||no('Dime qué servicio es.'),o={},L=[];const p=r2(+x.precio),m=Math.round(+x.minutos);
+    if(x.precio!==undefined&&x.precio!==null&&p>0&&p<=9999&&p!==z.price){o.price=p;L.push(`Precio: de ${money(z.price)} a ${money(p)}`)}if(m>=10&&m<=240&&m!==z.dur){o.dur=m;L.push(`Duración: de ${durTxt(z.dur)} a ${durTxt(m)}`)}
+    if(typeof x.ofrecer==='boolean'&&x.ofrecer===!!z.off&&z.id!=='consulta'){o.off=!x.ofrecer;L.push(x.ofrecer?'Vuelve a la página de reservas':'Sale de la página de reservas')}
+    if(!L.length)no(`${svcLabel(z)} ya está así.`);const old=Object.fromEntries(Object.keys(o).map(k=>[k,k==='off'?!!z.off:z[k]])),set=v=>saveSettings({services:{[z.id]:{...v,...(z.like?{cat:z.cat,name:z.name}:{})}}});
+    return {t:svcLabel(z),d:L.join('\n'),si:'Sí, cambiar',run:()=>set(o),undo:()=>set(old)}}
   case 'oferta':{const g=campaignSegs().find(k=>k[0]===x.grupo)||no('Dime para qué clientas es.');if(!g[2].length)no('Ese grupo no tiene clientas.');return {t:x.nombre||'Oferta',d:`Para: ${g[1]} (${g[2].length})\n\n${x.mensaje||''}`,si:'Revisar oferta',win:1,run:()=>openCampaign({segment:g[0],name:x.nombre,message:x.mensaje})}}
   case 'vender':{const f={productos:openSell,paquete:openSellPkg,membresia:openSellMemb}[x.que]||openSell;return {t:'Hacer una venta',d:{paquete:'Paquete de sesiones',membresia:'Membresía'}[x.que]||'Productos',si:'Abrir',win:1,run:()=>f(x.clienta_id&&byId('clients',x.clienta_id)?x.clienta_id:undefined)}}
   case 'abrir':{if(x.cita_id){const b=B();return {t:b.client?.name,d:line(b),si:'Ver cita',win:1,run:()=>openAppt(b.id)}}if(x.clienta_id){const c=K();return {t:c.name,d:'Su ficha completa',si:'Ver ficha',win:1,run:()=>openClient(c.id)}}
@@ -2630,6 +2676,7 @@ $('main').addEventListener('click',async e=>{
   if(t.dataset.goto){if(t.dataset.day)OS.day=t.dataset.day;if(t.dataset.ventab)OS.venTab=t.dataset.ventab;if(t.dataset.x==='campaign'){openCampaign({segment:'inactivas'});return}if(t.dataset.x==='bdays'){birthdays();return}go(t.dataset.goto);return}
   if(t.dataset.client){openClient(t.dataset.client);return}
   if(t.dataset.day){OS.day=t.dataset.day;render();return}
+  if(t.dataset.svcedit!==undefined){openSvc(t.dataset.svcedit);return}
   if(t.dataset.seg){OS.cliSeg=t.dataset.seg;render();return}
   if(t.hasAttribute('data-climore')){OS.cliMore=true;render();return}
   if(t.dataset.segtab){OS.segTab=t.dataset.segtab;render();return}
