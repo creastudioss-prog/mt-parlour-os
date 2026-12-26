@@ -159,7 +159,7 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
     const history = visits.slice().reverse().map(b => ({ serviceName: label(cat.SVC[b.serviceId]) || b.serviceName, category: b.category, date: b.date }));
     const last = visits[visits.length - 1];
     let rebook = null;
-    if (last && !upcoming.length && cat.SVC[last.serviceId] && !cat.SVC[last.serviceId].off) { const days = cat.REBOOK_DAYS[last.category] || 30; rebook = { serviceId: last.serviceId, serviceName: label(cat.SVC[last.serviceId]) || last.serviceName, due: addDays(last.date, days) }; }
+    if (last && !upcoming.length && cat.SVC[last.serviceId] && !cat.SVC[last.serviceId].off && cat.SVC[last.serviceId].web) { const days = cat.REBOOK_DAYS[last.category] || 30; rebook = { serviceId: last.serviceId, serviceName: label(cat.SVC[last.serviceId]) || last.serviceName, due: addDays(last.date, days) }; }
     const photos = Object.values(col('photos')).filter(p => p.clientId === id && p.shared).map(p => ({ src: p.data, kind: p.kind, date: (p.at || p.createdAt || '').slice(0, 10) }));
     const pkgs = Object.values(col('cpackages')).filter(p => p.clientId === id && p.used < p.sessions).map(p => ({ name: p.name, used: p.used, sessions: p.sessions }));
     const mb = Object.values(col('memberships')).find(m => m.clientId === id && m.status === 'activa');
@@ -193,7 +193,7 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
     if (m) return send(res, 200, { name: 'MT Aesthetics', short_name: 'MT Parlour', start_url: `/c/${m[1]}`, scope: `/c/${m[1]}`, display: 'standalone', background_color: '#F4EFE6', theme_color: '#1F2D24', icons: [{ src: '/pub/app-icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/pub/app-icon-512.png', sizes: '512x512', type: 'image/png' }] }, 'application/manifest+json');
 
     if (p === '/api/public/catalog') {
-      return send(res, 200, { cats: cat.CATS.filter(c => cat.SERVICES.some(s => s.cat === c)), services: cat.SERVICES.filter(s => s.id !== 'consulta').map(svcPublic).concat([svcPublic(cat.SVC['consulta'])]), health: cat.HEALTH, hours: cat.HOURS, policy: { deposit: settings().deposit, refundHours: settings().refundHours, daysAhead: BOOK_DAYS_AHEAD }, deposit: depositOn() ? { amount: +settings().deposit, zelle: zelle(), policy: POLICY(settings()), minutes: HOLD_MIN } : null, open: settings().onlineBooking !== false, today: ymdNY() });
+      return send(res, 200, { cats: cat.CATS.filter(c => cat.SERVICES.some(s => s.cat === c && s.web)), services: cat.SERVICES.filter(s => s.id !== 'consulta' && s.web).map(svcPublic).concat([svcPublic(cat.SVC['consulta'])]), health: cat.HEALTH, hours: cat.HOURS, policy: { deposit: settings().deposit, refundHours: settings().refundHours, daysAhead: BOOK_DAYS_AHEAD }, deposit: depositOn() ? { amount: +settings().deposit, zelle: zelle(), policy: POLICY(settings()), minutes: HOLD_MIN } : null, open: settings().onlineBooking !== false, today: ymdNY() });
     }
     if (p === '/api/public/slots') {
       const s = cat.SVC[url.searchParams.get('service')], date = url.searchParams.get('date') || '';
@@ -243,7 +243,7 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
       if (b.website) return send(res, 200, { ok: true });   // trampa para bots
       if (settings().onlineBooking === false) return send(res, 403, { error: 'Las reservas en línea están en pausa. Escríbele a María por WhatsApp para agendar.' });
       const s = cat.SVC[b.serviceId]; const name = str(b.name, 80), phone = str(b.phone, 30), email = str(b.email, 120);
-      if (!s || s.off || !isDate(b.date) || !isHM(b.start)) return send(res, 400, { error: 'Falta escoger el servicio, el día o la hora.' });
+      if (!s || s.off || !s.web || !isDate(b.date) || !isHM(b.start)) return send(res, 400, { error: 'Falta escoger el servicio, el día o la hora.' });
       if (name.length < 2 || digits(phone).length < 10) return send(res, 400, { error: 'Escribe tu nombre y un teléfono de 10 dígitos.' });
       if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return send(res, 400, { error: 'Revisa tu correo.' });
       if (!b.agree) return send(res, 400, { error: 'Acepta la política de citas para continuar.' });
@@ -306,7 +306,7 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
       }
       if (action === '/book') {   // reservar de nuevo desde la app
         const s = cat.SVC[body.serviceId];
-        if (s && s.off) return send(res, 409, { error: 'Ese servicio ya no está disponible. Escoge otro o escríbele a María.' });
+        if (s && (s.off || !s.web)) return send(res, 409, { error: 'Ese servicio ya no está disponible. Escoge otro o escríbele a María.' });
         if (!s || !isDate(body.date) || !isHM(body.start)) return send(res, 400, { error: 'Falta el día o la hora.' });
         const cf = cat.contraFor(s.id, c.flags || []);
         if (cf.block.length) return send(res, 409, { error: `Este servicio no se puede reservar en línea: ${cf.block[0].why}. Escríbele a María.` });

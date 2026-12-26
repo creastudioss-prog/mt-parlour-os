@@ -1060,16 +1060,17 @@ const SVC=Object.fromEntries(SERVICES.map(s=>[s.id,s]));
 /* Cambios que hace María en "Servicios y precios" (settings.main.services). SERVICES queda solo con lo que ofrece;
    SVC conserva todo, para que las citas viejas sigan teniendo nombre. Un servicio nuevo sigue las reglas de salud,
    consentimiento e inventario de uno parecido (like). Lo usan igual el programa y el servidor. */
-/* Apagados: los que piden una licencia que falta (masajes, HIFU, radiofrecuencia, cavitación) y los que no venían
-   en la lista que mandó María el 25 dic 2026. */
-const BASE_OFF=['masaje-30','masaje-espalda','masaje-relajacion-60','masaje-relajacion-90','radiofrecuencia-facial','hifu-rostro','hifu-corporal','facial-acne','facial-axilas','reflexologia','masaje-postquirurgico','reductor-cavitacion','correccion-postura','wax-m-piernas-completa','wax-h-brazilian','wax-h-axilas','wax-h-abdomen','wax-h-muslo','wax-h-piernas-media','wax-h-piernas-completa','hifu-intima-mujer'];
-const BASE_SVC=SERVICES.map(s=>({...s,off:BASE_OFF.includes(s.id)})),SVC_LIKE={'Faciales':'facial-regular','Masajes':'masaje-relajacion-60','Wax · Mujeres':'wax-m-piernas-media','Wax · Hombres':'wax-h-espalda','HIFU':'hifu-corporal'};
+/* Solo en el programa: María los agenda y los cobra, pero no salen en la página de reservas (web:false). */
+const BASE_INT=['masaje-30','masaje-espalda','masaje-relajacion-60','masaje-relajacion-90','radiofrecuencia-facial','hifu-rostro','hifu-corporal','hifu-intima-mujer','reflexologia','masaje-postquirurgico','reductor-cavitacion','correccion-postura','facial-acne','facial-axilas','wax-m-piernas-completa','wax-h-brazilian','wax-h-axilas','wax-h-abdomen','wax-h-muslo','wax-h-piernas-media','wax-h-piernas-completa'];
+/* Aviso, no bloqueo: servicios que en Nueva York piden una licencia distinta a la de estética. */
+const licNote=x=>!x?'':x.cat==='HIFU'||['radiofrecuencia-facial','reductor-cavitacion'].includes(x.id)?'En Nueva York este servicio pide licencia médica.':x.cat==='Masajes'?'En Nueva York este servicio pide licencia de masajes.':'';
+const BASE_SVC=SERVICES.map(s=>({...s,off:false,web:!BASE_INT.includes(s.id)})),SVC_LIKE={'Faciales':'facial-regular','Masajes':'masaje-relajacion-60','Wax · Mujeres':'wax-m-piernas-media','Wax · Hombres':'wax-h-espalda','HIFU':'hifu-corporal'};
 const likeId=id=>(SVC[id]&&SVC[id].like)||id;
 let svcKey='';
 function applyCatalog(ov){const k=JSON.stringify(ov||{});if(k===svcKey)return false;svcKey=k;ov=ov||{};
   const num=(v,d,max)=>Number.isFinite(+v)&&v!==null&&v!==''&&+v>=0&&+v<=max?+v:d;
-  const all=BASE_SVC.map(b=>{const o=ov[b.id]||{};return {...b,name:String(o.name||b.name).slice(0,60),price:num(o.price,b.price,9999),dur:num(o.dur,b.dur,240)||b.dur,off:'off' in o?!!o.off:b.off}});
-  Object.keys(ov).forEach(id=>{const o=ov[id];if(!id.startsWith('x-')||!o||!SVC_LIKE[o.cat]||!o.name)return;all.push({id,cat:o.cat,name:String(o.name).slice(0,60),price:num(o.price,0,9999),dur:num(o.dur,60,240)||60,off:!!o.off,like:SVC_LIKE[o.cat]})});
+  const all=BASE_SVC.map(b=>{const o=ov[b.id]||{};return {...b,name:String(o.name||b.name).slice(0,60),price:num(o.price,b.price,9999),dur:num(o.dur,b.dur,240)||b.dur,off:'off' in o?!!o.off:b.off,web:'web' in o?!!o.web:b.web}});
+  Object.keys(ov).forEach(id=>{const o=ov[id];if(!id.startsWith('x-')||!o||!SVC_LIKE[o.cat]||!o.name)return;all.push({id,cat:o.cat,name:String(o.name).slice(0,60),price:num(o.price,0,9999),dur:num(o.dur,60,240)||60,off:!!o.off,web:o.web!==false,like:SVC_LIKE[o.cat]})});
   Object.keys(SVC).forEach(id=>delete SVC[id]);all.forEach(x=>{SVC[x.id]=x});
   SERVICES.splice(0,SERVICES.length,...all.filter(x=>!x.off));return true}
 const svcLabel=s=>!s?'':s.cat.startsWith('Wax')?'Wax '+(s.cat.includes('Hombres')?'H':'M')+' · '+s.name:s.cat==='HIFU'?'HIFU · '+s.name:s.name;
@@ -1786,7 +1787,7 @@ RENDER.reservas=()=>{
   const sw=(x,v,t,d)=>`<div><span><b>${t}</b><p>${d}</p></span><button class="tog" role="switch" aria-checked="${v}" data-x="${x}" aria-label="${t}"></button></div>`;
   return `<section class="g"><div class="t__h"><div><h1>Reservas</h1><p class="g__sub">${on?'Tus clientas pueden reservar desde la página':'Las reservas en línea están en pausa'}</p></div></div>
     <div class="v__2"><div class="v__c">${depBox()}
-      <div class="k__r" style="margin:0"><button data-goto="servicios"><span><b>Servicios y precios</b><span>${SERVICES.filter(x=>x.price).length} servicios en tu página</span></span>${gI.r}</button></div>
+      <div class="k__r" style="margin:0"><button data-goto="servicios"><span><b>Servicios y precios</b><span>${SERVICES.filter(x=>x.price&&x.web).length} en la página, ${SERVICES.filter(x=>x.price&&!x.web).length} solo en tu programa</span></span>${gI.r}</button></div>
       <div class="v__sw">${sw('toggle-online',on,'Recibir reservas en línea',on?'Encendido':'En pausa, nadie puede reservar')}${sw('toggle-dep',depOn(),`Pedir ${money(st.deposit)} de depósito`,depOn()?`Te lo mandan por Zelle y tienen ${HOLD_MIN} minutos para hacerlo`:'Las citas se confirman solas')}</div>
       <div><h3 class="t__l">Comparte tu página</h3><div class="k__2" style="margin:0"><a class="btn btn--pri" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Reserva tu hora en MT Aesthetics: https://'+url)}">Enviar por WhatsApp</a><button class="btn btn--soft" data-x="copy-link">Copiar enlace</button></div></div>
       <div><h3 class="t__l">Reservaron esta semana</h3>${web.length?`<div class="k__r" style="margin:0">${web.map(b=>`<button data-appt="${b.id}"><span><b>${esc(b.client?.name)}</b><span>${esc(b.serviceName)}, ${relDay(b.date)} ${hm12(toMin(b.start))}${apptNeed(b)?` · ${apptNeed(b).toLowerCase()}`:''}</span></span>${gI.r}</button>`).join('')}</div>`:'<p class="t__e">Todavía ninguna.</p>'}</div>
@@ -1794,8 +1795,8 @@ RENDER.reservas=()=>{
 };
 /* ---------- SERVICIOS Y PRECIOS ---------- */
 const CAT_T={'Faciales':'Faciales','Masajes':'Masajes','Wax · Mujeres':'Cera, mujeres','Wax · Hombres':'Cera, hombres','HIFU':'HIFU','Consulta':'Consulta'};
-RENDER.servicios=()=>{const all=Object.values(SVC),off=all.filter(x=>x.off),row=x=>`<button class="v__i${x.off?' off':''}" data-svcedit="${x.id}"><span><b>${esc(x.name)}</b>${/\d min/.test(x.name)?'':`<span>${durTxt(x.dur)}</span>`}</span><em>${x.price?money(x.price):'Gratis'}</em></button>`;
-  return `<section class="g"><button class="k__b" style="margin:0 0 4px;justify-self:start" data-goto="reservas">${gI.l}Reservas</button><div class="t__h"><div><h1>Servicios y precios</h1><p class="g__sub">Toca uno para cambiarlo. La página de reservas se actualiza sola.</p></div><button class="btn btn--pri" style="padding:0 20px;min-height:48px;font-size:16px;flex:none" data-svcedit="">Agregar</button></div>
+RENDER.servicios=()=>{const all=Object.values(SVC),off=all.filter(x=>x.off),row=x=>`<button class="v__i${x.off?' off':''}" data-svcedit="${x.id}"><span><b>${esc(x.name)}</b>${[/\d min/.test(x.name)?'':durTxt(x.dur),x.web||x.off?'':'solo en tu programa'].filter(Boolean).map((t,i,a)=>i?'':`<span>${(t=>t[0].toUpperCase()+t.slice(1))(a.join(' · '))}</span>`).join('')}</span><em>${x.price?money(x.price):'Gratis'}</em></button>`;
+  return `<section class="g"><button class="k__b" style="margin:0 0 4px;justify-self:start" data-goto="reservas">${gI.l}Reservas</button><div class="t__h"><div><h1>Servicios y precios</h1><p class="g__sub">Toca uno para cambiarlo.</p></div><button class="btn btn--pri" style="padding:0 20px;min-height:48px;font-size:16px;flex:none" data-svcedit="">Agregar</button></div>
     <div class="v__p">${[...CATS,'Consulta'].map(k=>[k,all.filter(x=>x.cat===k&&!x.off)]).filter(([,l])=>l.length).map(([k,l])=>`<div><h3 class="t__l">${CAT_T[k]}</h3><div>${l.map(row).join('')}</div></div>`).join('')}${off.length?`<div><h3 class="t__l">No los estás ofreciendo</h3><div>${off.map(row).join('')}</div></div>`:''}</div></section>`};
 function openSvc(id){const x=SVC[id],nw=!x,D0=[15,20,25,30,45,60,75,90,105,120,150,180],durs=x&&!D0.includes(x.dur)?[...D0,x.dur].sort((a,b)=>a-b):D0;
   dialog(`${AP_X}<h2 class="ap__n">${nw?'Nuevo servicio':esc(x.name)}</h2>${nw?'':`<p class="ap__l">${CAT_T[x.cat]}</p>`}<div class="ap__f">
@@ -1803,11 +1804,13 @@ function openSvc(id){const x=SVC[id],nw=!x,D0=[15,20,25,30,45,60,75,90,105,120,1
     <div class="field"><label for="sv-n">Nombre</label><input class="inp" id="sv-n" maxlength="60" value="${esc(x?.name||'')}" autocomplete="off"></div>
     <div class="row2"><div class="field"><label for="sv-p">Precio en dólares</label><input class="inp num" id="sv-p" type="number" inputmode="decimal" min="0" max="9999" value="${x?.price??''}"></div>
     <div class="field"><label for="sv-d">Cuánto dura</label><select class="inp" id="sv-d">${durs.map(m=>`<option value="${m}" ${m===(x?.dur||60)?'selected':''}>${durTxt(m)}</option>`).join('')}</select></div></div>
-    ${nw||id==='consulta'?'':`<label class="chk"><input type="checkbox" id="sv-on" ${x.off?'':'checked'}> Lo estoy ofreciendo</label>`}</div>
+    ${nw||id==='consulta'?'':`<label class="chk"><input type="checkbox" id="sv-on" ${x.off?'':'checked'}> Lo estoy ofreciendo</label>`}${id==='consulta'?'':`<label class="chk"${nw?'':' style="margin-top:-12px"'}><input type="checkbox" id="sv-w" ${!x||x.web?'checked':''}> Sale en la página de reservas</label>`}
+    <p class="ap__l" id="sv-lic" style="color:var(--muted)"></p></div>
     ${nw?'':'<p class="ap__l" style="margin-top:12px;color:var(--muted)">Las citas que ya están agendadas conservan su precio.</p>'}
     <div class="ap__go"><button class="btn btn--pri" type="submit">Guardar</button></div>`,
     async()=>{const name=$('sv-n').value.trim(),pv=$('sv-p').value,price=r2(+pv),dur=+$('sv-d').value;if(!name){toast('Escribe el nombre.');return false}if(pv===''||!(price>=0&&price<=9999)||(!price&&id!=='consulta')){toast('Escribe el precio.');return false}
-      await saveSettings({services:{[id||'x-'+uid()]:{name,price,dur,off:$('sv-on')?!$('sv-on').checked:false,...(nw?{cat:$('sv-c').value}:x.like?{cat:x.cat}:{})}}});toast('Guardado');render()},'s');
+      await saveSettings({services:{[id||'x-'+uid()]:{name,price,dur,off:$('sv-on')?!$('sv-on').checked:false,web:$('sv-w')?$('sv-w').checked:true,...(nw?{cat:$('sv-c').value}:x.like?{cat:x.cat}:{})}}});toast('Guardado');render()},'s');
+  const lic=()=>{const t=licNote(x||{cat:$('sv-c').value,id:''});$('sv-lic').textContent=t;$('sv-lic').hidden=!t};if($('sv-c'))$('sv-c').onchange=lic;lic();
 }
 
 /* ---------- AGENDA (semana / día / lista) ---------- */
@@ -2545,7 +2548,7 @@ function aiPlan(x){
   case 'reservas':{const on=x.encendidas!==false,set=v=>saveSettings({onlineBooking:v});return {t:on?'Encender las reservas en línea':'Pausar las reservas en línea',d:on?'Tus clientas podrán reservar desde la página':'Nadie podrá reservar desde la página hasta que las enciendas',si:on?'Sí, encender':'Sí, pausar',run:()=>set(on),undo:()=>set(!on)}}
   case 'servicio':{const z=SVC[x.servicio_id]||no('Dime qué servicio es.'),o={},L=[];const p=r2(+x.precio),m=Math.round(+x.minutos);
     if(x.precio!==undefined&&x.precio!==null&&p>0&&p<=9999&&p!==z.price){o.price=p;L.push(`Precio: de ${money(z.price)} a ${money(p)}`)}if(m>=10&&m<=240&&m!==z.dur){o.dur=m;L.push(`Duración: de ${durTxt(z.dur)} a ${durTxt(m)}`)}
-    if(typeof x.ofrecer==='boolean'&&x.ofrecer===!!z.off&&z.id!=='consulta'){o.off=!x.ofrecer;L.push(x.ofrecer?'Vuelve a la página de reservas':'Sale de la página de reservas')}
+    if(typeof x.ofrecer==='boolean'&&x.ofrecer===!!z.off&&z.id!=='consulta'){o.off=!x.ofrecer;L.push(x.ofrecer?'Vuelves a ofrecerlo':'Dejas de ofrecerlo')}
     if(!L.length)no(`${svcLabel(z)} ya está así.`);const old=Object.fromEntries(Object.keys(o).map(k=>[k,k==='off'?!!z.off:z[k]])),set=v=>saveSettings({services:{[z.id]:{...v,...(z.like?{cat:z.cat,name:z.name}:{})}}});
     return {t:svcLabel(z),d:L.join('\n'),si:'Sí, cambiar',run:()=>set(o),undo:()=>set(old)}}
   case 'oferta':{const g=campaignSegs().find(k=>k[0]===x.grupo)||no('Dime para qué clientas es.');if(!g[2].length)no('Ese grupo no tiene clientas.');return {t:x.nombre||'Oferta',d:`Para: ${g[1]} (${g[2].length})\n\n${x.mensaje||''}`,si:'Revisar oferta',win:1,run:()=>openCampaign({segment:g[0],name:x.nombre,message:x.mensaje})}}
@@ -2767,7 +2770,7 @@ function dialog(html,onSubmit,wide){
 const timeOptions=sel=>{let o='';for(let t=OPEN;t<=CLOSE;t+=STEP)o+=`<option value="${toHM(t)}" ${toHM(t)===sel?'selected':''}>${hm12(t)}</option>`;return o};
 function openManual(cid,opt={}){const c=cid?byId('clients',cid):null;const w=opt.wl;const st=SET();
   dialog(`${AP_X}<h2 class="ap__n">Nueva cita</h2><div class="ap__f">
-    <div class="field"><label for="m-svc">Servicio</label><select class="inp" id="m-svc">${SERVICES.map(s=>`<option value="${s.id}" ${w?.serviceId===s.id?'selected':''}>${esc(svcLabel(s))} · ${s.dur} min</option>`).join('')}</select></div>
+    <div class="field"><label for="m-svc">Servicio</label><select class="inp" id="m-svc">${SERVICES.map(s=>`<option value="${s.id}" ${w?.serviceId===s.id?'selected':''}>${esc(svcLabel(s))}${/\d min/.test(s.name)?'':` · ${s.dur} min`}</option>`).join('')}</select></div>
     <div class="row2"><div class="field"><label for="m-date">Día</label><input class="inp" id="m-date" type="date" value="${opt.date||w?.date||(OS.day>=today()?OS.day:today())}"></div><div class="field"><label for="m-time">Hora</label><select class="inp" id="m-time">${timeOptions(opt.time||'10:00')}</select></div></div>
     <div class="row2"><div class="field"><label for="m-name">Nombre</label><input class="inp" id="m-name" value="${esc(c?.name||w?.name||'')}" list="m-cl"><datalist id="m-cl">${D.clients.map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist></div>
     <div class="field"><label for="m-phone">Teléfono</label><input class="inp" id="m-phone" type="tel" value="${esc(c?.phone||w?.phone||'')}"></div></div>
@@ -2787,7 +2790,7 @@ function openManual(cid,opt={}){const c=cid?byId('clients',cid):null;const w=opt
       if(w)await store.patch('waitlist',w.id,{status:'reservó'});
       OS.day=date;toast(needsConsent(s.id)?'Cita guardada · recuerda firmar el consentimiento':'Cita guardada')},'s');
   const chk=()=>{const s=SVC[$('m-svc').value];const ex=D.clients.find(x=>x.name.toLowerCase()===$('m-name').value.trim().toLowerCase());const cf=ex?contraFor(s.id,ex.flags):{block:[],warn:[]};
-    $('m-warn').innerHTML=cf.block.length?`<span class="badbox" style="display:block">No permitido: ${esc(cf.block.map(x=>x.f).join(', '))}</span>`:cf.warn.length?`<span class="warnbox" style="display:block">Revisar: ${esc(cf.warn.map(x=>x.f).join(', '))}</span>`:needsConsent(s.id)?'<span class="mini">Este tratamiento requiere consentimiento firmado.</span>':'';
+    $('m-warn').innerHTML=cf.block.length?`<span class="badbox" style="display:block">No permitido: ${esc(cf.block.map(x=>x.f).join(', '))}</span>`:cf.warn.length?`<span class="warnbox" style="display:block">Revisar: ${esc(cf.warn.map(x=>x.f).join(', '))}</span>`:[licNote(s),needsConsent(s.id)?'Hay que firmar el consentimiento.':''].filter(Boolean).map(t=>`<span class="mini" style="display:block;font-size:15px">${t}</span>`).join('');
     const sl=slotsFor($('m-date').value,s.dur);if(!opt.time&&sl.length&&!sl.includes(toMin($('m-time').value)))$('m-time').value=toHM(sl[0])};
   ['m-svc','m-name','m-date'].forEach(id=>$(id).addEventListener('change',chk));chk();
 }
