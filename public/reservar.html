@@ -131,13 +131,25 @@ textarea.inp{min-height:70px;resize:vertical}
 <script>
 const $=s=>document.querySelector(s);
 const Q=new URLSearchParams(location.search);if(Q.get('embed')==='1')document.documentElement.classList.add('embed');
-const NAME=c=>c.replace('Wax','Cera');
+/* idioma: ?lang=en muestra la página en inglés; L(español, inglés) escoge el texto */
+const EN=Q.get('lang')==='en',L=(es,en)=>EN?en:es;
+if(EN){document.documentElement.lang='en';document.title='Book · mt aesthetics · New York'}
+const CAT_EN={'Faciales':'Facials','Masajes':'Massage','Wax · Mujeres':'Waxing · Women','Wax · Hombres':'Waxing · Men','HIFU':'HIFU'};
+const NAME=c=>EN?(CAT_EN[c]||c):c.replace('Wax','Cera');
+const SVC_EN={'consulta':'Skin consultation','facial-regular':'Signature facial','facial-acne':'Acne facial','microdermoabrasion':'Microdermabrasion','facial-espalda':'Back facial','facial-axilas':'Underarm facial'};
+const WAX_EN={'axilas':'Underarms','brazilian':'Brazilian','piernas-media':'Half leg','piernas-completa':'Full leg','cejas':'Eyebrows','bigote':'Upper lip','muslo':'Thigh','espalda':'Back','abdomen':'Abdomen'};
+const nm=s=>!EN?s.name:SVC_EN[s.id]||WAX_EN[String(s.id).replace(/^wax-[mh]-/,'')]||s.name;
+const HEALTH_EN={'Embarazada o lactando':'Pregnant or breastfeeding','Marcapasos o implantes metálicos':'Pacemaker or metal implants','Accutane (isotretinoína) en los últimos 6 meses':'Accutane (isotretinoin) in the last 6 months','Retinol o ácidos en la última semana':'Retinol or acids in the last week','Cirugía reciente':'Recent surgery','Herida, quemadura o infección en la zona':'Wound, burn or infection in the area','Diabetes':'Diabetes','Alergias':'Allergies','Piel sensible':'Sensitive skin','Tratamiento reciente en otro lugar':'Recent treatment somewhere else'};
+const WHY_EN={'no se recomienda durante el embarazo o la lactancia':'it isn’t recommended while pregnant or breastfeeding','los equipos de energía no se usan con marcapasos o implantes metálicos':'energy devices aren’t used with pacemakers or metal implants','la piel queda muy frágil con isotretinoína':'isotretinoin leaves skin very fragile','el retinol sensibiliza la piel; conviene suspenderlo unos días antes':'retinol makes skin more sensitive; it’s best to stop it a few days before','después de una cirugía solo se trabaja con autorización médica':'after surgery, your doctor’s authorization is required','no se trabaja sobre piel lastimada':'we don’t work on injured skin','la piel cicatriza más lento; se trabaja con más cuidado':'skin heals more slowly, so extra care is taken'};
+const why=w=>EN?(WHY_EN[w]||w):w;
+const ERR_EN=[[/^Se pasó el tiempo/,'Time ran out and that hour was taken. Message María on WhatsApp with your Zelle receipt and she’ll find you another time right away.'],[/se acaba de ocupar/,'That time was just taken. Please choose another.'],[/^Demasiad/,'Too many attempts. Try again later or message us on WhatsApp.'],[/en pausa/,'Online booking is paused. Message María on WhatsApp to book.'],[/no está disponible/,'That service isn’t available right now. Please choose another.'],[/^Falta escoger/,'Choose a service, a day and a time.'],[/teléfono de 10/,'Enter your name and a 10-digit phone number.'],[/^Revisa tu correo/,'Check your email address.'],[/^Acepta la pol/,'Accept the appointment policy to continue.'],[/^No encontramos/,'We couldn’t find that booking.'],[/ya no está activa/,'That appointment is no longer active. Message us on WhatsApp.']];
+const tr=m=>{if(!EN)return m;const p=/^Por tu salud.*?: (.*?)\. Escríbele/.exec(m);if(p)return 'For your health, this service can’t be booked online: '+why(p[1])+'. Message María on WhatsApp and she’ll suggest an alternative.';const x=ERR_EN.find(e=>e[0].test(m));return x?x[1]:'Something went wrong. Try again or message us on WhatsApp.'};
 const CATQ={faciales:'Faciales',masajes:'Masajes',cera:'Wax · Mujeres',hifu:'HIFU'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DOW=['dom','lun','mar','mié','jue','vie','sáb'],MONL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const monKey=m=>m[0]*12+m[1];
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
-const longDate=s=>{const d=pd(s);return ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][d.getDay()]+' '+d.getDate()+' de '+MONL[d.getMonth()]};
+const longDate=s=>{const d=pd(s);if(EN)return d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});return ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][d.getDay()]+' '+d.getDate()+' de '+MONL[d.getMonth()]};
 const h12=hm=>{let[h,m]=hm.split(':').map(Number);return ((h+11)%12+1)+':'+String(m).padStart(2,'0')+(h>=12?' pm':' am')};
 const S={step:1,cat:null,svc:null,date:null,time:null,days:{},slots:[],f:{name:'',phone:'',email:'',note:'',flags:[],agree:false},err:'',busy:false,res:null,dep:null};
 let TICK=null;
@@ -145,8 +157,8 @@ let CAT=null;
 const api=async(u,o)=>{const r=await fetch(u,o);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'No se pudo completar. Intenta de nuevo.');return j};
 
 async function init(){
-  try{CAT=await api('/api/public/catalog')}catch(e){$('#app').innerHTML='<p class="empty">No pudimos cargar los servicios. Escríbenos por <a class="wa" href="https://wa.me/13474795229">WhatsApp</a>.</p>';return}
-  if(CAT.open===false){$('#app').innerHTML='<h1>Volvemos pronto.</h1><p class="lede">Las reservas en línea están en pausa por ahora. Escríbele a María y te agenda.</p><p style="text-align:center"><a class="btn" style="display:inline-block;max-width:320px" href="https://wa.me/13474795229" target="_top">Escribir por WhatsApp</a></p>';return}
+  try{CAT=await api('/api/public/catalog')}catch(e){$('#app').innerHTML='<p class="empty">'+L('No pudimos cargar los servicios. Escríbenos por','We couldn’t load the services. Message us on')+' <a class="wa" href="https://wa.me/13474795229">WhatsApp</a>.</p>';return}
+  if(CAT.open===false){$('#app').innerHTML='<h1>'+L('Volvemos pronto.','Back soon.')+'</h1><p class="lede">'+L('Las reservas en línea están en pausa por ahora. Escríbele a María y te agenda.','Online booking is paused for now. Message María and she’ll book you in.')+'</p><p style="text-align:center"><a class="btn" style="display:inline-block;max-width:320px" href="https://wa.me/13474795229" target="_top">'+L('Escribir por WhatsApp','Message on WhatsApp')+'</a></p>';return}
   S.cat=CAT.cats[0];
   // si se recargó la página con una reserva a medias, se retoma donde iba
   const guard=(()=>{try{return JSON.parse(sessionStorage.getItem('mt-dep')||'null')}catch(e){return null}})();
@@ -163,8 +175,9 @@ async function init(){
   const q=Q.get('servicio');if(q&&CAT.services.find(s=>s.id===q)){S.svc=CAT.services.find(s=>s.id===q);S.cat=S.svc.cat}else if(q&&CATQ[q]&&CAT.cats.includes(CATQ[q])){S.cat=CATQ[q]}
   render();
 }
+const otro=()=>{const u=new URL(location.href);if(EN)u.searchParams.delete('lang');else u.searchParams.set('lang','en');return u.pathname+u.search};
 function bar(html){const b=$('#bar');if(!html){b.hidden=true;return}b.hidden=false;$('#barin').innerHTML=html}
-function steps(){const n=CAT.deposit?['Servicio','Día y hora','Tus datos','Depósito']:['Servicio','Día y hora','Tus datos'];return `<div class="steps">${n.map((x,i)=>`<span ${S.step===i+1?'aria-current="step"':''}>${x}</span>`).join('')}</div>`}
+function steps(){const n=L(['Servicio','Día y hora','Tus datos','Depósito'],['Service','Day and time','Your details','Deposit']).slice(0,CAT.deposit?4:3);return `<div class="steps">${n.map((x,i)=>`<span ${S.step===i+1?'aria-current="step"':''}>${x}</span>`).join('')}</div>`}
 function render(){
   const a=$('#app');
   if(S.step===1){
@@ -180,79 +193,86 @@ function render(){
     const t0=pd(CAT.today);const ds=[];for(let i=0;i<=CAT.policy.daysAhead;i++){const d=new Date(t0);d.setDate(t0.getDate()+i);ds.push(d)}
     const MIN=[t0.getFullYear(),t0.getMonth()],MX=new Date(t0);MX.setDate(t0.getDate()+CAT.policy.daysAhead);const MAX=[MX.getFullYear(),MX.getMonth()];if(!S.mon){const sd=S.date?pd(S.date):(()=>{const k=Object.keys(S.days).sort()[0];return k?pd(k):t0})();S.mon=[sd.getFullYear(),sd.getMonth()]}
     const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-    a.innerHTML=steps()+`${S.notice?`<div class="warn" role="status" style="margin:0 0 18px">${esc(S.notice)}</div>`:''}<div class="sum"><b>${esc(S.svc.name)}</b><p>${S.svc.dur} min · ${S.svc.priceFrom?'desde $'+S.svc.priceFrom:'sin costo'}</p></div>
-    <div class="cal"><div class="cal__h"><b>${MONL[S.mon[1]][0].toUpperCase()+MONL[S.mon[1]].slice(1)} ${S.mon[0]}</b><span><button class="cal__nav" data-mon="-1" aria-label="Mes anterior" ${monKey(S.mon)<=monKey(MIN)?'disabled':''}>‹</button><button class="cal__nav" data-mon="1" aria-label="Mes siguiente" ${monKey(S.mon)>=monKey(MAX)?'disabled':''}>›</button></span></div>
-    <div class="cal__w">${['lu','ma','mi','ju','vi','sá','do'].map(x=>`<span>${x}</span>`).join('')}</div>
-    <div class="cal__g">${(()=>{const f=new Date(S.mon[0],S.mon[1],1),off=(f.getDay()+6)%7,n=new Date(S.mon[0],S.mon[1]+1,0).getDate();let h='';for(let j=0;j<off;j++)h+='<span></span>';for(let d=1;d<=n;d++){const k=ymd(new Date(S.mon[0],S.mon[1],d)),ok=S.days[k];h+=`<button class="cd${k===CAT.today?' cd--today':''}" data-day="${k}" ${ok?'':'disabled'} aria-pressed="${S.date===k}" aria-label="${longDate(k)}${ok?'':', sin horario'}">${d}</button>`}return h})()}</div></div>
-    <span class="lbl">Hora${S.date?' · '+longDate(S.date):''}</span>
-    <div id="times">${!S.date?'<p class="hint">Escoge un día para ver los horarios.</p>':S.slots.length?`<div class="times">${S.slots.map(t=>`<button class="time" data-time="${t}" aria-pressed="${S.time===t}">${h12(t)}</button>`).join('')}</div>`:'<p class="hint">No quedan horarios ese día.</p>'}</div>`;
-    bar(`<button class="btn btn--ghost" id="back">Atrás</button><button class="btn" id="next" ${S.time?'':'disabled'}>Continuar</button>`);
+    a.innerHTML=steps()+`${S.notice?`<div class="warn" role="status" style="margin:0 0 18px">${esc(S.notice)}</div>`:''}<div class="sum"><b>${esc(nm(S.svc))}</b><p>${S.svc.dur} min · ${S.svc.priceFrom?'$'+S.svc.priceFrom:L('sin costo','free')}</p></div>
+    <div class="cal"><div class="cal__h"><b>${EN?new Date(S.mon[0],S.mon[1],1).toLocaleDateString('en-US',{month:'long'}):MONL[S.mon[1]][0].toUpperCase()+MONL[S.mon[1]].slice(1)} ${S.mon[0]}</b><span><button class="cal__nav" data-mon="-1" aria-label="${L('Mes anterior','Previous month')}" ${monKey(S.mon)<=monKey(MIN)?'disabled':''}>‹</button><button class="cal__nav" data-mon="1" aria-label="${L('Mes siguiente','Next month')}" ${monKey(S.mon)>=monKey(MAX)?'disabled':''}>›</button></span></div>
+    <div class="cal__w">${L(['lu','ma','mi','ju','vi','sá','do'],['Mo','Tu','We','Th','Fr','Sa','Su']).map(x=>`<span>${x}</span>`).join('')}</div>
+    <div class="cal__g">${(()=>{const f=new Date(S.mon[0],S.mon[1],1),off=(f.getDay()+6)%7,n=new Date(S.mon[0],S.mon[1]+1,0).getDate();let h='';for(let j=0;j<off;j++)h+='<span></span>';for(let d=1;d<=n;d++){const k=ymd(new Date(S.mon[0],S.mon[1],d)),ok=S.days[k];h+=`<button class="cd${k===CAT.today?' cd--today':''}" data-day="${k}" ${ok?'':'disabled'} aria-pressed="${S.date===k}" aria-label="${longDate(k)}${ok?'':L(', sin horario',', no times')}">${d}</button>`}return h})()}</div></div>
+    <span class="lbl">${L('Hora','Time')}${S.date?' · '+longDate(S.date):''}</span>
+    <div id="times">${!S.date?`<p class="hint">${L('Escoge un día para ver los horarios.','Choose a day to see the times.')}</p>`:S.slots.length?`<div class="times">${S.slots.map(t=>`<button class="time" data-time="${t}" aria-pressed="${S.time===t}">${h12(t)}</button>`).join('')}</div>`:`<p class="hint">${L('No quedan horarios ese día.','No times left that day.')}</p>`}</div>`;
+    bar(`<button class="btn btn--ghost" id="back">${L('Atrás','Back')}</button><button class="btn" id="next" ${S.time?'':'disabled'}>${L('Continuar','Continue')}</button>`);
   }
   if(S.step===3){
     const f=S.f;
-    a.innerHTML=steps()+`<div class="sum"><b>${esc(S.svc.name)}</b><p>${longDate(S.date)} · ${h12(S.time)} · ${S.svc.dur} min</p></div>
+    a.innerHTML=steps()+`<div class="sum"><b>${esc(nm(S.svc))}</b><p>${longDate(S.date)} · ${h12(S.time)} · ${S.svc.dur} min</p></div>
     <form id="form" novalidate autocomplete="on">
-      <label class="lbl" for="f-name">Nombre y apellido</label><input class="inp" id="f-name" name="name" autocomplete="name" value="${esc(f.name)}" required>
-      <div class="row"><div><label class="lbl" for="f-phone">Teléfono</label><input class="inp" id="f-phone" name="tel" type="tel" inputmode="tel" autocomplete="tel" value="${esc(f.phone)}" required></div>
-      <div><label class="lbl" for="f-email">Correo (opcional)</label><input class="inp" id="f-email" name="email" type="email" autocomplete="email" value="${esc(f.email)}"></div></div>
-      <span class="lbl">Tu salud · marca lo que aplique</span>
-      <div class="checks">${CAT.health.map((h,i)=>`<label class="chk"><input type="checkbox" class="fl" value="${esc(h)}" ${f.flags.includes(h)?'checked':''}> ${esc(h)}</label>`).join('')}</div>
-      <p class="hint">Esto nos ayuda a cuidarte. Solo lo ve María Teresa.</p>
-      <label class="lbl" for="f-note">¿Algo que María deba saber? (opcional)</label><textarea class="inp" id="f-note">${esc(f.note)}</textarea>
+      <label class="lbl" for="f-name">${L('Nombre y apellido','First and last name')}</label><input class="inp" id="f-name" name="name" autocomplete="name" value="${esc(f.name)}" required>
+      <div class="row"><div><label class="lbl" for="f-phone">${L('Teléfono','Phone')}</label><input class="inp" id="f-phone" name="tel" type="tel" inputmode="tel" autocomplete="tel" value="${esc(f.phone)}" required></div>
+      <div><label class="lbl" for="f-email">${L('Correo (opcional)','Email (optional)')}</label><input class="inp" id="f-email" name="email" type="email" autocomplete="email" value="${esc(f.email)}"></div></div>
+      <span class="lbl">${L('Tu salud · marca lo que aplique','Your health · check all that apply')}</span>
+      <div class="checks">${CAT.health.map((h,i)=>`<label class="chk"><input type="checkbox" class="fl" value="${esc(h)}" ${f.flags.includes(h)?'checked':''}> ${esc(EN?HEALTH_EN[h]||h:h)}</label>`).join('')}</div>
+      <p class="hint">${L('Esto nos ayuda a cuidarte. Solo lo ve María Teresa.','This helps us take care of you. Only María Teresa sees it.')}</p>
+      <label class="lbl" for="f-note">${L('¿Algo que María deba saber? (opcional)','Anything María should know? (optional)')}</label><textarea class="inp" id="f-note">${esc(f.note)}</textarea>
       <div class="hp" aria-hidden="true"><label>Sitio web <input id="f-web" tabindex="-1" autocomplete="off"></label></div>
-      <span class="lbl">Política de citas</span>
-      ${CAT.deposit?`<div class="pol"><b>Depósito de $${CAT.deposit.amount} por Zelle, no reembolsable</b><ul>
+      <span class="lbl">${L('Política de citas','Appointment policy')}</span>
+      ${!EN?(CAT.deposit?`<div class="pol"><b>Depósito de $${CAT.deposit.amount} por Zelle, no reembolsable</b><ul>
         <li>Aparta tu hora y se descuenta del total de tu servicio el día de tu cita.</li>
         <li>Se manda por Zelle en el siguiente paso. Tu hora queda apartada ${CAT.deposit.minutes} minutos mientras lo haces.</li>
         <li>Si cambias tu cita con más de ${CAT.policy.refundHours} horas de anticipación desde tu app, el depósito pasa a la nueva fecha.</li>
         <li>Si cancelas, cambias con menos de ${CAT.policy.refundHours} horas o no llegas, el depósito no se devuelve.</li>
         <li>Si llegas tarde, tu servicio puede acortarse para no retrasar a la siguiente clienta.</li></ul></div>
       <label class="chk"><input type="checkbox" id="f-agree" ${f.agree?'checked':''}> Leí y acepto la política de citas y depósito.</label>`
-      :`<label class="chk"><input type="checkbox" id="f-agree" ${f.agree?'checked':''}> Entiendo que puedo cambiar o cancelar mi cita hasta ${CAT.policy.refundHours} horas antes desde mi app.</label>`}
+      :`<label class="chk"><input type="checkbox" id="f-agree" ${f.agree?'checked':''}> Entiendo que puedo cambiar o cancelar mi cita hasta ${CAT.policy.refundHours} horas antes desde mi app.</label>`):CAT.deposit?`<div class="pol"><b>$${CAT.deposit.amount} Zelle deposit, non-refundable</b><ul>
+        <li>It holds your time and comes off your service total on the day of your appointment.</li>
+        <li>You send it by Zelle in the next step. Your time is held for ${CAT.deposit.minutes} minutes while you do.</li>
+        <li>If you move your appointment more than ${CAT.policy.refundHours} hours ahead from your app, the deposit moves to the new date.</li>
+        <li>If you cancel, change with less than ${CAT.policy.refundHours} hours’ notice or don’t show up, the deposit is not returned.</li>
+        <li>If you arrive late, your service may be shortened so the next client isn’t delayed.</li></ul></div>
+      <label class="chk"><input type="checkbox" id="f-agree" ${f.agree?'checked':''}> I’ve read and accept the appointment and deposit policy.</label>`
+      :`<label class="chk"><input type="checkbox" id="f-agree" ${f.agree?'checked':''}> I understand I can change or cancel my appointment up to ${CAT.policy.refundHours} hours before, from my app.</label>`}
       ${S.err?`<div class="err" role="alert">${esc(S.err)}</div>`:''}
     </form>`;
-    bar(`<button class="btn btn--ghost" id="back">Atrás</button><button class="btn" id="send" ${S.busy?'disabled':''}>${S.busy?'Apartando tu hora…':(CAT.deposit?'Apartar mi hora':'Reservar')}</button>`);
+    bar(`<button class="btn btn--ghost" id="back">${L('Atrás','Back')}</button><button class="btn" id="send" ${S.busy?'disabled':''}>${S.busy?L('Apartando tu hora…','Holding your time…'):(CAT.deposit?L('Apartar mi hora','Hold my time'):L('Reservar','Book'))}</button>`);
   }
   if(S.step===4){   // depósito por Zelle
     const d=S.dep,z=d.zelle;
-    a.innerHTML=steps()+`<h1>Tu hora está <em>apartada.</em></h1><p class="lede">Manda el depósito y María confirma tu cita.</p>
-    <div class="sum"><b>${esc(S.svc.name)}</b><p>${longDate(S.date)} · ${h12(S.time)} · ${S.svc.dur} min</p></div>
+    a.innerHTML=steps()+`<h1>${L('Tu hora está <em>apartada.</em>','Your time is <em>on hold.</em>')}</h1><p class="lede">${L('Manda el depósito y María confirma tu cita.','Send the deposit and María will confirm your appointment.')}</p>
+    <div class="sum"><b>${esc(nm(S.svc))}</b><p>${longDate(S.date)} · ${h12(S.time)} · ${S.svc.dur} min</p></div>
     <p class="reloj" id="reloj"></p>
     <div class="zl">
       <p class="zl__amt">$${d.amount}</p>
-      <p class="zl__cap">por Zelle a</p>
+      <p class="zl__cap">${L('por Zelle a','by Zelle to')}</p>
       <p class="zl__num">${esc(z.phone)}</p>
       <p class="zl__name">${esc(z.name)}</p>
-      <button class="zl__cp" id="zl-copy" data-num="${esc(z.phone.replace(/\D/g,''))}">Copiar el número</button>
+      <button class="zl__cp" id="zl-copy" data-num="${esc(z.phone.replace(/\D/g,''))}">${L('Copiar el número','Copy the number')}</button>
     </div>
     <ol class="pasos">
-      <li>Abre Zelle desde la app de tu banco.</li>
-      <li>Manda <b>$${d.amount}</b> al número de arriba.</li>
-      <li>En la nota escribe <b>tu nombre</b>, para que María sepa que es tu cita.</li>
-      <li>Vuelve aquí y toca <b>Ya envié el Zelle</b>.</li>
+      <li>${L('Abre Zelle desde la app de tu banco.','Open Zelle in your bank’s app.')}</li>
+      <li>${L('Manda','Send')} <b>$${d.amount}</b> ${L('al número de arriba.','to the number above.')}</li>
+      <li>${L('En la nota escribe <b>tu nombre</b>, para que María sepa que es tu cita.','Write <b>your name</b> in the note, so María knows it’s your appointment.')}</li>
+      <li>${L('Vuelve aquí y toca <b>Ya envié el Zelle</b>.','Come back here and tap <b>I sent the Zelle</b>.')}</li>
     </ol>
     ${S.err?`<div class="err" role="alert">${esc(S.err)}</div>`:''}
-    <button class="soltar" id="soltar">Mejor lo hago después · soltar mi hora</button>
-    <p class="foot">¿Algún problema con el Zelle? Escríbele a María por <a class="wa" href="https://wa.me/13474795229?text=${encodeURIComponent('Hola María Teresa, tengo una duda con el depósito de mi cita.')}">WhatsApp</a>.</p>`;
-    bar(`<button class="btn" id="enviado" ${S.busy?'disabled':''}>${S.busy?'Avisando a María…':'Ya envié el Zelle'}</button>`);
+    <button class="soltar" id="soltar">${L('Mejor lo hago después · soltar mi hora','I’ll do it later · release my time')}</button>
+    <p class="foot">${L('¿Algún problema con el Zelle? Escríbele a María por','Trouble with Zelle? Message María on')} <a class="wa" href="https://wa.me/13474795229?text=${encodeURIComponent(L('Hola María Teresa, tengo una duda con el depósito de mi cita.','Hi María Teresa, I have a question about the deposit for my appointment.'))}">WhatsApp</a>.</p>`;
+    bar(`<button class="btn" id="enviado" ${S.busy?'disabled':''}>${S.busy?L('Avisando a María…','Letting María know…'):L('Ya envié el Zelle','I sent the Zelle')}</button>`);
     if(Q.get('embed')==='1')a.querySelectorAll('a[href^="https://wa.me"]').forEach(x=>x.target='_top');
     reloj();
   }
   if(S.step===5){
     const r=S.res,abs=location.origin+r.portal;
     const dep=S.dep,espera=dep&&dep.status==='enviado';
-    a.innerHTML=`<div class="done"><img src="/pub/silueta-verde.svg" alt=""><h1>${espera?'Tu hora está <em>guardada.</em>':'Tu cita está <em>reservada.</em>'}</h1>
-    ${espera?`<p class="lede">María revisa el depósito en su banco y tu cita queda confirmada. Si hace falta algo, te escribe por WhatsApp.</p>`:''}
-    <div class="sum" style="text-align:left"><b>${esc(S.svc.name)}</b><p>${longDate(S.date)} · ${h12(S.time)} · ${S.svc.dur} min</p>${dep?`<p>${espera?`Depósito de $${dep.amount} por Zelle · por confirmar`:`Depósito de $${dep.amount} recibido · se descuenta de tu servicio`}</p>`:''}</div>
-    ${r.warn&&r.warn.length?`<div class="warn">María lo revisará contigo antes de empezar: ${esc(r.warn[0])}.</div>`:''}
-    <div class="card"><h2>Tu app del parlour</h2><p>Ahí ves tu cita, la cambias si lo necesitas${r.needsConsent?', firmas tu consentimiento antes de llegar':''} y recibes los cuidados para después. Guárdala en tu pantalla de inicio.</p>
-    <div class="stack"><a class="btn" href="${esc(r.portal)}">Abrir mi app</a><button class="btn btn--ghost" id="copy" style="flex:auto">Copiar mi enlace</button></div></div>
-    <div class="stack"><a class="btn btn--ghost" style="flex:auto" href="data:text/calendar;charset=utf-8,${encodeURIComponent(ics())}" download="cita-mt-aesthetics.ics">Agregar a mi calendario</a>
-    <a class="btn btn--ghost" style="flex:auto" href="https://wa.me/13474795229?text=${encodeURIComponent(espera?'Hola María Teresa, acabo de mandar el depósito de $'+dep.amount+' por Zelle para mi '+S.svc.name+' del '+longDate(S.date)+' a las '+h12(S.time)+'. Te mando el comprobante.':'Hola María Teresa, acabo de reservar '+S.svc.name+' para el '+longDate(S.date)+' a las '+h12(S.time)+'.')}">${espera?'Mandar mi comprobante por WhatsApp':'Avisar a María por WhatsApp'}</a></div>
-    <div class="sum" style="text-align:left;margin-top:12px"><b>Dónde</b><p>Phenix Salon Suites · Suite 107<br>171 W 230th St, Bronx, NY 10463</p><p><a href="https://maps.google.com/?q=171+W+230th+St+Suite+107+Bronx+NY+10463" target="_blank" rel="noopener" style="color:inherit">Cómo llegar</a> · tren 1, parada 231 St</p></div></div>`;
+    a.innerHTML=`<div class="done"><img src="/pub/silueta-verde.svg" alt=""><h1>${espera?L('Tu hora está <em>guardada.</em>','Your time is <em>saved.</em>'):L('Tu cita está <em>reservada.</em>','You’re <em>booked.</em>')}</h1>
+    ${espera?`<p class="lede">${L('María revisa el depósito en su banco y tu cita queda confirmada. Si hace falta algo, te escribe por WhatsApp.','María checks the deposit with her bank and your appointment is confirmed. If anything is missing, she’ll message you on WhatsApp.')}</p>`:''}
+    <div class="sum" style="text-align:left"><b>${esc(nm(S.svc))}</b><p>${longDate(S.date)} · ${h12(S.time)} · ${S.svc.dur} min</p>${dep?`<p>${espera?L(`Depósito de $${dep.amount} por Zelle · por confirmar`,`$${dep.amount} Zelle deposit · to be confirmed`):L(`Depósito de $${dep.amount} recibido · se descuenta de tu servicio`,`$${dep.amount} deposit received · comes off your service`)}</p>`:''}</div>
+    ${r.warn&&r.warn.length?`<div class="warn">${L('María lo revisará contigo antes de empezar:','María will go over this with you before starting:')} ${esc(why(r.warn[0]))}.</div>`:''}
+    <div class="card"><h2>${L('Tu app del parlour','Your parlour app')}</h2><p>${EN?`See your appointment, change it if you need to${r.needsConsent?', sign your consent form before you arrive':''} and get your aftercare. The app is in Spanish for now.`:`Ahí ves tu cita, la cambias si lo necesitas${r.needsConsent?', firmas tu consentimiento antes de llegar':''} y recibes los cuidados para después. Guárdala en tu pantalla de inicio.`}</p>
+    <div class="stack"><a class="btn" href="${esc(r.portal)}">${L('Abrir mi app','Open my app')}</a><button class="btn btn--ghost" id="copy" style="flex:auto">${L('Copiar mi enlace','Copy my link')}</button></div></div>
+    <div class="stack"><a class="btn btn--ghost" style="flex:auto" href="data:text/calendar;charset=utf-8,${encodeURIComponent(ics())}" download="cita-mt-aesthetics.ics">${L('Agregar a mi calendario','Add to my calendar')}</a>
+    <a class="btn btn--ghost" style="flex:auto" href="https://wa.me/13474795229?text=${encodeURIComponent(EN?(espera?'Hi María Teresa, I just sent the $'+dep.amount+' Zelle deposit for my '+nm(S.svc)+' on '+longDate(S.date)+' at '+h12(S.time)+'. Here’s the receipt.':'Hi María Teresa, I just booked '+nm(S.svc)+' for '+longDate(S.date)+' at '+h12(S.time)+'.'):(espera?'Hola María Teresa, acabo de mandar el depósito de $'+dep.amount+' por Zelle para mi '+S.svc.name+' del '+longDate(S.date)+' a las '+h12(S.time)+'. Te mando el comprobante.':'Hola María Teresa, acabo de reservar '+S.svc.name+' para el '+longDate(S.date)+' a las '+h12(S.time)+'.'))}">${espera?L('Mandar mi comprobante por WhatsApp','Send my receipt on WhatsApp'):L('Avisar a María por WhatsApp','Let María know on WhatsApp')}</a></div>
+    <div class="sum" style="text-align:left;margin-top:12px"><b>${L('Dónde','Where')}</b><p>Phenix Salon Suites · Suite 107<br>171 W 230th St, Bronx, NY 10463</p><p><a href="https://maps.google.com/?q=171+W+230th+St+Suite+107+Bronx+NY+10463" target="_blank" rel="noopener" style="color:inherit">${L('Cómo llegar','Directions')}</a> · ${L('tren 1, parada 231 St','1 train, 231 St stop')}</p></div></div>`;
     bar('');
     if(Q.get('embed')==='1')a.querySelectorAll('a[href^="/c/"],a[href^="https://wa.me"]').forEach(x=>x.target='_top');
-    $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(abs);$('#copy').textContent='Enlace copiado'}catch{prompt('Copia tu enlace:',abs)}};
+    $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(abs);$('#copy').textContent=L('Enlace copiado','Link copied')}catch{prompt(L('Copia tu enlace:','Copy your link:'),abs)}};
   }
 }
 function reloj(){
@@ -261,15 +281,15 @@ function reloj(){
   const paint=()=>{
     const ms=Date.parse(S.dep.holdUntil)-Date.now();
     if(ms<=0){clearInterval(TICK);el.className='reloj reloj--out';
-      el.innerHTML='<b>Se pasó el tiempo.</b> Si ya mandaste el Zelle, toca el botón igual y lo revisamos.';return}
+      el.innerHTML=L('<b>Se pasó el tiempo.</b> Si ya mandaste el Zelle, toca el botón igual y lo revisamos.','<b>Time ran out.</b> If you already sent the Zelle, tap the button anyway and we’ll check.');return}
     const m=Math.floor(ms/6e4),sg=Math.floor(ms%6e4/1000);
-    el.className='reloj';el.innerHTML='Tu hora queda apartada <b>'+m+':'+String(sg).padStart(2,'0')+'</b>';
+    el.className='reloj';el.innerHTML=L('Tu hora queda apartada','Your time is held for')+' <b>'+m+':'+String(sg).padStart(2,'0')+'</b>';
   };
   paint();TICK=setInterval(paint,1000);
 }
 function ics(){const[y,m,d]=S.date.split('-');const[h,mi]=S.time.split(':');const st=new Date(+y,m-1,+d,+h,+mi),en=new Date(st.getTime()+S.svc.dur*6e4);
   const f=x=>x.getFullYear()+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0')+'T'+String(x.getHours()).padStart(2,'0')+String(x.getMinutes()).padStart(2,'0')+'00';
-  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MT Aesthetics//ES','BEGIN:VEVENT','UID:'+S.res.bookingId+'@mtaesthetics','DTSTART;TZID=America/New_York:'+f(st),'DTEND;TZID=America/New_York:'+f(en),'SUMMARY:'+S.svc.name+' · MT Aesthetics','DESCRIPTION:Tu app: '+location.origin+S.res.portal,'END:VEVENT','END:VCALENDAR'].join('\r\n')}
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MT Aesthetics//ES','BEGIN:VEVENT','UID:'+S.res.bookingId+'@mtaesthetics','DTSTART;TZID=America/New_York:'+f(st),'DTEND;TZID=America/New_York:'+f(en),'SUMMARY:'+nm(S.svc)+' · MT Aesthetics','DESCRIPTION:'+L('Tu app: ','Your app: ')+location.origin+S.res.portal,'END:VEVENT','END:VCALENDAR'].join('\r\n')}
 async function loadDays(){S.days={};try{S.days=(await api('/api/public/days?service='+S.svc.id)).days}catch(e){}}
 async function loadSlots(){S.slots=[];try{S.slots=(await api('/api/public/slots?service='+S.svc.id+'&date='+S.date)).slots}catch(e){}}
 function readForm(){const f=S.f;f.name=$('#f-name').value.trim();f.phone=$('#f-phone').value.trim();f.email=$('#f-email').value.trim();f.note=$('#f-note').value.trim();f.flags=[...document.querySelectorAll('.fl:checked')].map(i=>i.value);f.agree=$('#f-agree').checked}
@@ -283,37 +303,37 @@ document.addEventListener('click',async e=>{
   if(t.id==='back'){if(S.step===3)readForm();S.err='';S.step--;render();scrollTo(0,0);return}
   if(t.id==='next'){if(S.step===1){await loadDays();S.step=2}else if(S.step===2){S.step=3}render();scrollTo(0,0);return}
   if(t.id==='send'){readForm();const f=S.f;S.err='';
-    if(f.name.length<2)S.err='Escribe tu nombre y apellido.';else if(f.phone.replace(/\D/g,'').length<10)S.err='Escribe un teléfono de 10 dígitos.';else if(!f.agree)S.err='Marca la casilla de la política de citas.';
+    if(f.name.length<2)S.err=L('Escribe tu nombre y apellido.','Enter your first and last name.');else if(f.phone.replace(/\D/g,'').length<10)S.err=L('Escribe un teléfono de 10 dígitos.','Enter a 10-digit phone number.');else if(!f.agree)S.err=L('Marca la casilla de la política de citas.','Check the appointment policy box.');
     if(S.err){render();return}
     S.busy=true;render();
-    try{S.res=await api('/api/public/book',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({serviceId:S.svc.id,date:S.date,start:S.time,name:f.name,phone:f.phone,email:f.email,note:f.note,flags:f.flags,agree:f.agree,website:$('#f-web').value})});
+    try{S.res=await api('/api/public/book',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({serviceId:S.svc.id,date:S.date,start:S.time,name:f.name,phone:f.phone,email:f.email,note:f.note,flags:f.flags,agree:f.agree,lang:L('es','en'),website:$('#f-web').value})});
       try{localStorage.setItem('mt-portal',S.res.portal)}catch(e){}
       S.dep=S.res.deposit||null;
       if(S.dep){
         try{sessionStorage.setItem('mt-dep',JSON.stringify({b:S.res.bookingId,k:S.dep.key,svcId:S.svc.id,needsConsent:S.res.needsConsent}))}catch(e){}
         S.step=4;
       }else S.step=5;}
-    catch(err){S.err=err.message;if(/ocupar|libre/.test(err.message)){await loadSlots()}}
+    catch(err){S.err=tr(err.message);if(/ocupar|libre/.test(err.message)){await loadSlots()}}
     S.busy=false;render();scrollTo(0,0);return}
   if(t.id==='zl-copy'){const n=t.dataset.num;
-    try{await navigator.clipboard.writeText(n);t.textContent='Número copiado';setTimeout(()=>{if(t.isConnected)t.textContent='Copiar el número'},2200)}
-    catch(e){prompt('Copia el número de Zelle:',n)}return}
+    try{await navigator.clipboard.writeText(n);t.textContent=L('Número copiado','Number copied');setTimeout(()=>{if(t.isConnected)t.textContent=L('Copiar el número','Copy the number')},2200)}
+    catch(e){prompt(L('Copia el número de Zelle:','Copy the Zelle number:'),n)}return}
   if(t.id==='enviado'){S.err='';S.busy=true;render();
     try{const r=await api('/api/public/zelle',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({b:S.res.bookingId,k:S.dep.key})});
       S.dep={...S.dep,...r.deposit};S.res.portal=r.portal;
       try{localStorage.setItem('mt-portal',r.portal)}catch(e){}
       try{sessionStorage.removeItem('mt-dep')}catch(e){}
       clearInterval(TICK);S.step=5}
-    catch(err){S.err=err.message}
+    catch(err){S.err=tr(err.message)}
     S.busy=false;render();scrollTo(0,0);return}
   if(t.id==='soltar'){
-    if(!confirm('¿Soltamos tu hora? Quedará libre para otra clienta.'))return;
+    if(!confirm(L('¿Soltamos tu hora? Quedará libre para otra clienta.','Release your time? It will open up for another client.')))return;
     S.busy=true;render();
     try{await api('/api/public/liberar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({b:S.res.bookingId,k:S.dep.key})})}catch(e){}
     try{sessionStorage.removeItem('mt-dep')}catch(e){}
     clearInterval(TICK);
     S.busy=false;S.err='';S.res=null;S.dep=null;S.time=null;S.step=2;
-    S.notice='Tu hora quedó libre. Puedes escoger otra cuando quieras.';
+    S.notice=L('Tu hora quedó libre. Puedes escoger otra cuando quieras.','Your time was released. You can choose another whenever you like.');
     await loadDays();await loadSlots();render();scrollTo(0,0);return}
 });
 init();
