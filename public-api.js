@@ -12,7 +12,7 @@ function loadCatalog(appFile) {
   const src = fs.readFileSync(appFile, 'utf8');
   const a = src.indexOf('const OPEN='), b = src.indexOf('/* Ventas */');
   if (a < 0 || b < 0) throw new Error('No se encontró el catálogo en app.html');
-  const code = src.slice(a, b) + '\n;({OPEN,CLOSE,STEP,HOURS,CATS,SERVICES,SVC,HEALTH,CONTRA,CONSENT_SVCS,REBOOK_DAYS,contraFor,needsConsent,consentText,applyCatalog});';
+  const code = src.slice(a, b) + '\n;({OPEN,CLOSE,STEP,HOURS,CATS,SERVICES,SVC,HEALTH,CONTRA,CONSENT_SVCS,REBOOK_DAYS,contraFor,needsConsent,consentText,applyCatalog,applyHours});';
   return vm.runInNewContext(code, {});
 }
 
@@ -177,6 +177,7 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
   // ---- rutas ----
   const handler = async function handle(req, res, url) {
     const p = url.pathname;
+    cat.applyHours(settings().closedDays);
     cat.applyCatalog(settings().services);   // precios y servicios que María cambió en el programa
 
     if (p === '/reservar' || p === '/reservar/') return send(res, 200, fs.readFileSync(path.join(PUB, 'reservar.html')), 'text/html; charset=utf-8');

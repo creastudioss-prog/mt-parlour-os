@@ -1051,6 +1051,11 @@ textarea.ap__msg{display:block;width:100%;border:0;font-family:var(--sans);resiz
 const OPEN=10*60, CLOSE=18*60, STEP=30, HOLD_MIN=45;
 /* Horario por día (0=domingo). Lo usa también el servidor para la reserva pública. */
 const HOURS={0:[10*60,14*60],1:[10*60,18*60],2:[10*60,18*60],3:[10*60,18*60],4:[10*60,18*60],5:[10*60,18*60],6:[10*60,18*60]};
+/* Días cerrados: María los cambia en Ajustes. Mientras no toque nada, miércoles y sábado. */
+const BASE_HOURS={...HOURS},CLOSED=[3,6];
+function applyHours(c){const x=Array.isArray(c)?c:CLOSED;for(const d in BASE_HOURS)HOURS[d]=x.includes(+d)?null:BASE_HOURS[d]}
+applyHours();
+const hoursTxt=()=>{const N=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],h=m=>(m/60%12||12)+(m<720?'am':'pm'),g=[];for(const d of [1,2,3,4,5,6,0]){const H=HOURS[d];if(!H)continue;const k='de '+h(H[0])+' a '+h(H[1]),l=g.find(x=>x[0]===k);l?l[1].push(N[d]):g.push([k,[N[d]]])}return g.map(([k,l])=>l.join(', ').replace(/, ([^,]*)$/,' y $1')+' '+k).join('; ')};
 const CATS=['Faciales','Masajes','Wax · Mujeres','Wax · Hombres','HIFU'];
 const S=(id,cat,name,dur,price)=>({id,cat,name,dur,price});
 const SERVICES=[
@@ -1145,7 +1150,7 @@ const DEFAULT_SETTINGS={reviewUrl:'https://search.google.com/local/writereview?p
   referral:{giver:15,receiver:10},staff:[{id:'mt',name:'María Teresa',commission:0,role:'Dueña'}],
   channels:{email:'simulado',sms:'pendiente A2P',whatsapp:'en espera',pana:'simulado',meta:'simulado',google:'simulado',zelle:'activo',quickbooks:'pendiente'},
   templates:[{t:'Precios',m:'¡Hola! El facial de rostro está en $120. Cada servicio se confirma en tu consulta de piel. Reserva aquí: mtaesthetics.org'},
-    {t:'Horario',m:'Atendemos de lunes a sábado de 10am a 6pm y domingos de 10am a 2pm, solo con cita. Una clienta a la vez. Reserva en mtaesthetics.org'},
+    {t:'Horario',m:'Atendemos '+hoursTxt()+', solo con cita. Una clienta a la vez. Reserva en mtaesthetics.org'},
     {t:'Ubicación',m:'Estamos en New York. Te enviamos la dirección exacta al confirmar tu cita.'},
     {t:'Gracias',m:'¡Gracias por tus palabras! Nos alegra muchísimo. Te esperamos pronto en el parlour 🤍'}],
   autoBrief:false};
@@ -1487,7 +1492,7 @@ function openMore(){const bd=badges();const m=$('more');
   m.hidden=false;m.onclick=e=>{const b=e.target.closest('[data-mod]');if(b){OS.venTab='';go(b.dataset.mod)}else if(e.target===m||e.target.closest('[data-close]'))m.hidden=true}}
 const RENDER={};
 function render(){
-  applyCatalog(byId('settings','main')?.services);PKGS.forEach(p=>{p.base??=p.price;p.price=+SET().pkPrices?.[p.id]||p.base});MEMB.base??=MEMB.price;MEMB.price=+SET().pkPrices?.memb||MEMB.base;
+  applyHours(byId('settings','main')?.closedDays);applyCatalog(byId('settings','main')?.services);PKGS.forEach(p=>{p.base??=p.price;p.price=+SET().pkPrices?.[p.id]||p.base});MEMB.base??=MEMB.price;MEMB.price=+SET().pkPrices?.memb||MEMB.base;
   if(MODE==='web'){ if(C.step!==3&&!C.wl) renderWeb(); return }
   renderNav();
   const ae=document.activeElement; if(ae&&$('main').contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)){ OS._dirty=true; return }
@@ -1847,11 +1852,11 @@ function agMonth(){const [yy,mm]=OS.day.slice(0,7).split('-').map(Number),lead=(
   let h='';for(let i=0;i<lead;i++)h+='<span></span>';
   for(let d=1;d<=nd;d++){const k=`${yy}-${pad(mm)}-${pad(d)}`;h+=`<button class="mcal__d ${dayAppts(k).length?'has':''} ${k===today()?'today':''}" data-agday="${k}" aria-pressed="${k===OS.day}" aria-label="${esc(longDate(k))}">${d}</button>`}
   return `<div class="g__cal"><div class="g__bar"><button class="g__b" data-agmonth="-1" aria-label="Mes anterior">${gI.l}</button><b style="font-weight:500">${MONL[mm-1][0].toUpperCase()+MONL[mm-1].slice(1)} ${yy}</b><button class="g__b" data-agmonth="1" aria-label="Mes siguiente">${gI.r}</button></div><div class="mcal">${['l','m','m','j','v','s','d'].map(d=>`<span class="mcal__dw">${d}</span>`).join('')}${h}</div></div>`}
-function agDay(k){const t=today(),nowM=new Date().getHours()*60+new Date().getMinutes(),H=HOURS[parseYmd(k).getDay()];
-  if(!H)return '<p class="g__end">Este día está cerrado.</p>';
+function agDay(k){const t=today(),nowM=new Date().getHours()*60+new Date().getMinutes(),H=HOURS[parseYmd(k).getDay()],shut=H?'':'<p class="g__end">Este día está cerrado.</p>';
+  if(!H&&!dayAppts(k).length)return shut;
   const rows=[...dayAppts(k).map(b=>[toMin(b.start),'a',b]),...D.blocks.filter(x=>x.date===k).map(x=>[toMin(x.start),'b',x]),...freeGaps(k).map(g=>[g[0],'f',g])].sort((a,b)=>a[0]-b[0]);
   if(!rows.length)return `<p class="g__end">${k<t?'No hubo citas este día.':'Ya no quedan horas libres hoy.'}</p>`;
-  return `<div class="g__day">${rows.map(([m,x,o])=>{
+  return `${shut?'<p class="g__sub" style="margin-bottom:14px">Este día está cerrado, pero ya tenías esto agendado.</p>':''}<div class="g__day">${rows.map(([m,x,o])=>{
     if(x==='a'){const n=apptNeed(o),paid=effStatus(o)==='paid',old=k<t||(k===t&&m+o.dur<nowM&&!n);
       return `<div class="g__r"><span>${hm12(m)}</span><button class="g__ap${old?' old':''}" data-c="${catC(o)}" data-appt="${o.id}"><b>${esc(o.client?.name)}</b><small>${esc(o.serviceName)}${/min/.test(o.serviceName)?'':' · '+durTxt(o.dur)}</small>${n?`<em>${n}</em>`:paid?'<small>Pagada</small>':''}</button></div>`}
     if(x==='b')return `<div class="g__r g__r--f"><span>${hm12(m)}</span><div class="g__bl"><span>${esc(o.reason||'Bloqueado')} · hasta ${hm12(toMin(o.end))}</span><button class="ap__k" style="margin:0" data-unblock="${o.id}">Quitar</button></div></div>`;
@@ -1877,8 +1882,8 @@ RENDER.agenda=()=>{
   const rows=`<div class="g__ws g__narrow">${days.map(k=>{const d=parseYmd(k),A=dayAppts(k);return `<button class="${A.length?'':'no'}" data-dayview="${k}"><span>${DOW[d.getDay()]}<b>${d.getDate()}</b></span><div>${A.length?A.map(b=>`<p><span>${hm12(toMin(b.start))}</span>${esc(b.client?.name)}</p>`).join(''):k<t?'Sin citas':'Libre'}</div></button>`}).join('')}</div>`;
   const hrs=[];for(let h=O;h<=E;h+=120)hrs.push(`<span style="top:${y(h)}px">${h/60>12?h/60-12+' pm':h===720?'12 pm':h/60+' am'}</span>`);
   const grid=`<div class="g__gr g__wide"><div></div>${days.map(k=>{const d=parseYmd(k);return `<button class="g__gd ${k===t?'t':''}" data-dayview="${k}">${DAYN[d.getDay()]}<b>${d.getDate()}</b></button>`}).join('')}
-    <div class="g__gh" style="height:${y(E)}px">${hrs.join('')}</div>${days.map(k=>{const H=HOURS[parseYmd(k).getDay()];if(!H)return '<div></div>';
-      return `<div class="g__gc" data-slotday="${k}" data-from="${H[0]}" data-to="${H[1]}" style="height:${y(H[1])-y(H[0])}px;margin-top:${y(H[0])}px">${dayAppts(k).map(b=>{const n=apptNeed(b),h=b.dur/60*HP-4;return `<button class="g__ap ${b.dur<60?'s':''} ${k<t&&!n?'old':''}" data-c="${catC(b)}" data-appt="${b.id}" style="top:${y(toMin(b.start))-y(H[0])+2}px;height:${Math.max(h,24)}px" title="${esc(hm12(toMin(b.start))+' · '+b.client?.name+' · '+b.serviceName+(n?' · '+n:''))}">${n?'<u></u>':''}<b>${esc(b.client?.name)}</b>${b.dur>=60?`<small>${esc(b.serviceName)}</small>`:''}</button>`}).join('')}${D.blocks.filter(x=>x.date===k).map(x=>`<div class="g__no" style="top:${y(toMin(x.start))-y(H[0])+2}px;height:${(toMin(x.end)-toMin(x.start))/60*HP-4}px">${esc(x.reason||'Bloqueado')}</div>`).join('')}</div>`}).join('')}</div>`;
+    <div class="g__gh" style="height:${y(E)}px">${hrs.join('')}</div>${days.map(k=>{const H0=HOURS[parseYmd(k).getDay()],H=H0||[O,E];if(!H0&&!dayAppts(k).length)return '<div></div>';
+      return `<div class="g__gc" ${H0?`data-slotday="${k}"`:'style="opacity:.8" '} data-from="${H[0]}" data-to="${H[1]}" style="height:${y(H[1])-y(H[0])}px;margin-top:${y(H[0])}px">${dayAppts(k).map(b=>{const n=apptNeed(b),h=b.dur/60*HP-4;return `<button class="g__ap ${b.dur<60?'s':''} ${k<t&&!n?'old':''}" data-c="${catC(b)}" data-appt="${b.id}" style="top:${y(toMin(b.start))-y(H[0])+2}px;height:${Math.max(h,24)}px" title="${esc(hm12(toMin(b.start))+' · '+b.client?.name+' · '+b.serviceName+(n?' · '+n:''))}">${n?'<u></u>':''}<b>${esc(b.client?.name)}</b>${b.dur>=60?`<small>${esc(b.serviceName)}</small>`:''}</button>`}).join('')}${D.blocks.filter(x=>x.date===k).map(x=>`<div class="g__no" style="top:${y(toMin(x.start))-y(H[0])+2}px;height:${(toMin(x.end)-toMin(x.start))/60*HP-4}px">${esc(x.reason||'Bloqueado')}</div>`).join('')}</div>`}).join('')}</div>`;
   return `<section class="g">${head}${OS.agCal?`<div style="max-width:380px">${agMonth()}</div>`:''}${rows}${grid}${wait}</section>`;
 };
 function openAppt(id){const b=byId('bookings',id);if(!b)return;
@@ -2487,7 +2492,7 @@ const MIC='<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a
 function snapshot(){
   const t=today(),pay=payments(),[w0,w1]=weekRange(),m=t.slice(0,7),own=isOwnerView(),n=new Date();
   return {ahora:`${longDate(t)} (${t}), ${hm12(n.getHours()*60+n.getMinutes())}`,
-    horario:'lunes a sábado 10:00 a 18:00, domingo 10:00 a 14:00, una clienta a la vez',
+    horario:hoursTxt()+', una clienta a la vez',
     citas:D.bookings.filter(b=>b.date>=addDays(t,-21)&&b.date<=addDays(t,60)).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)).map(b=>({id:b.id,dia:`${DOW[parseYmd(b.date).getDay()]} ${b.date}`,hora:b.start,clienta:b.client?.name,cid:b.clientId,servicio:b.serviceName,estado:(STATUS[effStatus(b)]||[effStatus(b)])[0],falta:apptNeed(b)||undefined,deposito:b.depositPaid?'recibido':'no',debe:b.finalAmount&&b.status==='done'&&own?b.finalAmount:undefined,nota:b.note||undefined})),
     horas_libres:upcomingDays(14).map(ymd).map(k=>`${DOW[parseYmd(k).getDay()]} ${k}: ${freeGaps(k).map(([a,z])=>toHM(a)+' a '+toHM(z)).join(', ')||'lleno'}`),
     bloqueos:D.blocks.filter(x=>x.date>=t).map(x=>({id:x.id,fecha:x.date,desde:x.start,hasta:x.end,motivo:x.reason})),
@@ -2677,6 +2682,7 @@ RENDER.ajustes=()=>{const st=SET();const own=isOwnerView();const pinOn=!!lsGet('
   </div><div class="stack">
     <div class="panel"><div class="panel__h"><h3>Conexiones</h3></div>${chan.map(([k,l])=>`<div class="chanrow"><span>${l}</span><span class="chip ${cls(st.channels[k])}">${esc(st.channels[k])}</span></div>`).join('')}
       <div class="panel__b"><p class="mini">“Simulado” funciona dentro del programa con datos de ejemplo. Para conectarlas de verdad hace falta la versión con servidor propio (cuentas de Meta, Google y Twilio a nombre de MT). Zelle y las reservas en línea ya están funcionando de verdad.</p></div></div>
+    <div class="panel"><div class="panel__h"><h3>Días que abres</h3></div><div class="panel__b"><p class="mini" style="margin-bottom:12px">Toca un día para abrirlo o cerrarlo. La página de reservas cambia al momento.</p><div class="c__p" style="grid-template-columns:repeat(auto-fit,minmax(74px,1fr))">${[1,2,3,4,5,6,0].map(d=>`<button type="button" data-openday="${d}" aria-pressed="${!!HOURS[d]}">${DOW[d]}</button>`).join('')}</div></div></div>
     <div class="panel"><div class="panel__h"><h3>Mensaje de confirmación</h3></div><div class="panel__b"><form id="msgform" class="form">
       <div class="field"><label for="st-adr">Dirección</label><input class="inp" id="st-adr" value="${esc(st.address)}"></div>
       <div class="field"><label for="st-ces">En español</label><textarea class="inp" id="st-ces" rows="9">${esc(st.confirmEs)}</textarea></div>
@@ -2697,6 +2703,7 @@ RENDER.ajustes=()=>{const st=SET();const own=isOwnerView();const pinOn=!!lsGet('
 $('main').addEventListener('click',async e=>{
   const t=e.target.closest('button,tr[data-client]');if(!t)return;
   if(t.dataset.ventab!==undefined&&!t.dataset.goto){OS.venTab=t.dataset.ventab;render();scrollTo({top:0});return}
+  if(t.dataset.openday){const d=+t.dataset.openday,c=[0,1,2,3,4,5,6].filter(x=>!HOURS[x]),n=c.includes(d)?c.filter(x=>x!==d):[...c,d];if(n.length===7){toast('Deja al menos un día abierto.');return}await saveSettings({closedDays:n});const has=D.bookings.filter(b=>b.date>=today()&&parseYmd(b.date).getDay()===d&&effStatus(b)==='confirmed').length;toast(n.includes(d)?(has?`Cerrado. Ojo: ya tienes ${has} cita${has>1?'s':''} ese día`:'Cerrado. Ya no se puede reservar ese día'):'Abierto. Ya se puede reservar ese día');render();return}
   if(t.dataset.memb){openMemb(t.dataset.memb);return}
   if(t.dataset.wlopen){openWait(t.dataset.wlopen);return}
   if(t.dataset.pkprice){openPkPrice(t.dataset.pkprice);return}
