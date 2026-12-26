@@ -1330,7 +1330,7 @@ function renderWeb(){
     h=`<p class="simbar"><i>Simulación</i> Precios, duraciones y pagos de ejemplo.</p>${steps(1)}<div class="stephead"><span class="eyebrow">Paso 1 · Servicio</span><h1>¿Qué te hacemos hoy?</h1><p class="muted">Una clienta a la vez. Toda visita empieza con una lectura de piel.</p></div>
     <button class="svc svc--consult" data-svc="consulta"><span class="svc__n">${con.name}</span><span class="svc__p">Sin costo<small>se aplica el depósito</small></span><span class="svc__m">¿No sabes qué necesitas? Empieza aquí · ${con.dur} min</span></button>
     <div class="cats" role="group" aria-label="Categorías">${CATS.map(c=>`<button data-cat="${esc(c)}" aria-pressed="${c===C.cat}">${esc(c)}</button>`).join('')}</div>
-    <div class="svc-list">${list.map(s=>`<button class="svc" data-svc="${s.id}"><span class="svc__n">${esc(s.name)}</span><span class="svc__p num">desde ${money(s.price)}<small>${s.dur} min</small></span>${needsConsent(s.id)?'<span class="svc__m">Requiere consentimiento firmado</span>':''}</button>`).join('')}</div>`}
+    <div class="svc-list">${list.map(s=>`<button class="svc" data-svc="${s.id}"><span class="svc__n">${esc(s.name)}</span><span class="svc__p num">${money(s.price)}<small>${s.dur} min</small></span>${needsConsent(s.id)?'<span class="svc__m">Requiere consentimiento firmado</span>':''}</button>`).join('')}</div>`}
   else if(C.step===2){const s=SVC[C.svc],last=addDays(today(),60);
     const avail=k=>k>=today()&&k<=last&&slotsFor(k,s.dur).length>0;
     if(!C.date){let k=today();while(k<=last&&!avail(k))k=addDays(k,1);C.date=k<=last?k:today()}
@@ -1345,7 +1345,7 @@ function renderWeb(){
     h=`${steps(2)}<button class="back" data-go="1">← Cambiar servicio</button>
     <div class="bk">
       <div class="bk__info"><span class="eyebrow">mt aesthetics</span><h2>${esc(s.name)}</h2>
-        <div class="bk__meta"><span>${ic('clock')}${s.dur} min</span>${s.price?`<span>${ic('tag')}desde ${money(s.price)}</span>`:''}<span>${ic('card')}Depósito ${money(SET().deposit)} para apartar</span><span>${ic('pin')}New York · una clienta a la vez</span></div>
+        <div class="bk__meta"><span>${ic('clock')}${s.dur} min</span>${s.price?`<span>${ic('tag')}${money(s.price)}</span>`:''}<span>${ic('card')}Depósito ${money(SET().deposit)} para apartar</span><span>${ic('pin')}New York · una clienta a la vez</span></div>
         <p class="small muted">Toda visita empieza con una lectura de piel y termina con un té.</p>
         ${needsConsent(s.id)?'<p class="small muted">Este servicio requiere firmar un consentimiento al reservar.</p>':''}
         <button class="back" data-wl="1">¿No ves un horario que te sirva? Lista de espera →</button></div>
