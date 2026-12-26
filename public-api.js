@@ -136,7 +136,6 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
     const first = (b.client.name || '').split(' ')[0];
     const fu = col('followups'), t = toMin(b.start), h12 = `${(Math.floor(t / 60) + 11) % 12 + 1}:${pad(t % 60)} ${t >= 720 ? 'pm' : 'am'}`;
     if (b.date > ymdNY()) fu['f-' + uid()] = { type: 'reminder24', due: addDays(b.date, -1), clientId: b.clientId, clientName: b.client.name, bookingId: bid, status: 'pending', channel: 'email', createdAt: new Date().toISOString(), message: `Hola ${first}, te esperamos mañana a las ${h12} para tu ${b.serviceName}. Si te surge algo, escríbenos cuanto antes. MT Aesthetics` };
-    fu['f-' + uid()] = { type: 'reminder2', due: b.date, clientId: b.clientId, clientName: b.client.name, bookingId: bid, status: 'pending', channel: 'email', createdAt: new Date().toISOString(), message: `${first}, en 2 horas es tu ${b.serviceName}. Ven con la piel limpia, sin maquillaje en la zona. ¡Nos vemos!` };
   }
   function skipReminders(bid) { for (const f of Object.values(col('followups'))) if (f.bookingId === bid && f.status === 'pending') f.status = 'skipped'; }
   const hoursUntil = b => { const [y, m, d] = b.date.split('-').map(Number); const startNY = Date.UTC(y, m - 1, d) / 6e4 + toMin(b.start); const nowNY = Date.UTC(...ymdNY().split('-').map((v, i) => i === 1 ? v - 1 : +v)) / 6e4 + minNY(); return (startNY - nowNY) / 60; };
