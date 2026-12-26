@@ -725,6 +725,54 @@ textarea.ap__msg{display:block;width:100%;border:0;font-family:var(--sans);resiz
 .dlg__p--s .inp:focus{border-color:var(--ink);outline:none}
 .dlg__p--s .chk{border:0!important;background:transparent!important;padding:6px 0;font-size:16px;min-height:44px;display:flex;align-items:center;gap:12px;box-shadow:none!important}
 .dlg__p--s .chk input{width:22px;height:22px;flex:none}
+/* hoy: primero lo que toca ahora, después lo demás */
+.t__h{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+.t__h h1{font-family:var(--display);font-weight:300;font-variation-settings:"SOFT" 100;font-size:clamp(34px,3.4vw,44px);line-height:1.06;letter-spacing:-.01em;margin:0}
+.t__h h1 em{font-style:italic}
+.t__2{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(32px,4vw,64px);margin-top:34px;align-items:start}
+.t__c{display:grid;gap:40px;min-width:0}
+.t__l{font-family:var(--display);font-weight:400;font-size:21px;line-height:1.2;margin:0 0 14px;color:var(--ink)}
+.t__n{display:block;width:100%;background:#1F2D24;color:#F4EFE6;border-radius:8px;padding:28px 28px 26px;position:relative}
+.t__n>p{margin:0;font-size:15.5px;opacity:.78}
+.t__n h2{font-family:var(--display);font-weight:300;font-variation-settings:"SOFT" 100;font-size:38px;line-height:1.08;margin:10px 0 8px;letter-spacing:-.01em}
+.t__n .t__w{opacity:1;margin-top:16px;color:#E9C1BB;font-weight:500}
+.t__n .btn{margin-top:24px;min-height:52px;width:100%;background:#F4EFE6!important;color:#1F2D24!important;border:0;font-size:16px}
+.t__d{background:#D4A5A0;color:#1A1A1A;border-radius:8px;padding:26px 28px 24px}
+.t__d>div+div{margin-top:28px}
+.t__d h2{font-family:var(--display);font-weight:300;font-variation-settings:"SOFT" 100;font-size:27px;line-height:1.14;margin:0 0 8px;text-wrap:balance}
+.t__d p{margin:0;font-size:15.5px;line-height:1.45}
+.t__d .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.t__d .btn{min-height:50px;font-size:16px;border:0;background:rgba(26,26,26,.1)!important;color:#1A1A1A!important}
+.t__d .btn.y{background:#1A1A1A!important;color:#F4EFE6!important}
+.t__t{display:grid;gap:8px}
+.t__t button{display:grid;grid-template-columns:minmax(0,1fr) 16px;align-items:center;gap:14px;width:100%;border:0;background:var(--oat);border-radius:6px;padding:16px 18px;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.t__t b{display:block;font-weight:500;font-size:16.5px;line-height:1.3}
+.t__t span span{display:block;font-size:15px;color:var(--muted);margin-top:3px;line-height:1.4}
+.t__t svg,.t__r svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
+.t__r summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;color:var(--ink)}
+.t__r summary::-webkit-details-marker{display:none}
+.t__r summary svg{width:12px;transition:transform .2s}.t__r[open] summary svg{transform:rotate(180deg)}
+.t__r button{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;min-height:46px;border:0;background:transparent;padding:0;font:inherit;font-size:16px;text-align:left;color:var(--muted);cursor:pointer}
+.t__r button:hover{color:var(--ink)}
+.t__r button b{font-weight:500;color:var(--ink)}
+.t__s{border:0;background:transparent;padding:0;font:inherit;text-align:left;color:var(--ink);display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:12px;width:100%;cursor:pointer}
+.more__p .ap__x{border:0!important;padding:0!important;min-height:44px!important}
+.t__s b{color:var(--ink);display:block;font-family:var(--display);font-weight:300;font-variation-settings:"SOFT" 100;font-size:32px;line-height:1.1}
+.t__s span{font-size:14.5px;color:var(--muted)}
+.t__e{margin:0;color:var(--muted);font-size:16px;line-height:1.5}
+@media (max-width:859px){.t__2{display:flex;flex-direction:column;gap:34px;align-items:stretch;margin-top:28px}.t__c{display:contents}
+  .t__d{order:1}.t__n{order:2}.t__do{order:3}.t__day{order:4}.t__r{order:5}.t__wk{order:6}.t__d,.t__n{padding:24px 22px 22px}}
+/* menús de abajo */
+.more__p{background:var(--cream)!important;border-radius:16px 16px 0 0!important;padding:28px 24px calc(20px + env(safe-area-inset-bottom,0px))!important;gap:2px!important;position:relative}
+.more__p h2{font-family:var(--display);font-weight:300;font-variation-settings:"SOFT" 100;font-size:29px;line-height:1.1;margin:0 48px 14px 0}
+.more__p>button:not(.ap__x){min-height:54px;padding:8px 0;font-size:17px;border:0!important;border-radius:0;align-items:center;color:var(--ink);background:transparent!important;font-weight:400}
+.more__p>button small{color:var(--muted);font-size:14.5px}
+.more__p>button em{font-style:normal;color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums}
+.plus__p>button:not(.ap__x){min-height:66px}
+.plus__p>button b{font-family:var(--sans)!important;font-weight:500!important;font-size:17px!important;display:block;margin-bottom:2px}
+.plus__p>button br{display:none}
+@media (min-width:860px){.more{place-items:center}.more__p{width:440px;border-radius:10px!important}}
+
 /* agenda: el día es el título, un solo nivel de controles */
 .g{display:grid;gap:0}
 .g__bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
@@ -1281,8 +1329,7 @@ function renderNav(){const bd=badges();
     `<div class="nav__foot">${OS.offline?'Modo local: los cambios no se guardan.':'Sincronizado en vivo'} · <b>${esc(OS.role)}</b></div>`;
   const tb=[['inicio','Hoy'],['agenda','Agenda'],['plus','Nuevo'],['reservas','Reservas'],['mas','Más']];
   const moreKeys=['clientas','seguimiento','ventas','redes','contenido','inventario','finanzas','asistente','ajustes'];
-  const moreBadge=moreKeys.reduce((a,k)=>a+(bd[k]||0),0);
-  $('tabbar').innerHTML=tb.map(([k,l])=>{const cur=k==='mas'?moreKeys.includes(OS.mod):OS.mod===k;const dot=(k==='mas'&&moreBadge)||(k==='agenda'&&bd.agenda);
+  $('tabbar').innerHTML=tb.map(([k,l])=>{const cur=k==='mas'?moreKeys.includes(OS.mod):OS.mod===k;const dot=k==='inicio'&&!cur&&(toVerify().length||homeTodo().now.length);
     if(k==='plus')return `<button class="plus" data-mod="plus" aria-label="Nueva acción"><span class="plus__c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>${l}</button>`;
     return `<button data-mod="${k}" ${cur?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICON[k]}</svg>${l}${dot?'<span class="dot"></span>':''}</button>`}).join('');
 }
@@ -1290,14 +1337,14 @@ function go(mod){if(mod==='mas'){openMore();return}if(mod==='plus'){openPlus();r
 $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-mod]');if(b)go(b.dataset.mod)});
 $('tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-mod]');if(b)go(b.dataset.mod)});
 function openPlus(){const m=$('more');const A=[['manual','Nueva cita','Agendar a una clienta'],['cobrar','Cobrar','Terminar una cita de hoy'],['sell','Vender','Productos, paquetes o tarjetas'],['block','Bloquear hora','Almuerzo, diligencia, día libre']];
-  m.innerHTML=`<div class="more__p plus__p"><span class="eyebrow" style="padding:4px 10px 8px">¿Qué quieres hacer?</span>${A.map(([x,l,d])=>`<button data-px="${x}"><span><b>${l}</b><br><small class="muted">${d}</small></span><span style="color:var(--cta)">→</span></button>`).join('')}</div>`;
-  m.hidden=false;m.onclick=e=>{const b=e.target.closest('[data-px]');if(!b){if(e.target===m)m.hidden=true;return}m.hidden=true;const x=b.dataset.px;
+  m.innerHTML=`<div class="more__p plus__p">${AP_X}<h2>¿Qué quieres hacer?</h2>${A.map(([x,l,d])=>`<button data-px="${x}"><span><b>${l}</b><small>${d}</small></span></button>`).join('')}</div>`;
+  m.hidden=false;m.onclick=e=>{const b=e.target.closest('[data-px]');if(!b){if(e.target===m||e.target.closest('[data-close]'))m.hidden=true;return}m.hidden=true;const x=b.dataset.px;
     if(x==='manual')openManual();if(x==='block')openBlock();if(x==='sell')openSell();
     if(x==='cobrar'){const t=today();const L=D.bookings.filter(b=>b.date===t&&['confirmed','done'].includes(b.status));if(!L.length){toast('No hay citas por cobrar hoy.');return}if(L.length===1){L[0].status==='done'?doAct('clientpays',L[0].id):doAct('finish',L[0].id);return}
       dialog(`<div class="dlg__h"><h2>¿A quién cobras?</h2><button type="button" data-close aria-label="Cerrar">×</button></div><div class="rows">${L.map(b=>`<button type="button" class="rowbtn" data-act="${b.status==='done'?'clientpays':'finish'}" data-id="${b.id}"><b>${hm12(toMin(b.start))} · ${esc(b.client?.name)}</b><span class="muted small">${esc(b.serviceName)}${b.status==='done'?' · debe '+money(b.finalAmount):''}</span></button>`).join('')}</div>`,async()=>{})}}}
 function openMore(){const bd=badges();const m=$('more');
-  m.innerHTML=`<div class="more__p">${visibleMods().filter(([k])=>!['inicio','agenda','reservas'].includes(k)).map(([k,l])=>`<button data-mod="${k}"><span>${l}</span>${bd[k]?`<span class="chip c-info">${bd[k]}</span>`:''}</button>`).join('')}</div>`;
-  m.hidden=false;m.onclick=e=>{const b=e.target.closest('[data-mod]');if(b)go(b.dataset.mod);else if(e.target===m)m.hidden=true}}
+  m.innerHTML=`<div class="more__p">${AP_X}<h2>Más</h2>${visibleMods().filter(([k])=>!['inicio','agenda','reservas'].includes(k)).map(([k,l])=>`<button data-mod="${k}"><span>${l}</span>${bd[k]?`<em>${bd[k]} por ver</em>`:''}</button>`).join('')}</div>`;
+  m.hidden=false;m.onclick=e=>{const b=e.target.closest('[data-mod]');if(b)go(b.dataset.mod);else if(e.target===m||e.target.closest('[data-close]'))m.hidden=true}}
 const RENDER={};
 function render(){
   if(MODE==='web'){ if(C.step!==3&&!C.wl) renderWeb(); return }
@@ -1317,14 +1364,8 @@ const kpi=(label,val,sub,go,cls)=>`<${go?`button class="kpi" data-goto="${go}"`:
 /* Depósitos por Zelle que esperan que María los verifique */
 function depBox(){
   const L=toVerify();if(!L.length)return '';
-  const z=SET().zellePhone||'(347) 479-5229';
-  return `<div class="h-dep">
-    <p class="h-lbl">${L.length===1?'Un depósito por verificar':L.length+' depósitos por verificar'}</p>
-    <h2>Busca ${L.length===1?'este Zelle':'estos Zelle'} en tu banco</h2>
-    <p class="h-dep__z">Entran al ${esc(z)}</p>
-    <div class="h-dep__l">${L.map(b=>`<div class="h-dep__r">
-      <span><b>${esc(b.client?.name)}</b><small>${money(b.deposit)} · ${esc(b.serviceName)} · ${shortD(b.date)} ${hm12(toMin(b.start))} · avisó ${esc(sinceTxt(b.depositSentAt))}</small></span>
-      <span class="h-dep__b"><button class="btn btn--light btn--sm" data-act="depok" data-id="${b.id}">Recibido</button><button class="btn btn--line btn--sm" data-act="depno" data-id="${b.id}">No llegó</button></span></div>`).join('')}</div></div>`;
+  return `<div class="t__d">${L.map(b=>`<div><h2>${esc(first(b.client?.name))} dice que te mandó ${money(b.deposit)}</h2><p>Avisó ${esc(sinceTxt(b.depositSentAt))}. Búscalo en tu Zelle a nombre de <b style="font-weight:500">${esc(b.client?.name)}</b></p>
+    <div class="btns"><button class="btn y" data-act="depok" data-id="${b.id}">Sí llegó</button><button class="btn" data-act="depno" data-id="${b.id}">No llegó</button></div></div>`).join('')}</div>`;
 }
 RENDER.inicio=()=>{
   const t=today(),[w0,w1]=weekRange(),[p0,p1]=weekRange(-1),pay=payments(),st=SET();
@@ -1410,11 +1451,12 @@ function apptView(b){
   let dot='',line=(STATUS[st]||[st])[0],sub='',main='',sec='';const op=[];
   const o=(a,txt)=>op.push(`<button type="button" data-act="${a}" data-id="${b.id}">${txt}</button>`);
   if(st==='confirmed'){
-    const unsent=!b.confirmSentAt&&b.date>=t;
+    const unsent=!b.confirmSentAt&&b.date>=t&&!isOver(b);
     dot='ok';line=`Confirmada · ${b.fullPrepaid&&dep?'pagada completa':dep?'depósito recibido':b.depositRefunded?'depósito devuelto':amt?'sin depósito':'sin depósito pedido'}`;
     if(depSent(b)){dot='wait';line='Confirmada · Zelle por verificar'}
     sub=b.confirmSentAt?`Mensaje de confirmación abierto ${esc(sinceTxt(b.confirmSentAt))}`:unsent?'Falta avisarle a la clienta':'';
     if(!dep&&!b.depositRefunded&&amt)sub+=`${sub?'<br>':''}<button class="ap__k" type="button" data-act="depok" data-id="${b.id}" style="margin-top:0">El depósito sí llegó</button>`;
+    if(isOver(b)){dot='wait';line='Ya terminó, falta cobrarla'}
     if(fut&&unsent)main=apBtn('msg',b,'Enviar confirmación','btn--pri');
     else if(!fut){main=apBtn('finish',b,'Terminar y cobrar','btn--pri');if(unsent)sec=apBtn('msg',b,'Enviar confirmación','btn--soft')}
     o('move','Mover la cita');
@@ -1557,54 +1599,56 @@ function attentionList(){
   if(isOwnerView()&&!D.closes.some(c=>c.date===addDays(t,-1))&&payments().some(p=>p.date===addDays(t,-1)))add('','Falta el cierre de caja de ayer','finanzas','Cerrar');
   return A.sort((a,b)=>(b.sev==='bad')-(a.sev==='bad'));
 }
+const relDay=k=>k===today()?'hoy':k===addDays(today(),1)?'mañana':`el ${DAYN[parseYmd(k).getDay()].toLowerCase()} ${parseYmd(k).getDate()}`;
+/* Lo que María tiene que hacer con una clienta (urge) y lo que puede esperar */
+function homeTodo(){
+  const t=today(),now=[],later=[],up=D.bookings.filter(b=>b.date>=t&&['hold','confirmed'].includes(effStatus(b))&&!isOver(b)).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+  const add=(ttl,sub,at)=>now.push({ttl,sub,at}),lt=(n,one,many,at)=>{if(n)later.push({n,txt:n===1?one:many,at})};
+  const nm=b=>esc(first(b.client?.name)),ap=b=>`data-appt="${b.id}"`;
+  D.followups.filter(f=>f.type==='recovery'&&f.status==='pending').forEach(f=>add(`Llama a ${esc(f.clientName)}`,`Calificó su visita con ${f.rating} de 5`,'data-goto="seguimiento"'));
+  up.forEach(b=>{const c=byId('clients',b.clientId);
+    if(contraFor(b.serviceId,c?.flags||b.flags).block.length)add(`Revisa la salud de ${nm(b)}`,`Antes de su ${esc(b.serviceName)}, ${relDay(b.date)}`,ap(b));
+    if(b.status==='confirmed'&&b.confirmedAt&&!b.confirmSentAt)add(`Avísale a ${nm(b)}`,`Su cita de ${relDay(b.date).replace(/^el /,'el ')} quedó confirmada`,ap(b));
+    if(b.date<=addDays(t,2)&&needsConsent(b.serviceId)&&!b.consentId)add(`Falta la firma de ${nm(b)}`,`Para su ${esc(b.serviceName)}, ${relDay(b.date)}`,ap(b))});
+  D.bookings.filter(b=>isOver(b)&&b.date>=addDays(t,-14)).sort((a,b)=>(b.date+b.start).localeCompare(a.date+a.start)).forEach(b=>add(`Cobra la cita de ${nm(b)}`,`${b.date===t?'Hoy':b.date===addDays(t,-1)?'Ayer':esc(longDate(b.date))}, ${esc(b.serviceName)}`,ap(b)));
+  D.bookings.filter(b=>b.status==='done').forEach(b=>add(`Cóbrale a ${nm(b)}`,`Te debe ${money(b.finalAmount)}, ${esc(b.serviceName)}`,ap(b)));
+  const holds=up.filter(b=>b.status==='hold'&&!depSent(b));if(holds.length)lt(holds.length,'reserva sin depósito todavía','reservas sin depósito todavía',`data-appt="${holds[0].id}"`);
+  lt(D.followups.filter(f=>f.status==='pending'&&f.due<=t&&f.type!=='recovery').length,'mensaje listo para enviar','mensajes listos para enviar','data-goto="seguimiento"');
+  lt(D.social.filter(x=>x.status==='new'&&x.intent!=='spam').length,'mensaje en redes','mensajes en redes','data-goto="redes"');
+  lt(D.waitlist.filter(w=>w.status==='esperando').length,'persona en lista de espera','personas en lista de espera','data-goto="ventas" data-ventab="espera"');
+  lt(D.products.filter(p=>(p.stock||0)<=(p.min||0)).length,'producto por acabarse','productos por acabarse','data-goto="inventario"');
+  if(isOwnerView())lt(D.memberships.filter(x=>x.status==='activa'&&!(x.charges||[]).some(c=>c.date.slice(0,7)===t.slice(0,7))).length,'membresía por cobrar','membresías por cobrar','data-goto="ventas" data-ventab="membresias"');
+  lt(D.clients.filter(c=>c.birthday&&c.birthday.slice(5)>=t.slice(5)&&c.birthday.slice(5)<=addDays(t,7).slice(5)).length,'cumpleaños esta semana','cumpleaños esta semana','data-goto="seguimiento" data-x="bdays"');
+  lt(D.clients.filter(c=>{const x=clientStats(c.id);return x.days!==null&&x.days>=60&&!x.next}).length,'clienta sin volver en 2 meses','clientas sin volver en 2 meses','data-goto="seguimiento" data-x="campaign"');
+  if(isOwnerView()&&!D.closes.some(c=>c.date===addDays(t,-1))&&payments().some(p=>p.date===addDays(t,-1)))lt(1,'cierre de caja pendiente, el de ayer','','data-goto="finanzas"');
+  return {now,later}}
 RENDER.inicio=()=>{
-  const t=today(),pay=payments();
-  const todays=D.bookings.filter(b=>b.date===t&&ACTIVE.has(effStatus(b))).sort((a,b)=>a.start.localeCompare(b.start));
-  const nowM=new Date().getHours()*60+new Date().getMinutes();
-  let next=todays.find(b=>toMin(b.start)+b.dur>nowM&&b.status==='confirmed')||todays.find(b=>b.status==='done'),nextLabel='';
-  if(next){const m=toMin(next.start)-nowM;nextLabel=next.status==='done'?'Lista para cobrar':m>0?`Tu próxima clienta · en ${m<60?m+' minutos':Math.round(m/60)+' h'}`:'Tu clienta de ahora'}
-  else{next=D.bookings.filter(b=>b.date>t&&['confirmed','hold'].includes(effStatus(b))).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start))[0];nextLabel=next?'Tu próxima cita · '+shortD(next.date):''}
-  const A=attentionList();
-  const [w0,w1]=weekRange();const rev=revenue(pay.filter(p=>p.date>=w0&&p.date<=w1));
-  const wkN=D.bookings.filter(b=>b.date>=w0&&b.date<=w1&&ACTIVE.has(effStatus(b))).length;
-  const newC=D.clients.filter(c=>(c.createdAt||'').slice(0,10)>=w0).length;
-  const nc=next?byId('clients',next.clientId):null,ncf=next?contraFor(next.serviceId,nc?.flags||next.flags):null;
-  const visits=nc?D.bookings.filter(b=>b.clientId===nc.id&&['paid','done'].includes(effStatus(b))).length:0;
-  const cc=b=>(CATC[b.category]||'--c-con').slice(4);
-  // línea del día con huecos libres de una hora o más
-  const tl=[];let cur=OPEN;
-  todays.forEach(b=>{const s0=toMin(b.start);if(s0-cur>=60)tl.push({free:true,a:cur,z:s0});tl.push(b);cur=Math.max(cur,s0+b.dur)});
-  if(todays.length&&CLOSE-cur>=60)tl.push({free:true,a:cur,z:CLOSE});
-  const tlHtml=todays.length?tl.map(x=>x.free?`<div class="h-tl__i"><span class="h-tl__t">${hm12(x.a)}</span><button class="h-free" data-x="manual"><span>Libre · ${hm12(x.a)} a ${hm12(x.z)}</span><span>Agendar →</span></button></div>`
-     :`<div class="h-tl__i"><span class="h-tl__t">${hm12(toMin(x.start))}</span><button class="h-appt" data-c="${cc(x)}" data-appt="${x.id}"><b>${esc(x.client?.name)}</b><span>${esc(x.serviceName)}${/min/.test(x.serviceName)?'':' · '+x.dur+' min'}${effStatus(x)==='paid'?' · cobrada':''}</span></button></div>`).join('')
-     :`<p class="h-empty">Hoy no tienes citas.</p><button class="h-free" data-x="manual" style="margin-top:10px"><span>Tu día está libre</span><span>Agendar →</span></button>`;
-  const todo=a=>`<div class="h-todo__i"><i class="${a.sev}"></i><span>${a.txt}</span><button data-goto="${a.go}" ${a.extra}>${a.btn}</button></div>`;
-  const nextHtml=next?`<div class="h-next">
-      <p class="h-lbl">${nextLabel}</p><h2>${esc(next.client?.name)}</h2><p>${esc(next.serviceName)}${/min/.test(next.serviceName)?'':' · '+next.dur+' min'}</p>
-      <div class="h-next__meta"><span>${hm12(toMin(next.start))} a ${hm12(toMin(next.start)+next.dur)}</span><span>${visits?visits+1+'ª visita':'Primera visita'}</span>${next.depositPaid?'<span>Depósito pagado</span>':''}</div>
-      ${ncf&&ncf.block.length?`<p class="h-alert">Revisa su salud antes de empezar</p>`:(nc?.flags||[]).length?`<p class="h-alert">${esc(nc.flags[0])} · tenlo en cuenta</p>`:''}
-      ${needsConsent(next.serviceId)&&!next.consentId?`<p class="h-alert">Falta firmar el consentimiento</p>`:''}
-      <div class="h-next__btns"><button class="btn btn--light" data-appt="${next.id}">Ver su cita</button>${next.status==='confirmed'&&next.date===t?`<button class="btn btn--line" data-act="finish" data-id="${next.id}">Terminar y cobrar</button>`:''}${next.status==='done'?`<button class="btn btn--line" data-act="clientpays" data-id="${next.id}">Cobrar</button>`:''}${needsConsent(next.serviceId)&&!next.consentId&&['confirmed','hold'].includes(next.status)?`<button class="btn btn--line" data-act="consent" data-id="${next.id}">Firmar</button>`:''}</div></div>`
-    :`<div class="h-next"><p class="h-lbl">Agenda libre</p><h2>No hay citas próximas.</h2><p>Un buen momento para escribirle a tus clientas.</p><div class="h-next__btns"><button class="btn btn--light" data-goto="seguimiento" data-x="campaign">Mandar una oferta</button></div></div>`;
-  return `<section class="h">
-    <p class="h-date">${esc(longDate(t))}</p><h1 class="h-title">${greet()}, <em>María Teresa.</em></h1>
-    <div class="h-grid">
-      <div class="h-col">
-        ${depBox()}
-        ${nextHtml}
-        <div class="h-quick">
-          <button data-x="manual"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><b>Nueva cita</b><span>Agendar a alguien</span></button>
-          <button data-goto="cobrar"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="1"/><path d="M3 10h18"/></svg><b>Cobrar</b><span>Servicio o producto</span></button>
-          <button data-x="block"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6 6l12 12"/></svg><b>Bloquear</b><span>Una hora libre</span></button>
-        </div>
-        ${isOwnerView()?`<button class="h-stats" data-goto="finanzas"><p class="h-lbl">Esta semana</p><div><b>${wkN}</b><span>citas</span></div><div><b>${money(rev)}</b><span>cobrado</span></div><div><b>${newC}</b><span>clientas nuevas</span></div></button>`:''}
-      </div>
-      <div class="h-col">
-        <div class="h-day"><div class="h-day__h"><p class="h-lbl">Tu día · ${todays.length} cita${todays.length===1?'':'s'}</p><button class="h-link" data-goto="agenda" data-day="${t}">Agenda →</button></div><div class="h-tl">${tlHtml}</div></div>
-        <div class="h-todo"><p class="h-lbl">${A.length?`Para hoy · ${A.length} pendiente${A.length>1?'s':''}`:'Para hoy'}</p>
-          ${A.length?A.slice(0,3).map(todo).join('')+(A.length>3?`<details class="h-more"><summary>Ver ${A.length-3} más</summary>${A.slice(3).map(todo).join('')}</details>`:''):'<p class="h-empty">Todo al día.</p>'}</div>
-      </div>
-    </div></section>`;
+  const t=today(),n=new Date(),nowM=n.getHours()*60+n.getMinutes(),end=b=>toMin(b.start)+b.dur;
+  const all=dayAppts(t),left=all.filter(b=>effStatus(b)==='confirmed'&&end(b)>nowM);
+  const next=left[0]||D.bookings.filter(b=>b.date>t&&effStatus(b)==='confirmed').sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start))[0];
+  let lab='',card='';
+  if(next){const m=toMin(next.start)-nowM,isT=next.date===t,c=byId('clients',next.clientId),bad=contraFor(next.serviceId,c?.flags||next.flags).block.length;
+    lab=isT?(m<=0?'Está contigo ahora':m<60?`Llega en ${m} minutos`:`Hoy a las ${hm12(toMin(next.start))}`):`Tu próxima cita, ${relDay(next.date)} a las ${hm12(toMin(next.start))}`;
+    const visits=D.bookings.filter(b=>b.clientId===next.clientId&&['paid','done'].includes(b.status)).length;
+    const warn=bad?'Revisa su salud antes de empezar':needsConsent(next.serviceId)&&!next.consentId?'Falta firmar el consentimiento':(c?.flags||[])[0]?`Ten en cuenta: ${esc(c.flags[0].toLowerCase())}`:'';
+    card=`<div class="t__n"><p>${lab.replace('a las 1:','a la 1:')}</p><h2>${esc(next.client?.name)}</h2><p>${esc(next.serviceName)}${/min/.test(next.serviceName)?'':' · '+durTxt(next.dur)} · ${visits?`${visits+1}ª visita`:'primera visita'}</p>${warn?`<p class="t__w">${warn}</p>`:''}
+      ${isT&&m<=0?`<button class="btn" data-act="finish" data-id="${next.id}">Terminar y cobrar</button>`:`<button class="btn" data-appt="${next.id}">Ver su cita</button>`}</div>`}
+  else card=`<div class="t__n"><p>Agenda libre</p><h2>No hay citas próximas</h2><p>Un buen momento para escribirles a tus clientas.</p><button class="btn" data-goto="seguimiento" data-x="campaign">Mandar una oferta</button></div>`;
+  const day=next?next.date:t,rest=dayAppts(day).filter(b=>b.id!==next?.id&&(day>t||end(b)>nowM));
+  const T=homeTodo(),later=T.later.reduce((a,x)=>a+x.n,0);
+  const li=x=>`<button ${x.at}><span><b>${x.ttl}</b><span>${x.sub}</span></span>${gI.r}</button>`;
+  const [w0,w1]=weekRange(),wk=D.bookings.filter(b=>b.date>=w0&&b.date<=w1&&ACTIVE.has(effStatus(b))).length,rev=revenue(payments().filter(p=>p.date>=w0&&p.date<=w1)),nc=D.clients.filter(c=>isoDay(c.createdAt)>=w0).length;
+  const cn=x=>`${x} cita${x>1?'s':''}`;
+  const sub=all.length?left.length===all.length?`Hoy tienes ${cn(all.length)}`:left.length?`Te queda${left.length>1?'n':''} ${left.length} de ${all.length} citas`:`Hoy tuviste ${cn(all.length)}`:'Hoy no tienes citas';
+  return `<section class="t"><div class="t__h"><div><h1>${greet()}, <em>María Teresa.</em></h1><p class="g__sub">${esc(longDate(t))} · ${sub}</p></div>
+      <div class="g__wide" style="display:flex;gap:8px;flex:none"><button class="g__b" data-goto="cobrar">Cobrar</button><button class="btn btn--pri" style="padding:0 20px;min-height:44px" data-x="manual">Nueva cita</button></div></div>
+    <div class="t__2"><div class="t__c">${card}
+      ${rest.length?`<div class="t__day"><h3 class="t__l">${day===t?'Después':`También ${relDay(day)}`}</h3><div class="g__day" style="margin:0">${rest.map(b=>{const x=apptNeed(b);return `<div class="g__r"><span>${hm12(toMin(b.start))}</span><button class="g__ap" data-c="${catC(b)}" data-appt="${b.id}"><b>${esc(b.client?.name)}</b><small>${esc(b.serviceName)}${/min/.test(b.serviceName)?'':' · '+durTxt(b.dur)}</small>${x?`<em>${x}</em>`:''}</button></div>`}).join('')}</div></div>`:''}
+      ${isOwnerView()?`<div class="t__wk"><h3 class="t__l">Esta semana</h3><button class="t__s" data-goto="finanzas"><span><b>${wk}</b>cita${wk===1?'':'s'}</span><span><b>${money(rev)}</b>cobrado</span><span><b>${nc}</b>clienta${nc===1?' nueva':'s nuevas'}</span></button></div>`:''}
+    </div><div class="t__c">${depBox()}
+      <div class="t__do"><h3 class="t__l">Por hacer</h3>${T.now.length?`<div class="t__t">${T.now.slice(0,4).map(li).join('')}</div>${T.now.length>4?`<details class="t__r"><summary>Ver ${T.now.length-4} más ${gI.d}</summary><div class="t__t">${T.now.slice(4).map(li).join('')}</div></details>`:''}`:`<p class="t__e">${toVerify().length?'Solo revisar ese depósito.':'Todo al día con tus clientas.'}</p>`}</div>
+      ${T.later.length?`<details class="t__r" data-keep="later" ${OS.later?'open':''}><summary>Cuando tengas un rato ${gI.d}</summary>${T.later.map(x=>`<button ${x.at}><span><b>${x.n}</b> ${x.txt}</span>${gI.r}</button>`).join('')}</details>`:''}
+    </div></div></section>`;
 };
 
 /* ---------- RESERVAS EN LÍNEA ---------- */
@@ -1635,8 +1679,11 @@ const DAYN=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'
 const catC=b=>(CATC[b.category]||'--c-con').slice(4);
 const dayAppts=k=>D.bookings.filter(b=>b.date===k&&ACTIVE.has(effStatus(b))).sort((a,b)=>a.start.localeCompare(b.start));
 const durTxt=m=>m<60?m+' min':(m%60?`${Math.floor(m/60)} h ${m%60} min`:m/60+(m===60?' hora':' horas'));
+/* la cita ya pasó y nadie la cobró ni la marcó */
+const isOver=b=>effStatus(b)==='confirmed'&&(b.date<today()||(b.date===today()&&toMin(b.start)+b.dur<=new Date().getHours()*60+new Date().getMinutes()));
 /* lo único que se dice de cada cita en la agenda: qué le falta */
 function apptNeed(b){const st=effStatus(b),c=byId('clients',b.clientId),live=['hold','confirmed'].includes(st);
+  if(isOver(b))return 'Falta cobrar';
   if(live&&contraFor(b.serviceId,c?.flags||b.flags).block.length)return 'Revisa su salud';
   if(live&&depSent(b))return 'Zelle por verificar';if(st==='hold')return 'Falta el depósito';if(st==='done')return 'Falta cobrar';
   if(st==='confirmed'&&b.confirmedAt&&!b.confirmSentAt&&b.date>=today())return 'Falta avisarle';
@@ -1705,6 +1752,7 @@ async function doAct(a,id){const b=byId('bookings',id);if(!b)return;
   if(a==='copy'){try{await navigator.clipboard.writeText(b.payLink);toast('Link copiado')}catch(_){toast('Selecciona el link para copiarlo')}}
   if(a==='clientpays')openPay({amount:b.finalAmount,title:'Resto del servicio · '+b.serviceName,desc:b.client?.name||'',tip:true,onPaid:async(m,tip)=>{await addLog(b,`Pagó ${money(b.finalAmount)} por ${m}${tip?' + propina '+money(tip):''}`,{status:'paid',finalPaid:true,finalMethod:m,tip:tip||0,paidAt:nowIso()})}});
 }
+$('main').addEventListener('toggle',e=>{if(e.target.dataset?.keep)OS[e.target.dataset.keep]=e.target.open},true);
 /* deslizar la semana con el dedo */
 let gx=null;$('main').addEventListener('touchstart',e=>{gx=e.target.closest('#g-wk')?e.touches[0].clientX:null},{passive:true});
 $('main').addEventListener('touchend',e=>{if(gx===null)return;const dx=e.changedTouches[0].clientX-gx;gx=null;if(Math.abs(dx)>50){OS.day=addDays(OS.day,dx<0?7:-7);render()}},{passive:true});
