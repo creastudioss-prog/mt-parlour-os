@@ -1060,12 +1060,14 @@ const SVC=Object.fromEntries(SERVICES.map(s=>[s.id,s]));
 /* Cambios que hace María en "Servicios y precios" (settings.main.services). SERVICES queda solo con lo que ofrece;
    SVC conserva todo, para que las citas viejas sigan teniendo nombre. Un servicio nuevo sigue las reglas de salud,
    consentimiento e inventario de uno parecido (like). Lo usan igual el programa y el servidor. */
-const BASE_SVC=SERVICES.map(s=>({...s})),SVC_LIKE={'Faciales':'facial-regular','Masajes':'masaje-relajacion-60','Wax · Mujeres':'wax-m-piernas-media','Wax · Hombres':'wax-h-espalda','HIFU':'hifu-corporal'};
+/* No venían en la lista que mandó María el 25 dic 2026: quedan apagados hasta que ella confirme. */
+const BASE_OFF=['facial-acne','facial-axilas','reflexologia','masaje-postquirurgico','reductor-cavitacion','correccion-postura','wax-m-piernas-completa','wax-h-brazilian','wax-h-axilas','wax-h-abdomen','wax-h-muslo','wax-h-piernas-media','wax-h-piernas-completa','hifu-intima-mujer'];
+const BASE_SVC=SERVICES.map(s=>({...s,off:BASE_OFF.includes(s.id)})),SVC_LIKE={'Faciales':'facial-regular','Masajes':'masaje-relajacion-60','Wax · Mujeres':'wax-m-piernas-media','Wax · Hombres':'wax-h-espalda','HIFU':'hifu-corporal'};
 const likeId=id=>(SVC[id]&&SVC[id].like)||id;
 let svcKey='';
 function applyCatalog(ov){const k=JSON.stringify(ov||{});if(k===svcKey)return false;svcKey=k;ov=ov||{};
   const num=(v,d,max)=>Number.isFinite(+v)&&v!==null&&v!==''&&+v>=0&&+v<=max?+v:d;
-  const all=BASE_SVC.map(b=>{const o=ov[b.id]||{};return {...b,name:String(o.name||b.name).slice(0,60),price:num(o.price,b.price,9999),dur:num(o.dur,b.dur,240)||b.dur,off:!!o.off}});
+  const all=BASE_SVC.map(b=>{const o=ov[b.id]||{};return {...b,name:String(o.name||b.name).slice(0,60),price:num(o.price,b.price,9999),dur:num(o.dur,b.dur,240)||b.dur,off:'off' in o?!!o.off:b.off}});
   Object.keys(ov).forEach(id=>{const o=ov[id];if(!id.startsWith('x-')||!o||!SVC_LIKE[o.cat]||!o.name)return;all.push({id,cat:o.cat,name:String(o.name).slice(0,60),price:num(o.price,0,9999),dur:num(o.dur,60,240)||60,off:!!o.off,like:SVC_LIKE[o.cat]})});
   Object.keys(SVC).forEach(id=>delete SVC[id]);all.forEach(x=>{SVC[x.id]=x});
   SERVICES.splice(0,SERVICES.length,...all.filter(x=>!x.off));return true}
