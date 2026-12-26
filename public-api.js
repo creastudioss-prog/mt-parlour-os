@@ -288,6 +288,8 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
       let body; try { body = JSON.parse(await readBody(req, 20000)); } catch { return send(res, 400, { error: 'bad_request' }); }
       const bk = body.bookingId && col('bookings')[body.bookingId];
       const mine = bk && bk.clientId === id;
+      // al reservar, cambiar, cancelar o firmar se guarda el idioma de su teléfono: los mensajes de María le salen en ese idioma
+      if (['/book', '/reschedule', '/cancel', '/consent'].includes(action) && ['es', 'en'].includes(body.lang)) c.lang = body.lang;
       if (action === '/cancel') {
         if (!mine || !['confirmed', 'hold'].includes(eff(bk))) return send(res, 400, { error: 'No se encontró esa cita.' });
         if (hoursUntil(bk) < (settings().refundHours || 24)) return send(res, 409, { error: `Faltan menos de ${settings().refundHours || 24} horas. Para cancelar, escríbele a María por WhatsApp.` });
@@ -319,7 +321,6 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
         if (!mine) return send(res, 400, { error: 'bad_request' });
         return send(res, 200, { text: (body.lang === 'en' ? cat.consentTextEn : cat.consentText)(cat.SVC[bk.serviceId], c.name) });
       }
-      if (action === '/lang') { c.lang = body.lang === 'en' ? 'en' : 'es'; commit(); return send(res, 200, profile(id, c)); }   // los mensajes de María le salen en ese idioma
       if (action === '/book') {   // reservar desde la app: ya sabemos quién es
         if (settings().onlineBooking === false) return send(res, 403, { error: 'Las reservas en línea están en pausa. Escríbele a María por WhatsApp para agendar.' });
         const s = cat.SVC[body.serviceId];
