@@ -211,6 +211,17 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
       const type = f.endsWith('.svg') ? 'image/svg+xml' : f.endsWith('.png') ? 'image/png' : f.endsWith('.jpg') ? 'image/jpeg' : f.endsWith('.woff2') ? 'font/woff2' : 'application/octet-stream';
       res.writeHead(200, { 'content-type': type, 'cache-control': 'public, max-age=604800' }); return res.end(fs.readFileSync(f));
     }
+    { const q = p.match(/^\/regalo\/([A-Za-z0-9_-]{20,64})\/?$/);   // la tarjeta de regalo, dentro de su sobre
+      if (q) {
+        const g = Object.values(col('giftcards')).find(x => x.giftToken && x.kind !== 'bono' && x.giftToken.length === q[1].length && crypto.timingSafeEqual(Buffer.from(x.giftToken), Buffer.from(q[1])));
+        if (!g) return send(res, 404, 'Este regalo no está disponible. Escríbenos y te ayudamos: (347) 479-5229.', 'text/plain; charset=utf-8', { 'x-robots-tag': 'noindex' });
+        const monto = '$' + Number(g.amount || 0).toLocaleString('en-US'), h = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const d = { para: g.recipient || '', de: g.buyer || '', que: g.service || monto, monto: !g.service, codigo: g.code, mensaje: g.message || '', tel: settings().zellePhone || '(347) 479-5229' };
+        const base = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host), t = h(`${d.para.trim().split(/\s+/)[0] || 'Hola'}, tienes un regalo`);
+        const og = `<meta property="og:type" content="website"><meta property="og:site_name" content="mt aesthetics"><meta property="og:title" content="${t}"><meta property="og:description" content="Tócalo para abrirlo."><meta property="og:image" content="${h(base)}/pub/regalo-sobre.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">`;
+        const html = fs.readFileSync(path.join(PUB, 'regalo.html'), 'utf8').replace('<!--OG-->', () => og).replace('/*REGALO*/null/*FIN*/', () => JSON.stringify(d).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, ' '));
+        return send(res, 200, html, 'text/html; charset=utf-8', { 'x-robots-tag': 'noindex', 'referrer-policy': 'no-referrer' });
+      } }
     let m = p.match(/^\/c\/([A-Za-z0-9_-]{20,})\/?$/);
     if (m) return send(res, 200, fs.readFileSync(path.join(PUB, 'cliente.html')), 'text/html; charset=utf-8', { 'x-robots-tag': 'noindex' });
     m = p.match(/^\/c\/([A-Za-z0-9_-]{20,})\/manifest\.webmanifest$/);

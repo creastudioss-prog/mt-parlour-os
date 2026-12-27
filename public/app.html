@@ -2368,13 +2368,25 @@ const gcBlob=cv=>new Promise(ok=>cv.toBlob(ok,'image/png'));
 function gcText(g,bono){const fn=first(g.buyer)||g.buyer;
   if(isBono(g))return `Hola ${fn}, aquí está tu bono de ${money(g.amount)} en MT Aesthetics, código ${g.code}. Úsalo en tu próxima visita del ${longD(g.validFrom)} al ${longD(g.expires)}: escríbenos al ${gcPhone()} con tu código y elegimos tu hora. ¡Gracias por regalar el arte de soltar! María Teresa`;
   return `Hola ${fn}, aquí está la tarjeta de regalo para ${g.recipient}: ${g.service||money(g.amount)} en MT Aesthetics, código ${g.code}. Para usarla, ${first(g.recipient)||g.recipient} nos escribe al ${gcPhone()} con su código y elegimos su hora. No vence.`+(bono?`\n\nY un regalo para ti: un bono de ${money(bono.amount)}, código ${bono.code}, para tu próxima visita del ${longD(bono.validFrom)} al ${longD(bono.expires)}.`:'')+`\n\n¡Gracias por regalar el arte de soltar! María Teresa`}
+/* el regalo en su sobre: un enlace secreto por tarjeta, que se abre al tocarlo */
+async function openGiftSend(g){let k=byId('giftcards',g.id)?.giftToken;
+  if(!k){k=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/\+/g,'-').replace(/\//g,'_');await store.patch('giftcards',g.id,{giftToken:k})}
+  const n=first(g.recipient)||g.recipient,url=location.origin+'/regalo/'+k,tel=byId('giftcards',g.id)?.recipientPhone||'';
+  dialog(`${AP_X}<h2 class="ap__n">Un regalo para ${esc(n)}</h2><p class="ap__l">Le llega un sobre cerrado. Lo toca, se abre y sale su tarjeta.</p>
+    <div class="ap__f" style="margin-top:18px"><div class="field"><label for="gs-t">WhatsApp de ${esc(n)}</label><input class="inp" id="gs-t" type="tel" inputmode="tel" value="${esc(tel)}" placeholder="Si no lo pones, la escoges en WhatsApp" autocomplete="off"></div>
+    <div class="field"><label for="gs-m">Tu mensaje</label><textarea class="inp" id="gs-m" rows="10">${esc(`Hola, ${n}. Te escribe María Teresa, de MT Aesthetics.\n\nAlguien que te quiere pensó en ti y te dejó un regalo con nosotros. Tócalo para abrirlo:\n${url}\n\nTe espero con mucho cariño.`)}</textarea></div></div>
+    <div class="ap__go"><a class="btn btn--pri" id="gs-w" target="_blank" rel="noopener">Abrir WhatsApp</a></div><div class="ap__ln" style="justify-content:center"><a class="ap__k" href="${url}" target="_blank" rel="noopener">Ver cómo le llega</a><button type="button" class="ap__k" id="gs-c">Copiar enlace</button></div>`,async()=>false,'s');
+  const up=()=>{const d=$('gs-t').value.replace(/\D/g,'').slice(-10),m=$('gs-m').value.includes(url)?$('gs-m').value:$('gs-m').value.trim()+'\n\n'+url;$('gs-w').href='https://wa.me/'+(d.length===10?'1'+d:'')+'?text='+encodeURIComponent(m)};
+  $('gs-t').addEventListener('input',up);$('gs-m').addEventListener('input',up);up();
+  $('gs-w').onclick=()=>{const d=$('gs-t').value.replace(/\D/g,'').slice(-10);store.patch('giftcards',g.id,{giftSentAt:nowIso(),...(d.length===10?{recipientPhone:d}:{})}).catch(()=>{})};
+  $('gs-c').onclick=async()=>{try{await navigator.clipboard.writeText(url);toast('Enlace copiado')}catch(_){toast('No se pudo copiar')}}}
 function openGiftReady(g,bono){if(!g)return;if(bono===undefined)bono=isBono(g)?null:D.giftcards.find(x=>isBono(x)&&x.fromCard===g.code)||null;let cur=g,urls={};
   const fis=!isBono(g)&&g.format&&g.format!=='digital';
   dialog(`${AP_X}<h2 class="ap__n">${isBono(g)?'Su bono':'La tarjeta está lista'}</h2>
     ${bono?`<div class="c__p" style="grid-template-columns:1fr 1fr;margin-top:18px" role="group" aria-label="Ver"><button type="button" data-gcv="g" aria-pressed="true">Tarjeta</button><button type="button" data-gcv="b" aria-pressed="false">Bono</button></div>`:''}
     <div style="background:var(--oat);border-radius:8px;padding:20px;display:flex;justify-content:center;min-height:240px;align-items:center;margin-top:12px"><img id="gc-img" alt="" style="width:100%;max-width:260px;border-radius:2px;box-shadow:0 12px 28px rgba(31,45,36,.16)" hidden><div class="spin" id="gc-spin" aria-label="Preparando"></div></div>
     <p class="ap__l" id="gc-cap" style="margin-top:14px"></p>${fis?`<p class="ap__l" style="color:var(--muted)">En la física escribe a mano: ${esc(g.recipient)}, de ${esc(g.buyer)}, ${esc(g.service||money(g.amount))}, ${esc(g.code)}.</p>`:''}
-    <div class="ap__go"><button type="button" class="btn btn--pri" id="gc-share">Mandarla</button></div><div class="ap__ln" style="justify-content:center"><button type="button" class="ap__k" id="gc-dl">Descargar imagen</button><button type="button" class="ap__k" id="gc-copy">Copiar mensaje</button></div>`,async()=>false,'s');
+    <div class="ap__go">${isBono(g)?'':'<button type="button" class="btn btn--pri" id="gc-gift">Mandar como regalo</button>'}<button type="button" class="btn ${isBono(g)?'btn--pri':'btn--soft'}" id="gc-share">${isBono(g)?'Mandarlo':`Mandar la imagen a ${esc(first(g.buyer)||g.buyer)}`}</button></div><div class="ap__ln" style="justify-content:center"><button type="button" class="ap__k" id="gc-dl">Descargar imagen</button><button type="button" class="ap__k" id="gc-copy">Copiar mensaje</button></div>`,async()=>false,'s');
   const show=async x=>{cur=x;$('gc-img').hidden=true;$('gc-spin').hidden=false;
     $('gc-cap').innerHTML=isBono(x)?`Código <b class="num">${esc(x.code)}</b> · ${money(x.amount)} · del ${longD(x.validFrom)} al ${longD(x.expires)} · saldo ${money(x.balance)}`:`Código <b class="num">${esc(x.code)}</b> · ${esc(x.service||money(x.amount))} · saldo ${money(x.balance)}`;
     try{if(!urls[x.code]){const cv=await drawGiftCard(x);urls[x.code]={blob:await gcBlob(cv)};urls[x.code].url=URL.createObjectURL(urls[x.code].blob)}
@@ -2385,6 +2397,7 @@ function openGiftReady(g,bono){if(!g)return;if(bono===undefined)bono=isBono(g)?n
   const textFor=x=>isBono(x)?gcText(x):gcText(x,bono);
   const D2=$('dform');
   D2.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
+    if(t.id==='gc-gift'){t.disabled=true;try{await openGiftSend(g)}catch(_){toast('No se pudo preparar. Revisa tu internet.')}t.disabled=false;return}
     if(t.dataset.gcv){D2.querySelectorAll('[data-gcv]').forEach(b=>b.setAttribute('aria-pressed',b===t));show(t.dataset.gcv==='b'?bono:g);return}
     if(!urls[cur.code]&&t.id!=='gc-copy'){toast('Un momento, la imagen se está preparando.');return}
     if(t.id==='gc-dl'){dl(cur);return}

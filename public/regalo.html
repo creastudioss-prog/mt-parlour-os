@@ -1,5 +1,5 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tienes un regalo · mt aesthetics</title><meta name="robots" content="noindex"><meta name="theme-color" content="#F2EDE4">
+<title>Tienes un regalo · mt aesthetics</title><meta name="robots" content="noindex"><!--OG--><meta name="theme-color" content="#F2EDE4">
 <style>
 @font-face{font-family:Fraunces;font-weight:200 500;font-display:block;src:url(/pub/fraunces-roman.woff2) format('woff2')}
 @font-face{font-family:Synonym;font-weight:300 400;font-display:block;src:url(/pub/mt-synonym-300.woff2) format('woff2')}
@@ -37,7 +37,7 @@ h1{font:300 clamp(32px,9.4vw,46px)/1.08 Fraunces,serif;letter-spacing:-.015em;ma
 .ta small{font-weight:500;font-size:1.8cqw;letter-spacing:.21em}.ta .up small{top:7.6cqw;color:var(--crema)}.ta .pr{top:58.9cqw;color:var(--gris)}
 .ta h2{font:400 8.52cqw/1 Fraunces,serif;letter-spacing:-.012em;top:62.2cqw}.ta p{font-size:2.8cqw;top:71.7cqw}.ta p b{font-weight:500}
 .ta h3{font:400 7.05cqw/1 Fraunces,serif;letter-spacing:-.012em;top:79.7cqw}
-.ta .co{top:90.7cqw;height:11.3cqw;padding:5.9cqw 2.6cqw 0;background:var(--rosa);color:var(--carbon);border-radius:.95cqw;font-weight:500;font-size:3.15cqw;letter-spacing:.14em}.ta .co small{left:2.6cqw;top:2.5cqw;opacity:.72}
+.ta .mo{font-size:9.6cqw;top:78cqw}.ta em{position:absolute;left:7.8cqw;right:7.8cqw;top:104.4cqw;font:400 3cqw/1.3 Fraunces,serif;white-space:normal}.ta .co{top:90.7cqw;height:11.3cqw;padding:5.9cqw 2.6cqw 0;background:var(--rosa);color:var(--carbon);border-radius:.95cqw;font-weight:500;font-size:3.15cqw;letter-spacing:.14em}.ta .co small{left:2.6cqw;top:2.5cqw;opacity:.72}
 .ta .us{right:7.8cqw;bottom:7.2cqw;display:flex;justify-content:space-between;align-items:flex-end;gap:5cqw;font-size:1.95cqw;line-height:1.48;white-space:normal}.ta .us b{font-weight:500;letter-spacing:.13em;font-size:1.68cqw}.ta .us span{max-width:61cqw}
 /* salió: la tarjeta queda sola, grande y al centro */
 .fin{position:fixed;z-index:6;border-radius:6px;overflow:hidden;box-shadow:0 30px 60px rgba(31,45,36,.2)}.fin .ta{position:static;border-radius:6px}
@@ -52,8 +52,8 @@ h1{font:300 clamp(32px,9.4vw,46px)/1.08 Fraunces,serif;letter-spacing:-.015em;ma
 <script>
 const G=/*REGALO*/null/*FIN*/;
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),B=document.body,calma=matchMedia('(prefers-reduced-motion:reduce)').matches,E='cubic-bezier(.32,.72,0,1)',pausa=t=>new Promise(r=>setTimeout(r,calma?0:t));
-const n=G.para.split(' ')[0];$('h').textContent=`${n}, tienes un regalo`;$('pa').textContent=`para ${n}`;
-$('ta').innerHTML=`<span class="up"><small>gift card</small><img class="no" src="/pub/nombre-crema.svg" alt="mt aesthetics"><img class="sil" src="/pub/silueta-crema.svg" alt=""></span><small class="pr">para</small><h2>${esc(G.para)}</h2><p>de parte de <b>${esc(G.de)}</b></p><h3>${esc(G.que)}</h3><span class="co"><small>código</small>${esc(G.codigo)}</span><span class="us"><span>Para usarla, escríbenos al ${esc(G.tel)} con tu código y elegimos tu hora. Sin vencimiento.</span><b>mtaesthetics.org</b></span>`;
+const n=G.para.trim().split(/\s+/)[0];$('h').textContent=`${n}, tienes un regalo`;$('pa').textContent=`para ${n}`;
+$('ta').innerHTML=`<span class="up"><small>gift card</small><img class="no" src="/pub/nombre-crema.svg" alt="mt aesthetics"><img class="sil" src="/pub/silueta-crema.svg" alt=""></span><small class="pr">para</small><h2>${esc(G.para)}</h2><p>de parte de <b>${esc(G.de)}</b></p><h3${G.monto?' class="mo"':''}>${esc(G.que)}</h3>${G.mensaje?`<em>${esc(G.mensaje)}</em>`:''}<span class="co"><small>código</small>${esc(G.codigo)}</span><span class="us"><span>Para usarla, escríbenos al ${esc(G.tel)} con tu código y elegimos tu hora. ${G.monto?'Vale por cualquier servicio. ':''}Sin vencimiento.</span><b>mtaesthetics.org</b></span>`;
 $('wa').href=`https://wa.me/1${G.tel.replace(/\D/g,'').slice(-10)}?text=${encodeURIComponent(`Hola María, soy ${n}. Recibí mi regalo, código ${G.codigo}, y quiero escoger mi día.`)}`;
 /* textos largos: se ajustan sin salirse */
 const ajusta=r=>r.querySelectorAll('h2,h3').forEach(e=>{e.style.fontSize='';const w=r.clientWidth*.844,k=w/e.scrollWidth;if(e.scrollWidth>w)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)/r.clientWidth*100*k+'cqw'});
