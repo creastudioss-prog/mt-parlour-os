@@ -2369,9 +2369,10 @@ function gcText(g,bono){const fn=first(g.buyer)||g.buyer;
   if(isBono(g))return `Hola ${fn}, aquí está tu bono de ${money(g.amount)} en MT Aesthetics, código ${g.code}. Úsalo en tu próxima visita del ${longD(g.validFrom)} al ${longD(g.expires)}: escríbenos al ${gcPhone()} con tu código y elegimos tu hora. ¡Gracias por regalar el arte de soltar! María Teresa`;
   return `Hola ${fn}, aquí está la tarjeta de regalo para ${g.recipient}: ${g.service||money(g.amount)} en MT Aesthetics, código ${g.code}. Para usarla, ${first(g.recipient)||g.recipient} nos escribe al ${gcPhone()} con su código y elegimos su hora. No vence.`+(bono?`\n\nY un regalo para ti: un bono de ${money(bono.amount)}, código ${bono.code}, para tu próxima visita del ${longD(bono.validFrom)} al ${longD(bono.expires)}.`:'')+`\n\n¡Gracias por regalar el arte de soltar! María Teresa`}
 /* el regalo en su sobre: un enlace secreto por tarjeta, que se abre al tocarlo */
-async function openGiftSend(g){let k=byId('giftcards',g.id)?.giftToken;
-  if(!k){k=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/[^A-Za-z0-9]/g,()=>'abcdefghjkmnpqrstuvwxyz'[Math.floor(Math.random()*23)]);await store.patch('giftcards',g.id,{giftToken:k})}
-  const n=first(g.recipient)||g.recipient,url=location.origin+'/regalo/'+k,tel=byId('giftcards',g.id)?.recipientPhone||'';
+async function openGiftSend(g){const x=byId('giftcards',g.id)||g,n=first(g.recipient)||g.recipient;let k=x.giftToken;
+  if(!/-[a-z0-9]{8}$/.test(k||'')){const A='23456789abcdefghjkmnpqrstuvwxyz',az=[...crypto.getRandomValues(new Uint32Array(8))].map(v=>A[v%A.length]).join(''),nm=n.normalize('NFD').replace(/[^A-Za-z]/g,'').toLowerCase().slice(0,20)||'regalo';
+    const old=k;k=nm+'-'+az;await store.patch('giftcards',g.id,{giftToken:k,...(old?{giftToken0:old}:{})})} /* un enlace ya mandado sigue abriendo */
+  const url=(/^(localhost|127\.)/.test(location.hostname)?location.origin:'https://mtaesthetics.org')+'/regalo/'+k,tel=byId('giftcards',g.id)?.recipientPhone||'';
   dialog(`${AP_X}<h2 class="ap__n">Un regalo para ${esc(n)}</h2><p class="ap__l">Le llega un sobre cerrado. Lo toca, se abre y sale su tarjeta.</p>
     <div class="ap__f" style="margin-top:18px"><div class="field"><label for="gs-t">WhatsApp de ${esc(n)}</label><input class="inp" id="gs-t" type="tel" inputmode="tel" value="${esc(tel)}" placeholder="Si no lo pones, la escoges en WhatsApp" autocomplete="off"></div>
     <div class="field"><label for="gs-m">Tu mensaje</label><textarea class="inp" id="gs-m" rows="10">${esc(`Hola, ${n}. Te escribe María Teresa, de MT Aesthetics.\n\nAlguien que te quiere pensó en ti y te dejó un regalo con nosotros. Tócalo para abrirlo:\n${url}\n\nTe espero con mucho cariño.`)}</textarea></div></div>

@@ -211,9 +211,9 @@ module.exports = function publicApi({ store, save, send, readBody, PUB }) {
       const type = f.endsWith('.svg') ? 'image/svg+xml' : f.endsWith('.png') ? 'image/png' : f.endsWith('.jpg') ? 'image/jpeg' : f.endsWith('.woff2') ? 'font/woff2' : 'application/octet-stream';
       res.writeHead(200, { 'content-type': type, 'cache-control': 'public, max-age=604800' }); return res.end(fs.readFileSync(f));
     }
-    { const q = p.match(/^\/regalo\/([A-Za-z0-9_-]{20,64})\/?$/);   // la tarjeta de regalo, dentro de su sobre
+    { const q = p.match(/^\/regalo\/([A-Za-z0-9_-]{8,64})\/?$/);   // la tarjeta de regalo, dentro de su sobre
       if (q) {
-        const g = Object.values(col('giftcards')).find(x => x.giftToken && x.kind !== 'bono' && x.giftToken.length === q[1].length && crypto.timingSafeEqual(Buffer.from(x.giftToken), Buffer.from(q[1])));
+        const g = Object.values(col('giftcards')).find(x => x.kind !== 'bono' && [x.giftToken, x.giftToken0].some(t => t && t.length === q[1].length && crypto.timingSafeEqual(Buffer.from(t), Buffer.from(q[1]))));
         if (!g) return send(res, 404, 'Este regalo no está disponible. Escríbenos y te ayudamos: (347) 479-5229.', 'text/plain; charset=utf-8', { 'x-robots-tag': 'noindex' });
         const monto = '$' + Number(g.amount || 0).toLocaleString('en-US'), h = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         const d = { para: g.recipient || '', de: g.buyer || '', que: g.service || monto, monto: !g.service, codigo: g.code, mensaje: g.message || '', tel: settings().zellePhone || '(347) 479-5229' };
