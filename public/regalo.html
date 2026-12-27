@@ -17,21 +17,21 @@ h1{font:300 clamp(32px,9.4vw,46px)/1.08 Fraunces,serif;letter-spacing:-.015em;ma
 .btn{display:grid;place-items:center;width:min(100%,390px);min-height:56px;border-radius:4px;background:var(--verde);color:var(--crema);font-weight:500;font-size:17px;text-decoration:none}.btn:active{opacity:.85}
 .lk{border:0;background:none;font:inherit;font-size:16px;color:var(--gris);min-height:44px;padding:0 14px;cursor:pointer}
 /* el sobre */.nt .so,.nt .so *{transition:none!important}
-.sc{position:fixed;inset:0;display:grid;place-items:center;perspective:1500px}
-.so{position:relative;width:var(--w);height:calc(var(--w)*.7);margin-top:4dvh;border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer;transform-style:preserve-3d;transition:transform .5s var(--e)}
+.sc{position:fixed;inset:0;display:grid;place-items:center}
+.so{position:relative;width:var(--w);height:calc(var(--w)*.7);margin-top:4dvh;border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer;transition:transform .5s var(--e)}
 .so:focus-visible{outline:2px solid var(--verde);outline-offset:10px;border-radius:6px}.so:active:not([disabled]){transform:scale(.985)}
 .so>*{position:absolute}
 .env{inset:0;transition:transform 1s var(--e),opacity .7s}
-.at{background:#17221B;border-radius:6px}
-.fr{z-index:3;filter:drop-shadow(0 26px 34px rgba(31,45,36,.2))}
+.at{background:linear-gradient(#DCCDB4,#EFE4D2 45%);border-radius:6px}
+.fr{z-index:3;filter:drop-shadow(0 -1px 5px rgba(10,16,12,.38)) drop-shadow(0 26px 34px rgba(31,45,36,.2))}
 .fr i{position:absolute;inset:0;border-radius:6px;background:var(--verde);clip-path:polygon(0 0,50% 50%,100% 0,100% 100%,0 100%)}
 .fr b{position:absolute;left:0;right:0;bottom:12%;font:300 calc(var(--w)*.072)/1.1 Fraunces,serif;color:var(--crema);text-align:center}
-.so .so1{z-index:4;left:0;right:0;top:0;height:55%;transform-origin:50% 0;transform:rotateX(0);transition:transform .8s cubic-bezier(.5,0,.2,1)}
+.so .so1{z-index:4;left:0;right:0;top:0;height:55%;transform-origin:50% 0;transition:none;will-change:transform}.so .so1.rev{z-index:1}.so1.rev i{background:#EFE4D2}
 .so1 i{position:absolute;inset:0;background:#26362C;clip-path:polygon(0 0,100% 0,52% 97%,50% 100%,48% 97%);border-radius:6px 6px 0 0}
 .hi{z-index:5;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:none;stroke:var(--crema);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
 /* la tarjeta */
 .vt{z-index:2;left:4%;right:4%;bottom:3px;height:400%;overflow:hidden;border-radius:0 0 5px 5px;pointer-events:none}
-.ta{display:block;position:absolute;left:0;top:calc(100% - var(--w)*.665);width:100%;aspect-ratio:4/5;container-type:inline-size;background:var(--crema);border-radius:5px;overflow:hidden;text-align:left;color:var(--verde)}
+.ta{display:block;position:absolute;left:0;top:calc(100% - var(--w)*.34);width:100%;aspect-ratio:4/5;container-type:inline-size;background:var(--crema);border-radius:5px;overflow:hidden;text-align:left;color:var(--verde)}
 .ta .up{position:absolute;inset:0 0 58.5%;background:var(--verde);overflow:hidden}.ta .sil{position:absolute;right:-6.5cqw;top:0;width:51.8cqw;margin-top:4.4cqw}.ta .no{position:absolute;left:7.8cqw;bottom:7.8cqw;width:30.5cqw;height:auto}
 .ta small,.ta h2,.ta p,.ta h3,.ta .co,.ta .us{display:block;position:absolute;left:7.8cqw;margin:0;white-space:nowrap;line-height:1}
 .ta small{font-weight:500;font-size:1.8cqw;letter-spacing:.21em}.ta .up small{top:7.6cqw;color:var(--crema)}.ta .pr{top:58.9cqw;color:var(--gris)}
@@ -41,12 +41,12 @@ h1{font:300 clamp(32px,9.4vw,46px)/1.08 Fraunces,serif;letter-spacing:-.015em;ma
 .ta .us{right:7.8cqw;bottom:7.2cqw;display:flex;justify-content:space-between;align-items:flex-end;gap:5cqw;font-size:1.95cqw;line-height:1.48;white-space:normal}.ta .us b{font-weight:500;letter-spacing:.13em;font-size:1.68cqw}.ta .us span{max-width:61cqw}
 /* salió: la tarjeta queda sola, grande y al centro */
 .fin{position:fixed;z-index:6;border-radius:6px;overflow:hidden;box-shadow:0 30px 60px rgba(31,45,36,.2)}.fin .ta{position:static;border-radius:6px}
-.ab .t,.ab .toca{opacity:0}.ab .toca{pointer-events:none}.a2 .so1{transform:rotateX(180deg);z-index:1}.a4 .env{opacity:0}.a4 .at,.a4 .fr,.a4 .so1{opacity:0}.a4 .fr,.a4 .at{transform:translateY(46dvh)}.so1{will-change:transform}.a4 .so1{transform:translateY(46dvh) rotateX(180deg);transition:transform 1s var(--e),opacity .5s}
+.ab .t,.ab .toca{opacity:0}.ab .toca{pointer-events:none}.a4 .env{opacity:0}.a4 .fr,.a4 .at{transform:translateY(46dvh)}
 .a5 .ac{opacity:1;visibility:visible;transform:none;transition:opacity .6s,transform .7s var(--e)}
 </style></head><body>
 <header class="t"><h1 id="h"></h1></header>
 <main class="sc"><button class="so" id="so" aria-label="Abrir el regalo">
-<span class="env at"></span><span class="vt"><span class="ta" id="ta"></span></span><span class="env fr"><i></i><b id="pa"></b></span><span class="env so1"><i></i></span>
+<span class="env at"></span><span class="vt"><span class="ta" id="ta"></span></span><span class="env fr"><i></i><b id="pa"></b></span><span class="env so1" id="sp"><i></i></span>
 <svg class="hi" viewBox="0 0 400 280" aria-hidden="true"><path id="p1"/><path id="p2"/><path id="p3"/></svg></button></main>
 <footer class="pie"><p class="toca" id="to">Tócalo para abrirlo</p><div class="ac"><a class="btn" id="wa" target="_blank" rel="noopener">Escoger mi día con María</a><button class="lk" id="ot">Abrirlo otra vez</button></div></footer>
 <script>
@@ -67,13 +67,15 @@ let quieto=true;const vive=t=>{if(!quieto)return;traza(0,t);requestAnimationFram
 const suelta=ms=>new Promise(r=>{if(calma){traza(1);return r()}const t0=performance.now();const f=t=>{const u=Math.min(1,Math.max(0,(t-t0)/ms)),k=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;traza(k);u<1?requestAnimationFrame(f):r()};requestAnimationFrame(f)});
 let va=false,fin=null;
 async function abre(){if(va)return;va=true;quieto=false;$('so').disabled=true;B.classList.add('ab');
- await suelta(1250);const p=$('p1');if(!calma){const l=p.getTotalLength();p.style.strokeDasharray=l;await p.animate([{strokeDashoffset:0},{strokeDashoffset:-l}],{duration:520,easing:'cubic-bezier(.6,0,.3,1)'}).finished}p.style.opacity=0;
- B.classList.add('a2');await pausa(620);
- const ta=$('ta'),w=$('so').offsetWidth,sube=-w*.98;ajusta(ta);if(!calma)await ta.animate([{transform:'none'},{transform:`translateY(${sube}px)`}],{duration:1150,easing:E,fill:'forwards'}).finished;
+ await suelta(1250);const p=$('p1');if(!calma){const l=p.getTotalLength();p.style.strokeDasharray=`${l} ${l+60}`;p.animate([{strokeDashoffset:0},{strokeDashoffset:-l-12}],{duration:520,easing:'cubic-bezier(.6,0,.3,1)',fill:'forwards'});await pausa(400)}else p.style.opacity=0;
+ // la solapa gira en dos tiempos: al quedar de canto muestra el forro y pasa detrás de la tarjeta
+ const sp=$('sp'),X=g=>`perspective(1100px) rotateX(${g}deg)`;await sp.animate([{transform:X(0)},{transform:X(90)}],{duration:calma?0:330,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}).finished;
+ sp.classList.add('rev');sp.animate([{transform:X(90)},{transform:X(180)}],{duration:calma?0:480,easing:'cubic-bezier(.1,.5,.2,1)',fill:'forwards'});await pausa(260);
+ const ta=$('ta'),w=$('so').offsetWidth,sube=-w*1.305;ajusta(ta);if(!calma)await ta.animate([{transform:'none'},{transform:`translateY(${sube}px)`}],{duration:1250,easing:E,fill:'forwards'}).finished;
  const r=ta.getBoundingClientRect(),W=innerWidth,H=innerHeight,ac=document.querySelector('.ac').offsetHeight+Math.max(H*.04,18),alto=H-ac-Math.max(28,H*.04)-22,fw=Math.min(W-40,430,alto*.8),fh=fw*1.25;
- fin=document.createElement('div');fin.className='fin';fin.append(ta.cloneNode(true));Object.assign(fin.style,{width:fw+'px',height:fh+'px',left:(W-fw)/2+'px',top:Math.max(18,(H-ac-fh)/2)+'px'});document.querySelector('.sc').append(fin);ajusta(fin.firstChild);ta.style.visibility='hidden';B.classList.add('a4');
+ fin=document.createElement('div');fin.className='fin';fin.append(ta.cloneNode(true));Object.assign(fin.style,{width:fw+'px',height:fh+'px',left:(W-fw)/2+'px',top:Math.max(18,(H-ac-fh)/2)+'px'});document.querySelector('.sc').append(fin);ajusta(fin.firstChild);ta.style.visibility='hidden';B.classList.add('a4');sp.animate([{transform:X(180),opacity:1},{transform:'translateY(46dvh) '+X(180),opacity:0}],{duration:calma?0:900,easing:E,fill:'forwards'});
  const z=fin.getBoundingClientRect();if(!calma)await fin.animate([{transform:`translate(${r.left-z.left}px,${r.top-z.top}px) scale(${r.width/z.width})`,transformOrigin:'0 0',boxShadow:'0 0 0 rgba(31,45,36,0)'},{transform:'none',transformOrigin:'0 0'}],{duration:950,easing:E}).finished;
  B.classList.add('a5')}
-async function cierra(){B.classList.remove('a5');if(fin&&!calma)await fin.animate([{opacity:1},{opacity:0,transform:'translateY(18px)'}],{duration:320,easing:'ease-in',fill:'forwards'}).finished;fin?.remove();fin=null;const ta=$('ta');ta.getAnimations().forEach(a=>a.cancel());ta.style.visibility='';$('p1').style.cssText='';B.className='nt';$('so').animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:calma?0:600,easing:E});$('so').offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>B.classList.remove('nt')));$('so').disabled=false;va=false;quieto=true;traza(0);if(!calma)requestAnimationFrame(vive)}
+async function cierra(){B.classList.remove('a5');if(fin&&!calma)await fin.animate([{opacity:1},{opacity:0,transform:'translateY(18px)'}],{duration:320,easing:'ease-in',fill:'forwards'}).finished;fin?.remove();fin=null;const ta=$('ta');ta.getAnimations().forEach(a=>a.cancel());ta.style.visibility='';$('p1').style.cssText='';$('p1').getAnimations().forEach(a=>a.cancel());$('sp').getAnimations().forEach(a=>a.cancel());$('sp').classList.remove('rev');B.className='nt';$('so').animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:calma?0:600,easing:E});$('so').offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>B.classList.remove('nt')));$('so').disabled=false;va=false;quieto=true;traza(0);if(!calma)requestAnimationFrame(vive)}
 $('so').onclick=abre;$('to').onclick=abre;$('ot').onclick=cierra;
 </script></body></html>
