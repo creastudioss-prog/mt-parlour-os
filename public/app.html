@@ -2370,7 +2370,7 @@ function gcText(g,bono){const fn=first(g.buyer)||g.buyer;
   return `Hola ${fn}, aquí está la tarjeta de regalo para ${g.recipient}: ${g.service||money(g.amount)} en MT Aesthetics, código ${g.code}. Para usarla, ${first(g.recipient)||g.recipient} nos escribe al ${gcPhone()} con su código y elegimos su hora. No vence.`+(bono?`\n\nY un regalo para ti: un bono de ${money(bono.amount)}, código ${bono.code}, para tu próxima visita del ${longD(bono.validFrom)} al ${longD(bono.expires)}.`:'')+`\n\n¡Gracias por regalar el arte de soltar! María Teresa`}
 /* el regalo en su sobre: un enlace secreto por tarjeta, que se abre al tocarlo */
 async function openGiftSend(g){let k=byId('giftcards',g.id)?.giftToken;
-  if(!k){k=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/\+/g,'-').replace(/\//g,'_');await store.patch('giftcards',g.id,{giftToken:k})}
+  if(!k){k=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/[^A-Za-z0-9]/g,()=>'abcdefghjkmnpqrstuvwxyz'[Math.floor(Math.random()*23)]);await store.patch('giftcards',g.id,{giftToken:k})}
   const n=first(g.recipient)||g.recipient,url=location.origin+'/regalo/'+k,tel=byId('giftcards',g.id)?.recipientPhone||'';
   dialog(`${AP_X}<h2 class="ap__n">Un regalo para ${esc(n)}</h2><p class="ap__l">Le llega un sobre cerrado. Lo toca, se abre y sale su tarjeta.</p>
     <div class="ap__f" style="margin-top:18px"><div class="field"><label for="gs-t">WhatsApp de ${esc(n)}</label><input class="inp" id="gs-t" type="tel" inputmode="tel" value="${esc(tel)}" placeholder="Si no lo pones, la escoges en WhatsApp" autocomplete="off"></div>
